@@ -1,6 +1,6 @@
 ---
-status: READY, UNCOMMITTED: sprite creator (kit + tool + capability + skill), mixed with another session's library work
-next: user reviews; commit only when asked, as two separate commits (mine vs the library work)
+status: DONE: sprite creator committed 7ac38bf and pushed; another session's library work still uncommitted
+next: PR #36 open (review/merge is the user's call); leave the library/look-assets work to its owner
 depends: [pallet-runner (first consumer)]
 ---
 
@@ -10,8 +10,8 @@ Previous checkpoint (2026-12-05, main @ `e347b96`) is in git history: `git show 
 
 ## State
 
-- Branch `feat/arthurian-stud-audio` @ `ac746e6`. Working tree holds TWO uncommitted pieces of work:
-  1. **Sprite creator (mine)**, listed below.
+- Branch `feat/arthurian-stud-audio` @ `7ac38bf`, pushed to origin (2026-12-20). Two pieces of work:
+  1. **Sprite creator (mine)**, listed below: COMMITTED as `7ac38bf` (CHANGELOG + INDEX.json split by hunk; INDEX count 47). Staged-only snapshot: guide.index no drift, npm test green apart from the hygiene test that needs a git repo.
   2. **Asset-library / look-assets (another session's, not mine)**: CHANGELOG first bullet, `docs/LIBRARIES.md`, `factory-core/library/*`, `skills/{asset-library-extraction,find-reuse-assets,look-assets}.md` (+ their `skills/claude/...` copies), untracked `.tools/`, `.tracker/`, `docs/checkpoints/`, `docs/history/`. Leave it alone; ask its owner before committing.
 - Shared files touched by both: `CHANGELOG.md`, `skills/INDEX.json` (use `git add -p`).
 
