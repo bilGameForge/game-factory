@@ -4,6 +4,8 @@
 
 Reusable tooling for building games with a swarm of AI coding agents: a task manifest and live dashboard, Godot test/screenshot/build scripts, asset fetching, procedural audio and Blender model generators, and notes on what went wrong so the next game goes faster.
 
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) for how this repo fits with the others ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/game-factory.md)).
+
 Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https://github.com/bsommers/callofcheeseduty-ratops
 
 ## Layout
