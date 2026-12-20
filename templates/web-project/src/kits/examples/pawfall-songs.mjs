@@ -21,7 +21,14 @@ export const SFX = {
 };
 export const VICTORY = jingle('D5:2 D5:2 D5:2 D5:2 F#5:4 A5:4', { bpm: 144 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script? Compare realpaths (argv[1] keeps symlinks such as macOS /var -> /private/var; a file:// string compare
+// also breaks on Windows paths and spaces). Node modules load lazily so this file still imports in a browser.
+const isMainModule = async () => {
+  if (typeof process === 'undefined' || !process.argv?.[1]) return false;
+  const [{ realpathSync }, { fileURLToPath }] = await Promise.all([import('node:fs'), import('node:url')]);
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+};
+if (await isMainModule()) {
   const { mkdirSync, writeFileSync } = await import('node:fs');
   mkdirSync('out', { recursive: true });
   const song = renderSong(JUNGLE), sfx = renderSfx(SFX, 'treasure');

@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 export const HELP = `usage: node tools/record-demo.mjs --segments "level:style:seconds[@start],..." --out FILE.mp4 [options]
   --url PATH         game url (default "/index.html?autostart=1&bot=1&seed=1"); a level and a style query param are added per segment
@@ -205,4 +206,6 @@ async function main() {
   finally { try { await srv?.close(); } catch {} fs.rmSync(o.tmp, { recursive: true, force: true }); }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { process.exitCode = await main(); process.exit(process.exitCode); }
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) { process.exitCode = await main(); process.exit(process.exitCode); }

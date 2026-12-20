@@ -4,7 +4,7 @@
 //        node spec/v3/gen-vectors.mjs --check  fail (exit 1) if files differ from a fresh generation
 // Tolerance for consumers: compare numbers with abs error <= 1e-9 (values are rounded to 1e-12 here). Indices, counts,
 // null/non-null and the bvh "fnv1a32" checksum of the serialized buffer must match EXACTLY.
-import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as C from '../../templates/web-project/src/lib/collision3d.js';
@@ -162,7 +162,9 @@ export function buildAll() {
   return { collision3d: { version: VERSION, tolerance: TOLERANCE, cases: collisionCases() }, bvh: { version: VERSION, tolerance: TOLERANCE, layout: 'spec/v3/bvh.md', cases: bvhCases() }, character: { version: VERSION, tolerance: TOLERANCE, cases: characterCases() } };
 }
 const ser = (o) => JSON.stringify(o, null, 1) + '\n';
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const all = buildAll(), check = process.argv.includes('--check'); let bad = 0;
   if (!check) mkdirSync(DIR, { recursive: true });
   for (const [name, data] of Object.entries(all)) {

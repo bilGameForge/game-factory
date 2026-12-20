@@ -6,7 +6,7 @@
 // resources.neu is written by our own asar writer (same format `neu build --release` produces).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync, utimesSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, chmodSync, utimesSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildWeb } from './build-web.mjs';
@@ -207,6 +207,8 @@ export async function main(argv = process.argv.slice(2), log = console.log) {
   return res;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   main().catch((e) => { console.error('package-desktop FAILED:', e.message); process.exit(1); });
 }
