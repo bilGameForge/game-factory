@@ -1,7 +1,11 @@
-// art-kit: PixBuf helpers, palette locking, sprite builders, sheet packer + manifest validator, tile/scenery generators.
+// art-kit: PixBuf helpers, palette locking, sprite builders, sheet packer + manifest validator, tile/scenery generators,
+// generated-sheet slicing (slice.js).
 // Zero deps; runs in Node and the browser.
 import { PixBuf, ink, hex, shade, mix, ramp, hash2, pix } from './pixbuf.js';
 export { PixBuf, ink, hex, shade, mix, ramp, hash2, pix };
+// Sheet slicing (art-kit/slice.js): generated sheet on black -> keyed, trimmed, pivoted, scaled frames + shelf atlas.
+export { keyBackground, detectFrames, footPivot, crop as cropRgba, downscale as downscaleRgba, hardenAlpha, rimOutline,
+  runs as opaqueRuns, mergeTo as mergeRuns, trim as trimFrame, rgbaToPixBuf, pixBufToRgba, sliceSheet, shelfAtlas } from './slice.js';
 
 const rgbOf = (c) => { const k = ink(c); return [k.r, k.g, k.b]; };
 
