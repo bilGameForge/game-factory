@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { validate } from '../factory-core/schema.mjs';
 import { riskOf } from '../factory-core/risk.mjs';
@@ -54,7 +55,7 @@ test('ontology.actions returns and filters the catalog', async () => {
 test('validate: happy path (inline and by path)', async () => {
   const r = await call('ontology.validate', { ontology: EX });
   assert.equal(r.data.valid, true, JSON.stringify(r.data)); assert.deepEqual(r.data.errors, []); assert.equal(r.data.stats.entities, EX.entities.length);
-  const p = await call('ontology.validate', { project: new URL('.', root).pathname, path: 'spec/v4/examples/ontology/knights.ontology.json' });
+  const p = await call('ontology.validate', { project: fileURLToPath(root), path: 'spec/v4/examples/ontology/knights.ontology.json' });
   assert.equal(p.data.valid, true);
   const d = mkdtempSync(join(tmpdir(), 'faonto-')); writeFileSync(join(d, 'o.json'), JSON.stringify(EX));
   assert.equal((await call('ontology.validate', { project: d, path: 'o.json' })).data.valid, true);
