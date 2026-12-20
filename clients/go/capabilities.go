@@ -1382,6 +1382,54 @@ func (c *Client) ParityRun(ctx context.Context, in ParityRunInput) (*Envelope, e
 	return c.Call(ctx, "parity.run", in)
 }
 
+// PipelineNodesInput is the input of pipeline.nodes.
+type PipelineNodesInput struct {
+	Type *string `json:"type,omitempty"`
+}
+
+// PipelineNodes calls pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas.
+func (c *Client) PipelineNodes(ctx context.Context, in PipelineNodesInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.nodes", in)
+}
+
+// PipelinePlanInput is the input of pipeline.plan.
+type PipelinePlanInput struct {
+	Manifest string  `json:"manifest"`       // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+	Mode     *string `json:"mode,omitempty"` // fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+}
+
+// PipelinePlan calls pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build.
+func (c *Client) PipelinePlan(ctx context.Context, in PipelinePlanInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.plan", in)
+}
+
+// PipelineRunInput is the input of pipeline.run.
+type PipelineRunInput struct {
+	Manifest    string   `json:"manifest"` // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+	Concurrency *int64   `json:"concurrency,omitempty"`
+	DryRun      *bool    `json:"dryRun,omitempty"`
+	Force       []string `json:"force,omitempty"`
+	MaxCost     *float64 `json:"maxCost,omitempty"`
+	Mode        *string  `json:"mode,omitempty"` // fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+	Stages      []string `json:"stages,omitempty"`
+	TimeoutSec  *int64   `json:"timeoutSec,omitempty"`
+}
+
+// PipelineRun calls pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream.
+func (c *Client) PipelineRun(ctx context.Context, in PipelineRunInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.run", in)
+}
+
+// PipelineValidateInput is the input of pipeline.validate.
+type PipelineValidateInput struct {
+	Manifest string `json:"manifest"` // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+}
+
+// PipelineValidate calls pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order.
+func (c *Client) PipelineValidate(ctx context.Context, in PipelineValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.validate", in)
+}
+
 // ProjectNewInput is the input of project.new.
 type ProjectNewInput struct {
 	Dir   string   `json:"dir"`             // target directory (must not exist)

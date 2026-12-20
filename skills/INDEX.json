@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 42,
+  "count": 43,
   "skills": [
     {
       "name": "add-fx",
@@ -928,6 +928,80 @@
         "search",
         "sprite",
         "verify"
+      ]
+    },
+    {
+      "name": "game-pipeline",
+      "description": "Turn reference images and a YAML manifest into game assets (meshes, river splines, water ribbons, scatter, environment, NPC definitions, audio banks, voice lines, title video) with game-pipeline - cached, costed, resumable.",
+      "triggers": [
+        "asset pipeline",
+        "build pipeline",
+        "manifest",
+        "pipeline manifest",
+        "image to 3d pipeline",
+        "tripo",
+        "tripo3d",
+        "river spline",
+        "water ribbon",
+        "scatter",
+        "procedural content",
+        "inventory",
+        "what exists",
+        "rebuild assets",
+        "asset build",
+        "canyon",
+        "terrain from image",
+        "cost preview"
+      ],
+      "needs": [
+        "game-pipeline (sibling checkout or GAME_PIPELINE_CMD)",
+        "uv; blender/ffmpeg for offline mode; MESHY_API_KEY or TRIPO_API_KEY for real 3D"
+      ],
+      "outputs": [
+        "build/cas blobs",
+        "exported files with .pipeline.json provenance",
+        "build/ledger.jsonl"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "pipeline.nodes",
+        "pipeline.validate",
+        "pipeline.plan",
+        "pipeline.run"
+      ],
+      "kits": [],
+      "file": "game-pipeline.md",
+      "commands": [],
+      "steps": [
+        "`pipeline.nodes {}` lists node types and their params. Write `pipeline.yaml` (schema_version 1): stages with",
+        "`pipeline.validate {manifest}` then `pipeline.plan {manifest, mode:\"real\"}`: free, no network; shows status,",
+        "`pipeline.run {manifest}` (fake) to prove the graph; `pipeline.run {manifest, mode:\"offline\"}` to run Blender,",
+        "Turn on a later phase by flipping its feature flag and re-running: built stages stay CACHED."
+      ],
+      "keywords": [
+        "3d",
+        "asset",
+        "canyon",
+        "content",
+        "cost",
+        "exist",
+        "game",
+        "image",
+        "inventory",
+        "manifest",
+        "pipeline",
+        "preview",
+        "procedural",
+        "rebuild",
+        "ribbon",
+        "river",
+        "scatter",
+        "spline",
+        "terrain",
+        "tripo",
+        "tripo3d",
+        "water"
       ]
     },
     {
