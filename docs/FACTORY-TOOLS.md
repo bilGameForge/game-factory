@@ -15,6 +15,7 @@ Reusable pieces, born from real problems. Add to this list whenever a bug or man
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (see skill `rust-bevy-fps`) | Cheesemageddon |
 | `game/scripts/battle_view/shot.sh` | battle harness: `--mode=idle\|menu\|vfx\|summon\|victory`, timed frames (needs absolute `--out`) | battle-presentation |
 | `tools/cutscene_sheet.sh <summon\|all>` | captures 4 frames of a summon cinematic and tiles them to `out/show/summon_<id>.jpg` | reviewing cutscenes by hand |
+| `tools/web/sprites.mjs <module> [--bg #hex] [--sheet out/sprites]` (in games: `tools/sprites.mjs`; capability `web.sprites`) | sprite creator check: builds character-kit specs, 6x contact sheet on the stage colour, SPEC/EMPTY/OPAQUE/MARGIN/PALETTE/CONTRAST problems, optional packed sheet + manifest | Pallet Runner cast sprites (dark outline vanished on the dark stage; Colby example had feet on the last row) |
 | `tools/sheet.sh out.jpg COLS imgs...` | labelled contact sheet of any screenshots | reviewing galleries |
 | `tools/run_tests.sh [filter]` | headless test suite (`game/tests/test_*.gd`) | rpg-core |
 | `game/tests/test_facing.gd` | models face -Z: behavioural check + lint that every yaw `atan2` has `+PI` (verified to fail when the fix is reverted) | the "moonwalk" bug |

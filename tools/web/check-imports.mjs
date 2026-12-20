@@ -12,6 +12,10 @@ function exp(file) {
   if (exportsOf.has(file)) return exportsOf.get(file);
   const set = new Set(), src = strip(fs.readFileSync(file, 'utf8')); exportsOf.set(file, set);
   for (const m of src.matchAll(/export\s+(?:async\s+)?(?:function\*?|class|const|let|var)\s+([A-Za-z_$][\w$]*)/g)) set.add(m[1]);
+  // destructuring: export const [A, B] = arr;  export const { a, b: c, ...rest } = obj;  (binds A, B / a, c, rest)
+  for (const m of src.matchAll(/export\s+(?:const|let|var)\s+([[{])([^\]}]*)[\]}]\s*=/g)) {
+    for (const part of m[2].split(',')) { const id = part.trim().replace(/^\.\.\./, '').split(/\s*[:=]\s*/)[m[1] === '{' && part.includes(':') ? 1 : 0]?.trim().match(/^[A-Za-z_$][\w$]*$/); if (id) set.add(id[0]); }
+  }
   // multi-declarator: export const A = 1, B = f(x, y), C;  (split on depth-0 commas up to the statement end)
   for (const m of src.matchAll(/export\s+(?:const|let|var)\s+([^;]*?)(?:;|\n(?=\S))/g)) {
     let depth = 0, cur = ''; const parts = [];

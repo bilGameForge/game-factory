@@ -89,4 +89,16 @@ test('check-imports accepts JSON module default imports but still flags missing 
   assert.match(run(), /0 error/);
   writeFileSync(join(proj, 'src/usesjson.js'), "import data from './missing.json' with { type: 'json' };\nexport const x = data;\n");
   assert.throws(run);
+  rmSync(join(proj, 'src/usesjson.js'));
+});
+
+test('check-imports sees destructured exports and still flags a name that is not bound', () => {
+  writeFileSync(join(proj, 'src/destr.js'), "const S = [20, 32], o = { a: 1, b: 2, c: 3 };\nexport const [W, H] = S;\nexport const { a, b: bee, ...rest } = o;\n");
+  writeFileSync(join(proj, 'src/usesdestr.js'), "import { W, H, a, bee, rest } from './destr.js';\nexport const all = [W, H, a, bee, rest];\n");
+  const run = () => execFileSync('node', [join(proj, 'tools/check-imports.mjs')], { cwd: proj, encoding: 'utf8' });
+  try {
+    assert.match(run(), /0 error/);
+    writeFileSync(join(proj, 'src/usesdestr.js'), "import { b } from './destr.js';\nexport const x = b;\n"); // b was renamed to bee
+    assert.throws(run, (e) => /'b' is not exported/.test(e.stdout));
+  } finally { rmSync(join(proj, 'src/destr.js')); rmSync(join(proj, 'src/usesdestr.js')); }
 });

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 42,
+  "count": 48,
   "skills": [
     {
       "name": "add-fx",
@@ -931,6 +931,80 @@
       ]
     },
     {
+      "name": "game-pipeline",
+      "description": "Turn reference images and a YAML manifest into game assets (meshes, river splines, water ribbons, scatter, environment, NPC definitions, audio banks, voice lines, title video) with game-pipeline - cached, costed, resumable.",
+      "triggers": [
+        "asset pipeline",
+        "build pipeline",
+        "manifest",
+        "pipeline manifest",
+        "image to 3d pipeline",
+        "tripo",
+        "tripo3d",
+        "river spline",
+        "water ribbon",
+        "scatter",
+        "procedural content",
+        "inventory",
+        "what exists",
+        "rebuild assets",
+        "asset build",
+        "canyon",
+        "terrain from image",
+        "cost preview"
+      ],
+      "needs": [
+        "game-pipeline (sibling checkout or GAME_PIPELINE_CMD)",
+        "uv; blender/ffmpeg for offline mode; MESHY_API_KEY or TRIPO_API_KEY for real 3D"
+      ],
+      "outputs": [
+        "build/cas blobs",
+        "exported files with .pipeline.json provenance",
+        "build/ledger.jsonl"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "pipeline.nodes",
+        "pipeline.validate",
+        "pipeline.plan",
+        "pipeline.run"
+      ],
+      "kits": [],
+      "file": "game-pipeline.md",
+      "commands": [],
+      "steps": [
+        "`pipeline.nodes {}` lists node types and their params. Write `pipeline.yaml` (schema_version 1): stages with",
+        "`pipeline.validate {manifest}` then `pipeline.plan {manifest, mode:\"real\"}`: free, no network; shows status,",
+        "`pipeline.run {manifest}` (fake) to prove the graph; `pipeline.run {manifest, mode:\"offline\"}` to run Blender,",
+        "Turn on a later phase by flipping its feature flag and re-running: built stages stay CACHED."
+      ],
+      "keywords": [
+        "3d",
+        "asset",
+        "canyon",
+        "content",
+        "cost",
+        "exist",
+        "game",
+        "image",
+        "inventory",
+        "manifest",
+        "pipeline",
+        "preview",
+        "procedural",
+        "rebuild",
+        "ribbon",
+        "river",
+        "scatter",
+        "spline",
+        "terrain",
+        "tripo",
+        "tripo3d",
+        "water"
+      ]
+    },
+    {
       "name": "game-router",
       "description": "Top-level router for \"make me a game\" requests. Turns one prompt (genre, hero, cast from sibling games, models, docs, repo, Pages) into an ordered, parallel plan, and routes each step to the right factory skill, capability, kit, tool and build host.",
       "triggers": [
@@ -1301,6 +1375,44 @@
       ]
     },
     {
+      "name": "labeled-cast-sheet",
+      "description": "Assemble a contact sheet of existing images with exact captions drawn by ImageMagick, from a JSON manifest.",
+      "triggers": [
+        "labeled sheet",
+        "cast sheet",
+        "concept plate sheet",
+        "labeled-sheet",
+        "exact captions"
+      ],
+      "needs": [
+        "tools/labeled-sheet.mjs",
+        "ImageMagick"
+      ],
+      "outputs": [
+        "contact-sheet.png"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "labeled-cast-sheet.md",
+      "commands": [],
+      "steps": [
+        "Write a manifest: `{ \"title\", \"columns\", \"cells\": [{ \"src\", \"label\" }] }`. `src` may be relative to the manifest file.",
+        "Run `node tools/labeled-sheet.mjs manifest.json out.png`.",
+        "Read the PNG and check every caption against the manifest. Fix the manifest, not the image model, if a word is wrong."
+      ],
+      "keywords": [
+        "caption",
+        "cast",
+        "concept",
+        "exact",
+        "labeled",
+        "plate",
+        "sheet"
+      ]
+    },
+    {
       "name": "limb-vfx-level-3d",
       "description": "Author 3D limb damage and dismemberment rules, VFX presets and level layouts: validate, simulate or sample, and bake level data.",
       "triggers": [
@@ -1584,6 +1696,45 @@
       ]
     },
     {
+      "name": "medieval-bed-and-clash",
+      "description": "Render a deterministic medieval music bed and a sword-clash hit with audio-kit. No network and no API key.",
+      "triggers": [
+        "medieval music",
+        "sword clash",
+        "sword clashing",
+        "medieval bed",
+        "dorian loop"
+      ],
+      "needs": [
+        "templates/web-project/src/kits/audio-kit"
+      ],
+      "outputs": [
+        "medieval-bed.wav",
+        "sword-clash.wav"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "medieval-bed-and-clash.md",
+      "commands": [],
+      "steps": [
+        "Recipes live in `templates/web-project/src/kits/audio-kit/medieval.js`: `MEDIEVAL_BED` and `COMBAT_SFX['sword-clash']`.",
+        "Render with `node tools/render-medieval-audio.mjs --out <dir>`.",
+        "Tag both cues `theme:medieval`. The shared library is `examples/medieval-audio` (`node tools/register-medieval-library.mjs`): `medieval.bed`, `medieval.sword-clash`, and `medieval.style`. A game library keeps its own ids and the same tag.",
+        "Paid Lyria or Flow tracks, if wanted later, go through `audio-build-subsys` and stay out of this tool."
+      ],
+      "keywords": [
+        "bed",
+        "clash",
+        "dorian",
+        "loop",
+        "medieval",
+        "music",
+        "sword"
+      ]
+    },
+    {
       "name": "meshy-intake-generate",
       "description": "Bring Meshy models into a project: generate from text or image, poll status, import, split, map rigs and verify the resulting .glb files.",
       "triggers": [
@@ -1692,6 +1843,51 @@
         "meshy",
         "prop",
         "run"
+      ]
+    },
+    {
+      "name": "minifig-character",
+      "description": "Turn a picture or a text description into a construction-toy minifigure spec and an image prompt with locked anatomy.",
+      "triggers": [
+        "minifig",
+        "minifigure",
+        "lego-style character",
+        "character from text",
+        "c-shaped hands",
+        "construction-toy character"
+      ],
+      "needs": [
+        "tools/minifig.mjs"
+      ],
+      "outputs": [
+        "spec.json",
+        "prompt.txt"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [],
+      "kits": [],
+      "file": "minifig-character.md",
+      "commands": [],
+      "steps": [
+        "From text: `node tools/minifig.mjs from-text --text \"<description>\" --out <dir>`.",
+        "From a picture: Read the image, then `node tools/minifig.mjs from-image --image <file> --out <dir> --notes \"<what changes>\"`. Add `--preset good-knight`, `bad-knight`, or `villager` when it matches one of those three.",
+        "Read `spec.json`. If a trait is wrong, edit it, keep `traits.hands` as `c-shaped`, and run `node tools/minifig.mjs validate <dir>/spec.json`.",
+        "A concept picture, when the user asked for one, uses `prompt.txt` and the reference image. Do not put a brand name in the prompt.",
+        "A mesh is a later Meshy step. Do not spend credits unless the user said to."
+      ],
+      "keywords": [
+        "c",
+        "character",
+        "construction",
+        "hand",
+        "lego",
+        "minifig",
+        "minifigure",
+        "shaped",
+        "style",
+        "text",
+        "toy"
       ]
     },
     {
@@ -2415,6 +2611,78 @@
       ]
     },
     {
+      "name": "sprite-creator",
+      "description": "Turn reference plates or a character brief into animated pixel-art platformer sprites (humanoid rig, idle/run/climb/jump/stun, mirrored facing) and check them with tools/sprites.mjs or web.sprites before wiring them into the game.",
+      "triggers": [
+        "sprite creator",
+        "make sprites",
+        "character sprites",
+        "sprites from reference",
+        "reference plate",
+        "plates to sprites",
+        "turn characters into sprites",
+        "runner sprites",
+        "humanoid sprite",
+        "pixel character",
+        "platformer character",
+        "cast sprites",
+        "replace placeholder rectangles",
+        "sprite contrast",
+        "outline contrast"
+      ],
+      "needs": [
+        "src/kits/character-kit",
+        "src/kits/art-kit",
+        "tools/sprites.mjs"
+      ],
+      "outputs": [
+        "sprite spec module",
+        "out/previews/<name>.png",
+        "out/sprites/<name>.png",
+        "out/sprites/<name>.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "kits.add",
+        "web.sprites",
+        "registry.search"
+      ],
+      "kits": [
+        "character-kit",
+        "art-kit"
+      ],
+      "file": "sprite-creator.md",
+      "commands": [],
+      "steps": [
+        "Reuse first: `registry.search {query:\"<character> sprite\", type:\"sprite\"}`. If the game has no character-kit: `kits.add {project:\".\", kits:[\"character\"]}` (pulls art-kit, ships `humanoid.js` and `src/kits/examples/humanoid-cast.mjs`).",
+        "Read each reference (plate `asset.json` palette + `bible.json` appearance; view the plate scaled to ~400 px). Write down 3-4 silhouette details that survive at 20x32 (hat, beard, bun, backpack, weapon over the shoulder, armour rows). Faces do not survive; silhouettes and colour blocks do.",
+        "One module (e.g. `src/ui/<cast>-sprites.js`, DOM-free) exporting `SPRITE_SPECS = { id: humanoidSpec(id, palette, { back, torso, head }, { build: 'slim'|'wide' }) }`. Palette keys the body needs: skin, eye, torso, belt, arm, legs, boot (+ hair, glove). Paint packs/hair in `back`, vests/plates in `torso`, hats/beards in `head`; use the `b` build box, not magic numbers. Copy `humanoid-cast.mjs` as the starting point.",
+        "Check: `node tools/sprites.mjs src/ui/<cast>-sprites.js --bg <stage colour>` (or `web.sprites {project, module, bg}`), then LOOK at `out/previews/<name>.png` at 6x. Fix every SPEC / EMPTY / OPAQUE / MARGIN / PALETTE / CONTRAST line; exit 0 only when clean.",
+        "Wire it render-side only: `buildFacingSprites(SPRITE_SPECS)` once, `createFacingView()` per actor, `view.update(snapshot.player, wallDt)` -> `{anim, facing, index}`, draw `sets[id][facing][anim][index]` with feet (row `HUMANOID_FOOT_ROW`) on the body's foot y and `imageSmoothingEnabled = false`. Keep the sim and its snapshot sprite-free; keep a coloured-rect fallback.",
+        "Test (copy Pallet Runner's RS-01..08): every cast id has a valid spec, all anims both facings at size, palette lock, feet margin, left mirrors right, deterministic build and distinct characters, pickAnim / view behaviour. Then screenshot the running game (`tools/shot.mjs --url \"/index.html?autostart=1&bot=1&cast=<id>\"`) for each character.",
+        "Optional game sheet: `tools/sprites.mjs <module> --sheet out/sprites` writes a 1x packed PNG + manifest `{sprites:{<id>_<anim>:{x,y,w,h,frames,fw,fh,fps,loop}}}` for engines that load images instead of building at runtime."
+      ],
+      "keywords": [
+        "cast",
+        "character",
+        "contrast",
+        "creator",
+        "humanoid",
+        "outline",
+        "pixel",
+        "placeholder",
+        "plate",
+        "platformer",
+        "rectangle",
+        "reference",
+        "replace",
+        "runner",
+        "sprite",
+        "turn"
+      ]
+    },
+    {
       "name": "sprite-sheets-from-vectors-and-models",
       "description": "Render vector (Canvas2D) CHARS modules or GLB models to sprite sheets plus JSON in the sprite-override format, and contact sheets for art QA.",
       "triggers": [
@@ -2539,6 +2807,51 @@
         "project",
         "scaffold",
         "start"
+      ]
+    },
+    {
+      "name": "stud-open-world",
+      "description": "Build a construction-toy open world on a stud grid, where bricks have a footprint and quarter-turn yaw. Not the voxel-craft Minecraft loop.",
+      "triggers": [
+        "stud grid",
+        "stud-open-world",
+        "construction-toy",
+        "lego-style",
+        "minifigure",
+        "brick footprint",
+        "plate height"
+      ],
+      "needs": [],
+      "outputs": [
+        "src/lib/stud-grid.js"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [],
+      "kits": [],
+      "file": "stud-open-world.md",
+      "commands": [],
+      "steps": [
+        "There is no `--genre stud-open-world`. Add the lib with `--libs stud-grid`, or copy `templates/web-project/src/lib/stud-grid.js`.",
+        "Keep `STUD_PITCH_UM` at 200000 unless the game's contract says otherwise. Brick height is 6/5 of the pitch. A plate is 1/3 of a brick. Yaw is 0, 90, 180, or 270.",
+        "Store occupancy as a set of `\"x,y,z\"` keys from `place`. Do not mutate the set you were given.",
+        "Cast sheets of existing images go through `node tools/labeled-sheet.mjs manifest.json out.png` (skill `labeled-cast-sheet`). Do not ask an image model to draw the captions.",
+        "Reference photos stay in `input/` and out of git. Mesh and music calls wait until a person approves the spend."
+      ],
+      "keywords": [
+        "brick",
+        "construction",
+        "footprint",
+        "grid",
+        "height",
+        "lego",
+        "minifigure",
+        "open",
+        "plate",
+        "stud",
+        "style",
+        "toy",
+        "world"
       ]
     },
     {

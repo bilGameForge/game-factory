@@ -9,7 +9,7 @@ const TEMPLATE = join(FACTORY_ROOT, 'templates/web-project');
 
 export const KIT_NAMES = ['art', 'character', 'audio', 'fx', 'docs', 'raytrace'];
 const KIT_DEPS = { character: ['art'], fx: ['art'] };
-const KIT_EXAMPLES = { 'art-and-fx.mjs': ['art', 'fx'], 'colby-rig.mjs': ['character'], 'pawfall-songs.mjs': ['audio'], 'docs-config.example.json': ['docs'] };
+const KIT_EXAMPLES = { 'art-and-fx.mjs': ['art', 'fx'], 'colby-rig.mjs': ['character'], 'humanoid-cast.mjs': ['character'], 'pawfall-songs.mjs': ['audio'], 'docs-config.example.json': ['docs'] };
 // The 2D core every game gets. Everything else in src/lib is opt-in via libs=.
 export const CORE_LIBS = ['platformer-physics', 'hazard-kit', 'world-gen', 'autopilot-kit', 'collision2d', 'physics2d'];
 

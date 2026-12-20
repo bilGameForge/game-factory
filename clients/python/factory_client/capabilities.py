@@ -390,6 +390,22 @@ class Capabilities:
         """parity.run: Cross-runtime parity: run the JS reference (combat3d / boss3d) and the GDScript mirror in Godot headless on the same example JSON, diff event-log hashes (pinned duel hash 6fedb1fe, boss simulate hash) and key numbers, and return per-case pass/fail. NOT_FOUND when Godot is absent."""
         return self.call("parity.run", {"module": module, "cases": cases, "godot": godot, "keep": keep, "timeoutMs": timeoutMs})
 
+    def pipeline_nodes(self, *, type: str | None = None):
+        """pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas."""
+        return self.call("pipeline.nodes", {"type": type})
+
+    def pipeline_plan(self, *, manifest: str, mode: str | None = None):
+        """pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build."""
+        return self.call("pipeline.plan", {"manifest": manifest, "mode": mode})
+
+    def pipeline_run(self, *, manifest: str, concurrency: int | None = None, dryRun: bool | None = None, force: list[str] | None = None, maxCost: float | None = None, mode: str | None = None, stages: list[str] | None = None, timeoutSec: int | None = None):
+        """pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream."""
+        return self.call("pipeline.run", {"manifest": manifest, "concurrency": concurrency, "dryRun": dryRun, "force": force, "maxCost": maxCost, "mode": mode, "stages": stages, "timeoutSec": timeoutSec})
+
+    def pipeline_validate(self, *, manifest: str):
+        """pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order."""
+        return self.call("pipeline.validate", {"manifest": manifest})
+
     def project_new(self, *, dir: str, genre: str | None = None, kits: list[str] | None = None, lang: str | None = None, libs: list[str] | None = None, menu: str | None = None, solo: bool | None = None, title: str | None = None, web: bool | None = None, with_: str | None = None):
         """project.new: Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`."""
         return self.call("project.new", {"dir": dir, "genre": genre, "kits": kits, "lang": lang, "libs": libs, "menu": menu, "solo": solo, "title": title, "web": web, "with": with_})
@@ -537,6 +553,10 @@ class Capabilities:
     def web_sheet(self, *, module: str, only: str | None = None, out: str | None = None, project: str | None = None, scale: int | None = None):
         """web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems."""
         return self.call("web.sheet", {"module": module, "only": only, "out": out, "project": project, "scale": scale})
+
+    def web_sprites(self, *, module: str, allow: list[str] | None = None, bg: str | None = None, export: str | None = None, name: str | None = None, project: str | None = None, scale: int | None = None, sheet: bool | None = None):
+        """web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs)."""
+        return self.call("web.sprites", {"module": module, "allow": allow, "bg": bg, "export": export, "name": name, "project": project, "scale": scale, "sheet": sheet})
 
     def web_validate_level(self, *, file: str, project: str | None = None):
         """web.validate-level: Validate a level JSON with the project's tools/validate-level.mjs (schema + reachability checks the game defines). Exit 0 = valid."""

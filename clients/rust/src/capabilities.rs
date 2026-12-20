@@ -3272,6 +3272,111 @@ impl Client {
     }
 }
 
+/// Input of `pipeline.nodes`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineNodesInput {
+    pub r#type: Option<String>,
+}
+
+impl PipelineNodesInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.r#type { m.insert("type".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas.
+    pub fn pipeline_nodes(&self, input: &PipelineNodesInput) -> Result<Envelope, Error> {
+        self.call("pipeline.nodes", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.plan`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelinePlanInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+    /// fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+    pub mode: Option<String>,
+}
+
+impl PipelinePlanInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        if let Some(v) = &self.mode { m.insert("mode".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build.
+    pub fn pipeline_plan(&self, input: &PipelinePlanInput) -> Result<Envelope, Error> {
+        self.call("pipeline.plan", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.run`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineRunInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+    pub concurrency: Option<i64>,
+    pub dry_run: Option<bool>,
+    pub force: Option<Vec<String>>,
+    pub max_cost: Option<f64>,
+    /// fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+    pub mode: Option<String>,
+    pub stages: Option<Vec<String>>,
+    pub timeout_sec: Option<i64>,
+}
+
+impl PipelineRunInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        if let Some(v) = &self.concurrency { m.insert("concurrency".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_cost { m.insert("maxCost".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.mode { m.insert("mode".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.stages { m.insert("stages".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream.
+    pub fn pipeline_run(&self, input: &PipelineRunInput) -> Result<Envelope, Error> {
+        self.call("pipeline.run", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineValidateInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+}
+
+impl PipelineValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order.
+    pub fn pipeline_validate(&self, input: &PipelineValidateInput) -> Result<Envelope, Error> {
+        self.call("pipeline.validate", &input.to_json())
+    }
+}
+
 /// Input of `project.new`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ProjectNewInput {
@@ -4446,6 +4551,48 @@ impl Client {
     /// web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems.
     pub fn web_sheet(&self, input: &WebSheetInput) -> Result<Envelope, Error> {
         self.call("web.sheet", &input.to_json())
+    }
+}
+
+/// Input of `web.sprites`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct WebSpritesInput {
+    /// module path inside the project exporting specs, e.g. src/ui/runner-sprites.js
+    pub module: String,
+    /// extra #rrggbb colours allowed besides palette + outline
+    pub allow: Option<Vec<String>>,
+    /// play-field background #rrggbb for the preview and contrast check (default #1b1f27)
+    pub bg: Option<String>,
+    /// export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)
+    pub export: Option<String>,
+    /// output base name (default: module file name)
+    pub name: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+    pub scale: Option<i64>,
+    /// also write the 1x packed sheet + manifest to out/sprites
+    pub sheet: Option<bool>,
+}
+
+impl WebSpritesInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("module".to_string(), serde_json::to_value(&self.module).unwrap_or(Value::Null));
+        if let Some(v) = &self.allow { m.insert("allow".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.bg { m.insert("bg".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.export { m.insert("export".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.scale { m.insert("scale".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.sheet { m.insert("sheet".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).
+    pub fn web_sprites(&self, input: &WebSpritesInput) -> Result<Envelope, Error> {
+        self.call("web.sprites", &input.to_json())
     }
 }
 
