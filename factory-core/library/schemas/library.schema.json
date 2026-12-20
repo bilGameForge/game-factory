@@ -68,7 +68,8 @@
           "texture",
           "material",
           "hdri",
-          "music"
+          "music",
+          "look"
         ]
       }
     },
