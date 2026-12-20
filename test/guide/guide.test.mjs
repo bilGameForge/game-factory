@@ -123,11 +123,12 @@ test('route: routes by style presets', () => {
   assert.match(r.data.styles[0].next, /styles\.apply/);
 });
 test('route: reranker hook can reorder, a throwing hook is ignored', () => {
-  const base = route({ goal: 'sprite and sound' }, { capabilities: cat() }).data.ranked.map((x) => x.name);
+  // limit above the candidate count: the reranker sees every candidate before the top-N cut
+  const base = route({ goal: 'sprite and sound', limit: 10 }, { capabilities: cat() }).data.ranked.map((x) => x.name);
   assert.ok(base.length >= 2);
-  const rev = route({ goal: 'sprite and sound' }, { capabilities: cat(), rerank: (r) => r.map((x) => x.name).reverse() }).data.ranked.map((x) => x.name);
+  const rev = route({ goal: 'sprite and sound', limit: 10 }, { capabilities: cat(), rerank: (r) => r.map((x) => x.name).reverse() }).data.ranked.map((x) => x.name);
   assert.deepEqual(rev, [...base].reverse());
-  const bad = route({ goal: 'sprite and sound' }, { capabilities: cat(), rerank: () => { throw new Error('x'); } }).data.ranked.map((x) => x.name);
+  const bad = route({ goal: 'sprite and sound', limit: 10 }, { capabilities: cat(), rerank: () => { throw new Error('x'); } }).data.ranked.map((x) => x.name);
   assert.deepEqual(bad, base);
 });
 test('route: finds assets in the seed library through the registry', async (t) => {

@@ -1937,6 +1937,23 @@ func (c *Client) WebSheet(ctx context.Context, in WebSheetInput) (*Envelope, err
 	return c.Call(ctx, "web.sheet", in)
 }
 
+// WebSpritesInput is the input of web.sprites.
+type WebSpritesInput struct {
+	Module  string   `json:"module"`            // module path inside the project exporting specs, e.g. src/ui/runner-sprites.js
+	Allow   []string `json:"allow,omitempty"`   // extra #rrggbb colours allowed besides palette + outline
+	Bg      *string  `json:"bg,omitempty"`      // play-field background #rrggbb for the preview and contrast check (default #1b1f27)
+	Export  *string  `json:"export,omitempty"`  // export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)
+	Name    *string  `json:"name,omitempty"`    // output base name (default: module file name)
+	Project *string  `json:"project,omitempty"` // game project directory (default .)
+	Scale   *int64   `json:"scale,omitempty"`
+	Sheet   *bool    `json:"sheet,omitempty"` // also write the 1x packed sheet + manifest to out/sprites
+}
+
+// WebSprites calls web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).
+func (c *Client) WebSprites(ctx context.Context, in WebSpritesInput) (*Envelope, error) {
+	return c.Call(ctx, "web.sprites", in)
+}
+
 // WebValidateLevelInput is the input of web.validate-level.
 type WebValidateLevelInput struct {
 	File    string  `json:"file"`              // level JSON path, relative to the project or absolute

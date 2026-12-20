@@ -546,6 +546,10 @@ class Capabilities:
         """web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems."""
         return self.call("web.sheet", {"module": module, "only": only, "out": out, "project": project, "scale": scale})
 
+    def web_sprites(self, *, module: str, allow: list[str] | None = None, bg: str | None = None, export: str | None = None, name: str | None = None, project: str | None = None, scale: int | None = None, sheet: bool | None = None):
+        """web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs)."""
+        return self.call("web.sprites", {"module": module, "allow": allow, "bg": bg, "export": export, "name": name, "project": project, "scale": scale, "sheet": sheet})
+
     def web_validate_level(self, *, file: str, project: str | None = None):
         """web.validate-level: Validate a level JSON with the project's tools/validate-level.mjs (schema + reachability checks the game defines). Exit 0 = valid."""
         return self.call("web.validate-level", {"file": file, "project": project})

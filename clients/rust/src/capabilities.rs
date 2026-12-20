@@ -4501,6 +4501,48 @@ impl Client {
     }
 }
 
+/// Input of `web.sprites`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct WebSpritesInput {
+    /// module path inside the project exporting specs, e.g. src/ui/runner-sprites.js
+    pub module: String,
+    /// extra #rrggbb colours allowed besides palette + outline
+    pub allow: Option<Vec<String>>,
+    /// play-field background #rrggbb for the preview and contrast check (default #1b1f27)
+    pub bg: Option<String>,
+    /// export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)
+    pub export: Option<String>,
+    /// output base name (default: module file name)
+    pub name: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+    pub scale: Option<i64>,
+    /// also write the 1x packed sheet + manifest to out/sprites
+    pub sheet: Option<bool>,
+}
+
+impl WebSpritesInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("module".to_string(), serde_json::to_value(&self.module).unwrap_or(Value::Null));
+        if let Some(v) = &self.allow { m.insert("allow".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.bg { m.insert("bg".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.export { m.insert("export".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.scale { m.insert("scale".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.sheet { m.insert("sheet".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).
+    pub fn web_sprites(&self, input: &WebSpritesInput) -> Result<Envelope, Error> {
+        self.call("web.sprites", &input.to_json())
+    }
+}
+
 /// Input of `web.validate-level`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct WebValidateLevelInput {
