@@ -8,7 +8,7 @@
 // first frame mirrored, flattened on --bg so you judge contrast against the real play-field colour.
 // Problems (one per line, prefix = kind): SPEC, EMPTY, OPAQUE, MARGIN (feet touch the bottom row), PALETTE (pixel not in
 // palette/outline/--allow), CONTRAST (outline vs --bg below --min-contrast). Exit 0 clean, 1 problems, 2 usage, 3 missing kit.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -86,7 +86,9 @@ async function loadKits(dir) {
   return { art: await import(pathToFileURL(art)), character: await import(pathToFileURL(character)) };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// realpath both sides: macOS tmp dirs are symlinks (/var -> /private/var), and import.meta.url is already resolved.
+const isMain = () => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1])); } catch { return false; } };
+if (process.argv[1] && isMain()) {
   const args = process.argv.slice(2);
   const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
   const valued = new Set(['export', 'name', 'scale', 'bg', 'out', 'sheet', 'allow', 'min-contrast']);
