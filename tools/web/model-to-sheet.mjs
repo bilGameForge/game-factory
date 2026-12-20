@@ -15,7 +15,7 @@
 // Each row char maps to a colour via pal (chars not in pal are transparent); every char is px x px sheet pixels; x,y are snapped to the px grid.
 // at "frame" (default): x,y from the frame's top-left; "anchor": from the feet anchor (anchorX, anchorY). poses/frames limit where it is stamped.
 // three.js is looked up at --vendor, $THREE_VENDOR, <game root>/vendor/three (the layout glb-preview.mjs uses); no CDN.
-import fs from 'node:fs';
+import fs, { realpathSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -190,4 +190,6 @@ export async function main(argv = process.argv.slice(2)) {
   console.log(`ok   ${path.join(o.out, id + '.sheet.png')}  ${Object.keys(meta.poses).join(',')} x ${o.frames} frames @ ${meta.frameW}x${meta.frameH}${meta.clips.length ? '' : ' (no clips: rest pose)'}`);
   return 0;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { process.exitCode = await main(); process.exit(process.exitCode); }
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) { process.exitCode = await main(); process.exit(process.exitCode); }

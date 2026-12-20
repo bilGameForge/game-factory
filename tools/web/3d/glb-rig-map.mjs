@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const candidates = [process.env.GLTF_ANIM, '../../../templates/web-project/src/lib/gltf-anim.js', '../../src/lib/gltf-anim.js', '../../../src/lib/gltf-anim.js']
@@ -126,7 +127,9 @@ export function rigMap(bytes, over = {}) {
     clipNames, joints: names, warnings };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const [file, flag] = process.argv.slice(2);
   if (!file) { console.error('usage: glb-rig-map.mjs model.glb [--json]'); process.exit(2); }
   const r = rigMap(fs.readFileSync(file));

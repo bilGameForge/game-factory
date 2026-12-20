@@ -10,7 +10,14 @@ sprites.fg_trees = makeSilhouetteStrip('trees', 96, 32);
 const { sheet, manifest } = packSheet(sprites, { width: 160 });
 const problems = validateManifest(manifest, sheet, Object.keys(sprites));
 console.log(problems.length ? problems : 'manifest ok', sheet.w + 'x' + sheet.h);
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script? Compare realpaths (argv[1] keeps symlinks such as macOS /var -> /private/var; a file:// string compare
+// also breaks on Windows paths and spaces). Node modules load lazily so this file still imports in a browser.
+const isMainModule = async () => {
+  if (typeof process === 'undefined' || !process.argv?.[1]) return false;
+  const [{ realpathSync }, { fileURLToPath }] = await Promise.all([import('node:fs'), import('node:url')]);
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+};
+if (await isMainModule()) {
   const { mkdirSync, writeFileSync } = await import('node:fs');
   mkdirSync('out', { recursive: true });
   writeFileSync('out/kit-sheet.png', encodePng(sheet, 4));

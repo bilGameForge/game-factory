@@ -26,7 +26,14 @@ export const rules = {
 
 export const crossable = (def) => !def.pit || def.pit.w <= MAX_PIT || `pit ${def.pit.w} > ${MAX_PIT}`;
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script? Compare realpaths (argv[1] keeps symlinks such as macOS /var -> /private/var; a file:// string compare
+// also breaks on Windows paths and spaces). Node modules load lazily so this file still imports in a browser.
+const isMainModule = async () => {
+  if (typeof process === 'undefined' || !process.argv?.[1]) return false;
+  const [{ realpathSync }, { fileURLToPath }] = await Promise.all([import('node:fs'), import('node:url')]);
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+};
+if (await isMainModule()) {
   const world = generateWorld(rules);
   const res = validateWorld(world, { crossable, rollingSweepsCollectible: true });
   console.log(`screens=${world.screens.length} collectibles=${world.collectibles.length} ok=${res.ok}`);

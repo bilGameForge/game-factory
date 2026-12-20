@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Render the medieval bed and sword-clash to WAV. No network.
 //   node tools/render-medieval-audio.mjs --out <dir>
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { pcmStats, renderSfx, renderSong, toWav } from '../templates/web-project/src/kits/audio-kit/index.js';
 import { COMBAT_SFX, MEDIEVAL_BED } from '../templates/web-project/src/kits/audio-kit/medieval.js';
 
@@ -50,4 +50,6 @@ function main() {
   for (const item of written) console.log(`${item.wav} ${item.duration.toFixed(3)}s peak ${item.peak.toFixed(3)}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) main();

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { MIME } from './serve.mjs';
+import { realpathSync } from 'node:fs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_POSES = ['idle', 'walk', 'attack1', 'attack2', 'attack3', 'jump', 'jumpAttack', 'hurt', 'down', 'getup', 'ko', 'special', 'throw', 'taunt', 'calm', 'enter'];
@@ -145,4 +146,6 @@ export async function main(argv = process.argv.slice(2)) {
   if (report.errors.length) console.error(`${report.errors.length} draw error(s)`);
   return report.errors.length ? 1 : 0;
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) { process.exitCode = await main(); process.exit(process.exitCode); }
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) { process.exitCode = await main(); process.exit(process.exitCode); }

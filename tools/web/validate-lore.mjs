@@ -2,7 +2,7 @@
 // Validate src/lore/lore.json (the game's world + character lore, format lore/v1) against the ART manifest.
 // node tools/validate-lore.mjs [path]   exit 0 ok (or no lore file: lore is optional), 1 invalid
 // The library adapter (pixbuf-web) reads the same file to describe character assets.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ART } from '../src/core/defs.js';
@@ -48,7 +48,9 @@ export function unloredCharacterArt(lore, art = ART) {
   return art.filter((a) => /chars?$/.test(a.module) && !owned.has(a.name)).map((a) => a.name);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const path = process.argv[2] ?? LORE_PATH;
   if (!process.argv[2] && !existsSync(path)) { console.log('lore: no src/lore/lore.json (optional), skipped'); process.exit(0); }
   let lore;
