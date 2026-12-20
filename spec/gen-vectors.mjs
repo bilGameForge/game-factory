@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Regenerate spec/vectors/*.json from the JS reference. Deterministic: fixed seeds, canonical (sorted) key order.
 // Usage: node spec/gen-vectors.mjs   (writes files)   |  import { buildAll } for verify-vectors.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as rngRef from './rng-reference.mjs';
@@ -275,7 +275,9 @@ export function buildAll() {
   return out;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   mkdirSync(VECTOR_DIR, { recursive: true });
   for (const [engine, text] of Object.entries(buildAll())) {
     writeFileSync(join(VECTOR_DIR, engine + '.json'), text);

@@ -4,7 +4,7 @@
 // Usage: node spec/v2/gen-vectors.mjs           write the files
 //        node spec/v2/gen-vectors.mjs --check   regenerate in memory and diff against disk (exit 1 on drift)
 // Port conformance: see spec/v2/collision2d.md and physics2d.md (ints exact, floats within 1e-9 abs/rel).
-import { writeFileSync, readFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as C from '../../templates/web-project/src/lib/collision2d.js';
@@ -221,7 +221,9 @@ export function buildAll() {
   return out;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const all = buildAll();
   if (process.argv.includes('--check')) {
     let bad = 0;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Re-run the JS reference and diff against committed spec/vectors/*.json. Exit 1 on drift.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { same } from './same.mjs';
@@ -20,7 +20,9 @@ export function verify() {
   }
   return drift;
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const d = verify();
   if (d.length) { console.error('vector drift:\n  ' + d.join('\n  ') + '\nRegenerate deliberately: node spec/gen-vectors.mjs'); process.exit(1); }
   console.log('vectors OK');

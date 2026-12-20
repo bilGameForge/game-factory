@@ -86,9 +86,9 @@ async function loadKits(dir) {
   return { art: await import(pathToFileURL(art)), character: await import(pathToFileURL(character)) };
 }
 
-// realpath both sides: macOS tmp dirs are symlinks (/var -> /private/var), and import.meta.url is already resolved.
-const isMain = () => { try { return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1])); } catch { return false; } };
-if (process.argv[1] && isMain()) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const args = process.argv.slice(2);
   const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
   const valued = new Set(['export', 'name', 'scale', 'bg', 'out', 'sheet', 'allow', 'min-contrast']);
