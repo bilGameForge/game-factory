@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 48,
+  "count": 49,
   "skills": [
     {
       "name": "add-fx",
@@ -298,8 +298,8 @@
       "commands": [],
       "steps": [
         "Scaffold from `templates/asset-library`; one folder per asset id `assets/<game>.<name>/asset.json` with sha256 file hashes, licence (CC0-1.0 for Poly Haven), source slug.",
-        "3D differences vs the 2D library: add `model`, `texture`, `hdri` to the `type` enum in both `asset.schema.json` and `library.schema.json` (`assetTypes`), and raise `tools/library/safe.mjs` limits from 16 MB per file / 128 MB library to 95 MB / 512 MB so rigged glb files and HDRIs fit.",
-        "Index: `INDEX.json` + `INDEX.md` list id, type, tags, bytes. Textures are grouped per set (color/normal/rough as one asset); a character is one glb plus preview PNGs and the builder script reference.",
+        "3D differences vs the 2D library: ensure `model`, `texture`, `hdri` (and when needed `look` for art-style/armor/clothing packs — see skill `look-assets`) are in the `type` enum in both `asset.schema.json` and `library.schema.json` (`assetTypes`). Raise `tools/library/safe.mjs` limits from 16 MB per file / 128 MB library to 95 MB / 512 MB so rigged glb files and HDRIs fit.",
+        "Index: `INDEX.json` + `INDEX.md` list id, type, tags, bytes. Textures are grouped per set (color/normal/rough as one asset); a character is one glb plus preview PNGs and the builder script reference; a `look` is guidelines + palette (+ optional slots) without baking a face.",
         "`library.verify` after install into a project; for very large blobs use `library.blobs-pack` (skill asset-library-blobs) so git stays small.",
         "Credit sources in README; keep generated files byte-deterministic."
       ],
@@ -908,7 +908,7 @@
       "commands": [],
       "steps": [
         "Register a source once: `registry.add {source: \"owner/repo@ref\" | \"./local/path\"}`, then `registry.refresh {}` (offline-safe: searches work from the cache).",
-        "Search: `registry.search {query: \"cat sprite\", type: \"sprite\", tag: \"style:retro-8bit-sidescroller\"}`; inspect with `registry.show {id}`.",
+        "Search: `registry.search {query: \"cat sprite\", type: \"sprite\", tag: \"style:retro-8bit-sidescroller\"}`; for outfit/art packs use `type: \"look\"` (skill `look-assets`). Inspect with `registry.show {id}`.",
         "Install: `library.install {project, registryId, assets: [ids], dryRun: true}` first, then without dryRun (add `yes` to overwrite).",
         "Prove integrity: `library.verify {project}` against `assets.lock.json`."
       ],
@@ -1467,6 +1467,68 @@
         "limb",
         "particle",
         "vfx"
+      ]
+    },
+    {
+      "name": "look-assets",
+      "description": "Author and reuse library `look` assets — art styles, armor, clothing, uniforms — composable without baking character identity; for cross-game expansion.",
+      "triggers": [
+        "look asset",
+        "outfit",
+        "armor style",
+        "clothing style",
+        "uniform pack",
+        "art style pack",
+        "wardrobe",
+        "costume kit",
+        "shogun armor",
+        "cyber shinobi uniform"
+      ],
+      "needs": [
+        "Node 22+",
+        "asset library with type look in schema"
+      ],
+      "outputs": [
+        "assets/look.*/asset.json",
+        "look.json",
+        "preview.png"
+      ],
+      "model": "haiku",
+      "cost": "low",
+      "capabilities": [
+        "library.add",
+        "library.validate",
+        "library.index",
+        "registry.search"
+      ],
+      "kits": [],
+      "file": "look-assets.md",
+      "commands": [],
+      "steps": [
+        "Confirm schemas include `look` in `asset.schema.json` and `library.schema.json` `assetTypes` (factory-core). Library `library.json` must list `\"look\"`.",
+        "Create `assets/<id>/` with id prefix `look.` (e.g. `look.mams-club-cyber-shinobi-uniform`).",
+        "Write `look.json` + descriptor fields:",
+        "Add a `preview.png` (reference plate OK if it illustrates materials only; prefer crop without a unique face when publishing).",
+        "`node tools/library/validate-cli.mjs validate .` then `index .`.",
+        "Tag searchably: `look:armor`, `look:uniform`, `universe:<x>`, `clan:<x>`.",
+        "Compose in generators: art-style look + outfit look; keep character plates as `type: character` separately."
+      ],
+      "keywords": [
+        "armor",
+        "art",
+        "asset",
+        "cloth",
+        "costume",
+        "cyber",
+        "kit",
+        "look",
+        "outfit",
+        "pack",
+        "shinobi",
+        "shogun",
+        "style",
+        "uniform",
+        "wardrobe"
       ]
     },
     {

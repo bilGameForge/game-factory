@@ -15,8 +15,8 @@ A game finished and its models/textures/audio should be reused by the next game 
 
 ## Steps
 1. Scaffold from `templates/asset-library`; one folder per asset id `assets/<game>.<name>/asset.json` with sha256 file hashes, licence (CC0-1.0 for Poly Haven), source slug.
-2. 3D differences vs the 2D library: add `model`, `texture`, `hdri` to the `type` enum in both `asset.schema.json` and `library.schema.json` (`assetTypes`), and raise `tools/library/safe.mjs` limits from 16 MB per file / 128 MB library to 95 MB / 512 MB so rigged glb files and HDRIs fit.
-3. Index: `INDEX.json` + `INDEX.md` list id, type, tags, bytes. Textures are grouped per set (color/normal/rough as one asset); a character is one glb plus preview PNGs and the builder script reference.
+2. 3D differences vs the 2D library: ensure `model`, `texture`, `hdri` (and when needed `look` for art-style/armor/clothing packs — see skill `look-assets`) are in the `type` enum in both `asset.schema.json` and `library.schema.json` (`assetTypes`). Raise `tools/library/safe.mjs` limits from 16 MB per file / 128 MB library to 95 MB / 512 MB so rigged glb files and HDRIs fit.
+3. Index: `INDEX.json` + `INDEX.md` list id, type, tags, bytes. Textures are grouped per set (color/normal/rough as one asset); a character is one glb plus preview PNGs and the builder script reference; a `look` is guidelines + palette (+ optional slots) without baking a face.
 4. `library.verify` after install into a project; for very large blobs use `library.blobs-pack` (skill asset-library-blobs) so git stays small.
 5. Credit sources in README; keep generated files byte-deterministic.
 

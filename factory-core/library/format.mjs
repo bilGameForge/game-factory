@@ -11,7 +11,7 @@ const loadSchema = (n) => JSON.parse(readFileSync(join(here, 'schemas', n), 'utf
 export const SCHEMAS = { library: loadSchema('library.schema.json'), asset: loadSchema('asset.schema.json'), index: loadSchema('index.schema.json'), registry: loadSchema('registry.schema.json'), lock: loadSchema('lock.schema.json') };
 export const ASSET_TYPES = SCHEMAS.library.properties.assetTypes.items.enum;
 export const FORMAT_VERSION = 1;
-const NEEDS_PREVIEW = new Set(['sprite', 'character', 'tileset', 'sfx', 'song', 'fx', 'font', 'model', 'texture']);
+const NEEDS_PREVIEW = new Set(['sprite', 'character', 'tileset', 'sfx', 'song', 'fx', 'font', 'model', 'texture', 'look']);
 
 /** Content hash of an asset: sha256 over sorted "path\0sha256\n" lines (independent of descriptor metadata). */
 export const assetHash = (files) => sha256(Buffer.from([...files].sort((a, b) => (a.path < b.path ? -1 : 1)).map((f) => `${f.path}\0${f.sha256}\n`).join('')));
