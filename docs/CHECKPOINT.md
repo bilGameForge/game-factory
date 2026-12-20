@@ -1,19 +1,23 @@
 ---
-status: DONE: sprite creator committed 7ac38bf and pushed; another session's library work still uncommitted
-next: PR #36 open (review/merge is the user's call). pipeline.* landed on main via PR #38 (#37 closed). Tripo coordination answer in ~/tripo3d-coord/game-factory.md. Leave the library/look-assets work to its owner
+status: DONE: sprite creator (#36) and entry-guard fix (#40) merged to main; another session's library work still uncommitted
+next: nothing open from this session. Leave the library/look-assets work to its owner. Optional cleanup: delete origin/feat/arthurian-stud-audio (merged)
 depends: [pallet-runner (first consumer)]
 ---
 
-# Checkpoint — game-factory — 2026-12-20
+# Checkpoint — game-factory — 2026-12-20 (evening)
 
 Previous checkpoint (2026-12-05, main @ `e347b96`) is in git history: `git show fd2f949:docs/CHECKPOINT.md`.
 
 ## State
 
-- Branch `feat/arthurian-stud-audio` @ `7ac38bf`, pushed to origin (2026-12-20). Two pieces of work:
-  1. **Sprite creator (mine)**, listed below: COMMITTED as `7ac38bf` (CHANGELOG + INDEX.json split by hunk; INDEX count 47). Staged-only snapshot: guide.index no drift, npm test green apart from the hygiene test that needs a git repo.
-  2. **Asset-library / look-assets (another session's, not mine)**: CHANGELOG first bullet, `docs/LIBRARIES.md`, `factory-core/library/*`, `skills/{asset-library-extraction,find-reuse-assets,look-assets}.md` (+ their `skills/claude/...` copies), untracked `.tools/`, `.tracker/`, `docs/checkpoints/`, `docs/history/`. Leave it alone; ask its owner before committing.
-- Shared files touched by both: `CHANGELOG.md`, `skills/INDEX.json` (use `git add -p`).
+- `origin/main` @ `27ff1fc`. Merged today (all squash):
+  - #38 `ca492c8` pipeline.* capabilities driving game-pipeline (#37, the stacked version, was closed).
+  - #36 `9e3827c` stud grid, minifig specs, medieval audio, sprite creator (+ macOS fix for `web.sprites`).
+  - #40 `27ff1fc` realpath-based entry guards for 26 CLI tools, spec generators and template examples.
+- This checkout: on `main` @ `9e3827c`, behind origin by 1 (#40). Switched to `main` outside this session around 22:45; the local `feat/arthurian-stud-audio` branch is gone, its remote copy still exists. A fast-forward is safe: no dirty file differs between `9e3827c` and `27ff1fc`.
+- Uncommitted here, **another session's (not mine)**: asset-library / look-assets work: the `look` CHANGELOG bullet, `docs/LIBRARIES.md`, `factory-core/library/*`, `skills/{asset-library-extraction,find-reuse-assets,look-assets}.md` (+ `skills/claude/...` copies), the look-assets entry in `skills/INDEX.json`, untracked `.tools/`, `.tracker/`, `docs/checkpoints/`, `docs/history/`. Leave it alone; ask its owner before committing.
+- Worktrees: `fix/entry-guard-realpath` worktree and branches removed. Older worktrees under `/datanapps/game-factory-wt-*` are for branches already squash-merged (#27–#33).
+- Tripo coordination: answer for the tripo3d-build-subsys session is in `~/tripo3d-coord/game-factory.md` (read-only investigation; their sender session was unreachable afterwards).
 
 ## Sprite creator (user asked "add a sprite creater skills and tools to the game-factory. remember to save tooling you build for resuse")
 
@@ -26,22 +30,22 @@ Previous checkpoint (2026-12-05, main @ `e347b96`) is in git history: `git show 
 - Docs: `docs/KITS.md`, `docs/FACTORY-TOOLS.md`, `docs/LEARNINGS.md` ("Sprites from reference plates"), CHANGELOG bullet.
 - Tests: `test/sprites.test.mjs` (5), humanoid cases in `templates/web-project/test/kits/character-kit.test.mjs`, destructured-export case in `test/web-pkg.test.mjs`, `test/guide/guide.test.mjs` reranker test now passes `limit: 10` in the route input.
 
-## Evidence (2026-12-19 23:10)
+## Evidence (2026-12-20)
 
-- `npm test` → 591 tests, 0 failed, 4 skipped.
-- `bin/factory call guide.index '{"check":true}'` and `clients.generate` check: no drift.
-- `guide route "turn my characters into sprites from reference plates"` → sprite-creator first.
-- Dogfooded in pallet-runner: pixel-identical runner sprites (ImageMagick AE 0), its verify green.
+- PR #36 CI: green on macOS/Ubuntu/Windows x Node 22/24 after the fix (first run failed both macOS jobs: entry guard vs `/var` -> `/private/var`).
+- PR #40 CI: green on all six jobs. Linux builder: `npm test` 596 tests, 0 failed, 16 skipped (tools missing there); locally 4 skipped. `guide.index` check: no drift.
+- Symlink repro: `art-and-fx.mjs` run through a symlinked path wrote 0 files with the old guard, 2 with the new.
+- Sprite creator dogfood (2026-12-19): pallet-runner sprites pixel-identical (ImageMagick AE 0).
 
 ## Gotchas
 
 - Adding a capability needs: skill coverage, `guide.index`, `clients.generate`, and a risk entry, or tests fail on drift.
 - `tools/web/sprites.mjs --out` refuses paths outside the project (by design).
 - Bare `node --test test/` fails on this layout; use `npm test`.
+- CLI entry guards: use the `isMainModule()` pattern (realpath both sides; functions as default parameters so a missing import throws). Never compare `argv[1]` with `import.meta.url` as strings. Template examples load `node:fs`/`node:url` lazily to stay browser-importable.
+- Bulk edits that insert imports "after the last import line" can land inside template strings that embed browser code (`model-to-sheet.mjs`); check by importing each module.
+- Squash merges leave branches that git calls unmerged: compare trees (`git diff --stat <branch> origin/main`) before `branch -D`.
 
 ## Next commands
 
-Resume check: `git status -s && npm test 2>&1 | tail -8`
-
-Commit mine only, when asked:
-`git add templates/web-project/src/kits/character-kit templates/web-project/src/kits/examples/{humanoid-cast,colby-rig}.mjs templates/web-project/test/kits/character-kit.test.mjs tools/web/sprites.mjs tools/web/check-imports.mjs factory-core/webtools factory-core/risk.mjs factory-core/languages/scaffold.mjs clients skills/sprite-creator.md skills/make-sprites-characters.md skills/claude/.claude/skills/{sprite-creator,make-sprites-characters} test/sprites.test.mjs test/web-pkg.test.mjs test/guide/guide.test.mjs docs/KITS.md docs/FACTORY-TOOLS.md docs/LEARNINGS.md docs/CHECKPOINT.md && git add -p CHANGELOG.md skills/INDEX.json`
+Resume check: `git status -sb && git fetch -q && git log --oneline -1 origin/main && npm test 2>&1 | grep -E "^ℹ (tests|fail)"`
