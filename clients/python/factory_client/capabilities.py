@@ -370,6 +370,14 @@ class Capabilities:
         """nav.bake: Bake only the navigation grid of a level JSON (slope/step/radius/height from the level or a locomotion3d config) to <id>.nav.json; an ai3d NavProvider (findPath/isClear/walkable) can be rebuilt from it with navFromJSON. Reports node/edge counts and reachability from player spawns."""
         return self.call("nav.bake", {"checkAssets": checkAssets, "file": file, "level": level, "locomotion": locomotion, "out": out, "overwrite": overwrite, "project": project, "refs": refs})
 
+    def ontology_actions(self, *, category: str | None = None, status: str | None = None):
+        """ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status."""
+        return self.call("ontology.actions", {"category": category, "status": status})
+
+    def ontology_validate(self, *, ontology: dict | None = None, path: str | None = None, project: str | None = None):
+        """ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}."""
+        return self.call("ontology.validate", {"ontology": ontology, "path": path, "project": project})
+
     def package_shells(self, *, project: str | None = None):
         """package.shells: List standalone-app shells (neutralino, tauri, electron, wails, rust, go, godot, python) with project kinds, availability probes on this machine, and honest size/tradeoff notes."""
         return self.call("package.shells", {"project": project})

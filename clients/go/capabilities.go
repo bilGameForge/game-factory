@@ -1342,6 +1342,29 @@ func (c *Client) NavBake(ctx context.Context, in NavBakeInput) (*Envelope, error
 	return c.Call(ctx, "nav.bake", in)
 }
 
+// OntologyActionsInput is the input of ontology.actions.
+type OntologyActionsInput struct {
+	Category *string `json:"category,omitempty"` // only this category id (movement, offense, defense, reaction, interaction, support, building, ai)
+	Status   *string `json:"status,omitempty"`   // one of: implemented, partial, gap
+}
+
+// OntologyActions calls ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.
+func (c *Client) OntologyActions(ctx context.Context, in OntologyActionsInput) (*Envelope, error) {
+	return c.Call(ctx, "ontology.actions", in)
+}
+
+// OntologyValidateInput is the input of ontology.validate.
+type OntologyValidateInput struct {
+	Ontology map[string]any `json:"ontology,omitempty"` // ontology JSON (inline)
+	Path     *string        `json:"path,omitempty"`     // path to the ontology JSON (relative to project)
+	Project  *string        `json:"project,omitempty"`  // project dir (default .)
+}
+
+// OntologyValidate calls ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}.
+func (c *Client) OntologyValidate(ctx context.Context, in OntologyValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "ontology.validate", in)
+}
+
 // PackageShellsInput is the input of package.shells.
 type PackageShellsInput struct {
 	Project *string `json:"project,omitempty"` // optional project dir: marks shells applicable to its kind and picks the default

@@ -3124,6 +3124,59 @@ impl Client {
     }
 }
 
+/// Input of `ontology.actions`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OntologyActionsInput {
+    /// only this category id (movement, offense, defense, reaction, interaction, support, building, ai)
+    pub category: Option<String>,
+    /// one of: implemented, partial, gap
+    pub status: Option<String>,
+}
+
+impl OntologyActionsInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.category { m.insert("category".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.status { m.insert("status".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.
+    pub fn ontology_actions(&self, input: &OntologyActionsInput) -> Result<Envelope, Error> {
+        self.call("ontology.actions", &input.to_json())
+    }
+}
+
+/// Input of `ontology.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OntologyValidateInput {
+    /// ontology JSON (inline)
+    pub ontology: Option<serde_json::Value>,
+    /// path to the ontology JSON (relative to project)
+    pub path: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl OntologyValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.ontology { m.insert("ontology".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.path { m.insert("path".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}.
+    pub fn ontology_validate(&self, input: &OntologyValidateInput) -> Result<Envelope, Error> {
+        self.call("ontology.validate", &input.to_json())
+    }
+}
+
 /// Input of `package.shells`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PackageShellsInput {
