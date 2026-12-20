@@ -1,0 +1,762 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "ai",
+      "summary": "Perception and steering behaviours an agent runs without player input."
+    },
+    {
+      "id": "building",
+      "summary": "Changing the world by placing or removing pieces."
+    },
+    {
+      "id": "defense",
+      "summary": "Avoiding or reducing incoming damage."
+    },
+    {
+      "id": "interaction",
+      "summary": "Acting on the world or its inhabitants: talk, items, doors, carrying."
+    },
+    {
+      "id": "movement",
+      "summary": "Moving the body through the world: ground, air, water."
+    },
+    {
+      "id": "offense",
+      "summary": "Dealing damage or pressure to another entity."
+    },
+    {
+      "id": "reaction",
+      "summary": "Involuntary states and outcomes after being hit or killed."
+    },
+    {
+      "id": "support",
+      "summary": "Helping an ally or oneself: healing and buffs."
+    }
+  ],
+  "actions": [
+    {
+      "id": "ai.face",
+      "category": "ai",
+      "summary": "Turn to look at a point.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do face",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.flee",
+      "category": "ai",
+      "summary": "Move away from a threat.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do flee",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.keep-distance",
+      "category": "ai",
+      "summary": "Hold a distance band from the target.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do keepDistance",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.leash",
+      "category": "ai",
+      "summary": "Return home and drop aggro when too far from spawn.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "condition outsideLeash + do dropAggro",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.orbit",
+      "category": "ai",
+      "summary": "Circle the target.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do orbit",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.patrol",
+      "category": "ai",
+      "summary": "Roam around a home point.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do wander",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ],
+      "notes": "Random wander only; no authored patrol route."
+    },
+    {
+      "id": "ai.seek",
+      "category": "ai",
+      "summary": "Move toward a point or target.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do seek/arrive/path",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "ai.surround",
+      "category": "ai",
+      "summary": "Take a group slot around the target.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "do surround",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "building.break",
+      "category": "building",
+      "summary": "Remove or destroy a placed piece.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "brawler25d",
+          "as": "propHit -> broke",
+          "where": "templates/web-project/src/lib/brawler25d.js"
+        }
+      ],
+      "notes": "Breakable props in the brawler only."
+    },
+    {
+      "id": "building.place",
+      "category": "building",
+      "summary": "Place a brick or module in the world at runtime.",
+      "status": "gap",
+      "implementedBy": [],
+      "notes": "buildings.* generates static facades and kits; nothing places pieces during play."
+    },
+    {
+      "id": "defense.armor",
+      "category": "defense",
+      "summary": "Absorb hits during a move without being interrupted.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move armor",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        }
+      ]
+    },
+    {
+      "id": "defense.block",
+      "category": "defense",
+      "summary": "Hold guard to take chip damage; arc-limited in 3D.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "block (arc, chip)",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "block",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "defense.evade",
+      "category": "defense",
+      "summary": "Avoid damage through invulnerability frames.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move iframes",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "locomotion3d",
+          "as": "dodge iframes",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "move invuln",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "defense.guard-break",
+      "category": "defense",
+      "summary": "An attack that forces a blocker into stagger.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move guardBreak",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "combat3d",
+          "as": "poise",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        }
+      ]
+    },
+    {
+      "id": "defense.parry",
+      "category": "defense",
+      "summary": "Timed block that staggers the attacker.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "block parryWindow",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        }
+      ]
+    },
+    {
+      "id": "interaction.drop",
+      "category": "interaction",
+      "summary": "Put a carried or held item back in the world.",
+      "status": "gap",
+      "implementedBy": []
+    },
+    {
+      "id": "interaction.grab",
+      "category": "interaction",
+      "summary": "Hold a world object or ledge.",
+      "status": "gap",
+      "implementedBy": []
+    },
+    {
+      "id": "interaction.interact",
+      "category": "interaction",
+      "summary": "Generic use of a nearby world object (switch, lever, prop).",
+      "status": "gap",
+      "implementedBy": []
+    },
+    {
+      "id": "interaction.open",
+      "category": "interaction",
+      "summary": "Open a door, chest or gate.",
+      "status": "gap",
+      "implementedBy": [],
+      "notes": "level3d arena gates are structural, not openable."
+    },
+    {
+      "id": "interaction.pick-up",
+      "category": "interaction",
+      "summary": "Collect a pickup from the world.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "brawler25d",
+          "as": "pickupNear",
+          "where": "templates/web-project/src/lib/brawler25d.js"
+        },
+        {
+          "module": "level3d",
+          "as": "spawn kind pickup",
+          "where": "templates/web-project/src/lib/level3d.js"
+        }
+      ],
+      "notes": "Proximity test and spawn kind only; no inventory."
+    },
+    {
+      "id": "interaction.talk",
+      "category": "interaction",
+      "summary": "Start and play a branching conversation.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "dialog",
+          "as": "dialog/v1 nodes",
+          "where": "factory-core/dialog/dialog.mjs"
+        }
+      ]
+    },
+    {
+      "id": "interaction.throw",
+      "category": "interaction",
+      "summary": "Throw a held world object.",
+      "status": "gap",
+      "implementedBy": []
+    },
+    {
+      "id": "interaction.use-item",
+      "category": "interaction",
+      "summary": "Use an item from inventory.",
+      "status": "gap",
+      "implementedBy": [],
+      "notes": "boss3d bots model healItems only as a profile number."
+    },
+    {
+      "id": "movement.climb",
+      "category": "movement",
+      "summary": "Climb ladders, ledges or walls.",
+      "status": "gap",
+      "implementedBy": [],
+      "notes": "level3d ramps are walked, not climbed."
+    },
+    {
+      "id": "movement.crouch",
+      "category": "movement",
+      "summary": "Lower the body.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "fighter2d",
+          "as": "state crouch",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ],
+      "notes": "Only the 2D fighter has a crouch; locomotion3d has none."
+    },
+    {
+      "id": "movement.dodge",
+      "category": "movement",
+      "summary": "Short dash with an invulnerability window.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "input dodge",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ]
+    },
+    {
+      "id": "movement.fly",
+      "category": "movement",
+      "summary": "Move freely in the air.",
+      "status": "gap",
+      "implementedBy": [],
+      "notes": "level3d spawns can be flagged flying but no module simulates flight."
+    },
+    {
+      "id": "movement.jump",
+      "category": "movement",
+      "summary": "Leave the ground (variable height, coyote time, air jumps).",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "input jump",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "state jumpSquat/air",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "movement.run",
+      "category": "movement",
+      "summary": "Move at running pace.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state run",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ]
+    },
+    {
+      "id": "movement.slide",
+      "category": "movement",
+      "summary": "Slide down a steep slope or slippery surface.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state slide",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ],
+      "notes": "Surface-driven, not a player-triggered slide move."
+    },
+    {
+      "id": "movement.sprint",
+      "category": "movement",
+      "summary": "Move faster than run while the sprint input is held.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state sprint",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ]
+    },
+    {
+      "id": "movement.swim",
+      "category": "movement",
+      "summary": "Move through deep water (wade in shallows).",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state swim / wade",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ]
+    },
+    {
+      "id": "movement.walk",
+      "category": "movement",
+      "summary": "Move at walking pace.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state walk",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "state walkF/walkB",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "offense.charge",
+      "category": "offense",
+      "summary": "Telegraphed windup followed by a locked-direction dash.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "ai3d",
+          "as": "action do:charge",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "offense.combo",
+      "category": "offense",
+      "summary": "Chain attacks through cancel windows with damage scaling.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move cancels + comboScaling",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "cancel + comboScale",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "offense.grab-attack",
+      "category": "offense",
+      "summary": "An unblockable grab that damages the target.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "fighter2d",
+          "as": "throw / move grab",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ],
+      "notes": "2D fighter only."
+    },
+    {
+      "id": "offense.heavy-attack",
+      "category": "offense",
+      "summary": "A slower, stronger attack that can break guard or poise.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move poiseDamage/guardBreak",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "hp/hk normals",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ],
+      "notes": "No dedicated heavy tag: it is a move with long startup and high damage."
+    },
+    {
+      "id": "offense.melee-attack",
+      "category": "offense",
+      "summary": "A single close-range attack with frame data.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "normal",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "boss3d",
+          "as": "attack",
+          "where": "templates/web-project/src/lib/boss3d.js"
+        }
+      ]
+    },
+    {
+      "id": "offense.ranged-attack",
+      "category": "offense",
+      "summary": "A projectile attack (straight, arc or homing).",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "projectile spawn",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "move projectile",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "ai3d",
+          "as": "attack move",
+          "where": "templates/web-project/src/lib/ai3d.js"
+        }
+      ]
+    },
+    {
+      "id": "offense.thrown",
+      "category": "offense",
+      "summary": "A thrown object that flies on an arc.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "projectile kind arc",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "brawler25d",
+          "as": "projectile",
+          "where": "templates/web-project/src/lib/brawler25d.js"
+        }
+      ],
+      "notes": "Arc projectiles exist; picking up and throwing a world object does not."
+    },
+    {
+      "id": "reaction.death",
+      "category": "reaction",
+      "summary": "Health reaches zero.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "state dead",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "state ko",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "boss3d",
+          "as": "defeated",
+          "where": "templates/web-project/src/lib/boss3d.js"
+        }
+      ]
+    },
+    {
+      "id": "reaction.hitstun",
+      "category": "reaction",
+      "summary": "Locked in place after a hit.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "state hitstun",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "state hitstun",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "reaction.knockback",
+      "category": "reaction",
+      "summary": "Pushed away by a hit.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "move knockback",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "locomotion3d",
+          "as": "applyImpulse",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        }
+      ]
+    },
+    {
+      "id": "reaction.knockdown",
+      "category": "reaction",
+      "summary": "Knocked to the ground and unable to act until getup.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "fighter2d",
+          "as": "state knockdown/getup",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ],
+      "notes": "3D has only hitstun/stagger/launched statuses."
+    },
+    {
+      "id": "reaction.launch",
+      "category": "reaction",
+      "summary": "Sent into the air by a hit.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "locomotion3d",
+          "as": "state launched",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "fighter2d",
+          "as": "move launch",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        }
+      ]
+    },
+    {
+      "id": "reaction.respawn",
+      "category": "reaction",
+      "summary": "Return after death at a checkpoint.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "level3d",
+          "as": "checkpoints respawn",
+          "where": "templates/web-project/src/lib/level3d.js"
+        }
+      ],
+      "notes": "Level data names a respawn spawn; no module runs the respawn."
+    },
+    {
+      "id": "reaction.stagger",
+      "category": "reaction",
+      "summary": "Longer stun when poise breaks.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "state stagger",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "locomotion3d",
+          "as": "state stagger",
+          "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "boss3d",
+          "as": "part stagger",
+          "where": "templates/web-project/src/lib/boss3d.js"
+        }
+      ]
+    },
+    {
+      "id": "reaction.stun",
+      "category": "reaction",
+      "summary": "Dizzied or disabled by a stun meter or command.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "fighter2d",
+          "as": "state dizzy",
+          "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "boss3d",
+          "as": "command stun",
+          "where": "templates/web-project/src/lib/boss3d.js"
+        }
+      ]
+    },
+    {
+      "id": "support.buff",
+      "category": "support",
+      "summary": "Apply a beneficial timed effect.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "combat3d",
+          "as": "status (speedMult)",
+          "where": "templates/web-project/src/lib/combat3d.js"
+        }
+      ],
+      "notes": "The status system is generic but ships only harmful statuses (poison, burn, slow)."
+    },
+    {
+      "id": "support.heal",
+      "category": "support",
+      "summary": "Restore health to self or an ally.",
+      "status": "partial",
+      "implementedBy": [
+        {
+          "module": "boss3d",
+          "as": "phase transition heal",
+          "where": "templates/web-project/src/lib/boss3d.js"
+        }
+      ],
+      "notes": "Boss phase heal only; no player or ally heal."
+    }
+  ]
+}

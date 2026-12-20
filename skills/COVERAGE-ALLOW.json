@@ -3,6 +3,8 @@
   "allow": {
     "clients.generate": "maintainer task: regenerates the committed clients/ trees (drift test enforces it)",
     "guide.index": "maintainer task: regenerates skills/INDEX.json and the Claude skill files",
+    "ontology.actions": "catalog lookup; documented in docs/ONTOLOGY.md, no skill yet",
+    "ontology.validate": "documented in docs/ONTOLOGY.md, no skill yet",
     "render.info": "CPU ray tracer; documented in docs/, no skill yet",
     "render.trace": "CPU ray tracer; documented in docs/, no skill yet"
   }

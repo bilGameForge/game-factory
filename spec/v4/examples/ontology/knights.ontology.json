@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "extends": "game-factory/ontology@1",
+  "game": "knights-example",
+  "entities": [
+    { "id": "action.defense.block", "kind": "action", "name": "Block" },
+    { "id": "action.offense.melee-attack", "kind": "action", "name": "Sword swing" },
+    { "id": "asset.knight-model", "kind": "asset", "name": "Knight model", "relations": { "dataAt": ["assets/models/knight.glb"] } },
+    { "id": "character.red-knight", "kind": "character", "name": "Red Knight", "tags": ["enemy"],
+      "relations": { "can": ["action.defense.block", "action.offense.melee-attack"], "locatedIn": ["place.courtyard"], "memberOf": ["faction.red-order"], "shownBy": ["asset.knight-model"], "wields": ["item.longsword"] } },
+    { "id": "character.hero", "kind": "character", "name": "Hero",
+      "relations": { "can": ["action.offense.melee-attack"], "memberOf": ["faction.crown"], "shownBy": ["asset:library.hero-knight"] } },
+    { "id": "faction.crown", "kind": "faction", "name": "The Crown", "relations": { "hostileTo": ["faction.red-order"] } },
+    { "id": "faction.red-order", "kind": "faction", "name": "Red Order", "relations": { "hostileTo": ["faction.crown"] } },
+    { "id": "item.longsword", "kind": "item", "name": "Longsword", "relations": { "locatedIn": ["place.courtyard"] } },
+    { "id": "move.sword-slash", "kind": "move", "name": "Sword slash", "relations": { "dataAt": ["data/combat/hero.json"], "implements": ["action.offense.melee-attack"] } },
+    { "id": "place.courtyard", "kind": "place", "name": "Courtyard" },
+    { "id": "status.slow", "kind": "status", "name": "Slow" }
+  ]
+}
