@@ -1,6 +1,6 @@
 ---
 status: DONE: sprite creator committed 7ac38bf and pushed; another session's library work still uncommitted
-next: PR #36 open (review/merge is the user's call); leave the library/look-assets work to its owner
+next: PR #36 open (review/merge is the user's call). pipeline.* landed on main via PR #38 (#37 closed). Tripo coordination answer in ~/tripo3d-coord/game-factory.md. Leave the library/look-assets work to its owner
 depends: [pallet-runner (first consumer)]
 ---
 
