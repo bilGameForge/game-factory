@@ -181,6 +181,24 @@ test('library.add: model/animation blocks from GLB, provenance passthrough, dupl
   assert.equal(readJ(join(d, 'assets/hero/asset.json')).licenseInfo.status, 'needs-review');
 });
 
+test('look assets: library.add keeps the look block, it validates, bad look fields are rejected, a missing preview warns', async () => {
+  const d = mkv2([]), dir = tmp('look-');
+  const p = join(dir, 'samurai.png'); writeFileSync(p, png(2));
+  const look = { kind: 'armor', guidelines: 'lacquered plates, gold trim', palette: ['#262428', '#9E2A2B'], combineWith: ['look.inked-art'], slots: ['helmet', 'do'] };
+  const r = await addAssets({ library: d, files: [{ path: p, id: 'look.samurai', type: 'look', tags: ['look:armor'], look }] });
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const a = readJ(join(d, 'assets/look.samurai/asset.json'));
+  assert.equal(a.type, 'look'); assert.deepEqual(a.look, look);
+  assert.deepEqual(validateSchema(SCHEMAS.asset, a), []);
+  assert.equal(validateLibrary({ library: d }).ok, true);
+  for (const bad of [{ kind: 'hat' }, { palette: ['red'] }, { palette: ['#12345'] }, { combineWith: ['Look Samurai'] }, { extra: 1 }, { guidelines: 'x'.repeat(4001) }])
+    assert.ok(validateSchema(SCHEMAS.asset, { ...a, look: { ...look, ...bad } }).length, `accepted bad look ${JSON.stringify(bad).slice(0, 40)}`);
+  // look is a visual type: no preview is a warning, like sprites
+  const np = mkv2([item('look.bare', { type: 'look', preview: undefined, look: { kind: 'set' } })]);
+  const v = validateLibrary({ library: np });
+  assert.match(JSON.stringify(v), /no preview for look/);
+});
+
 test('capabilities are registered with strict schemas and work through their handlers', () => {
   const names = ['library.license-set', 'library.license-audit', 'library.attribution', 'library.ip-review'];
   for (const n of names) { const c = capabilities.find((x) => x.name === n); assert.ok(c, n); assert.equal(c.inputSchema.additionalProperties, false); assert.ok(c.inputSchema.required.includes('library') || n === 'library.attribution'); }
