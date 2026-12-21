@@ -19,28 +19,18 @@ Entity ids are `<kind>.<slug>`, lowercase `[a-z0-9.-]`; the part before the firs
 4. `ontology.actions` (optionally `category`, `status`) lists the catalog.
 
 ## Gaps and partials
-| Action | Status | What is missing |
-|---|---|---|
-| `ai.patrol` | partial | Random wander only; no authored patrol route. |
-| `building.break` | partial | Breakable props in the brawler only. |
-| `building.place` | gap | buildings.* generates static facades and kits; nothing places pieces during play. |
-| `interaction.drop` | gap | Put a carried or held item back in the world. |
-| `interaction.grab` | gap | Hold a world object or ledge. |
-| `interaction.interact` | gap | Generic use of a nearby world object (switch, lever, prop). |
-| `interaction.open` | gap | level3d arena gates are structural, not openable. |
-| `interaction.pick-up` | partial | Proximity test and spawn kind only; no inventory. |
-| `interaction.throw` | gap | Throw a held world object. |
-| `interaction.use-item` | gap | boss3d bots model healItems only as a profile number. |
-| `movement.climb` | gap | level3d ramps are walked, not climbed. |
-| `movement.crouch` | partial | Only the 2D fighter has a crouch; locomotion3d has none. |
-| `movement.fly` | gap | level3d spawns can be flagged flying but no module simulates flight. |
-| `offense.grab-attack` | partial | 2D fighter only. |
-| `offense.heavy-attack` | partial | No dedicated heavy tag: it is a move with long startup and high damage. |
-| `offense.thrown` | partial | Arc projectiles exist; picking up and throwing a world object does not. |
-| `reaction.knockdown` | partial | 3D has only hitstun/stagger/launched statuses. |
-| `reaction.respawn` | partial | Level data names a respawn spawn; no module runs the respawn. |
-| `reaction.stun` | partial | Dizzied or disabled by a stun meter or command. |
-| `support.buff` | partial | The status system is generic but ships only harmful statuses (poison, burn, slow). |
-| `support.heal` | partial | Boss phase heal only; no player or ally heal. |
+None: every catalog action has a module. The last 21 gaps and partials were filled by the Godot action modules in `templates/godot-action3d/scripts/actions/` (tests in `tests/actions/`, runner `tests/run_actions.gd`):
+
+| Module | Actions |
+|---|---|
+| `interact_core.gd` | `interaction.interact`, `interaction.open` |
+| `inventory_core.gd` | `interaction.pick-up`, `interaction.drop`, `interaction.use-item`, `interaction.grab`, `interaction.throw`, `offense.thrown` |
+| `combat_ext.gd` | `offense.heavy-attack`, `offense.grab-attack`, `reaction.stun`, `reaction.knockdown`, `support.heal`, `support.buff` |
+| `move_modes.gd` | `movement.climb`, `movement.crouch`, `movement.fly` |
+| `patrol.gd` | `ai.patrol` |
+| `respawn_core.gd` | `reaction.respawn` |
+| `build_core.gd` | `building.place`, `building.break` |
+
+These modules are pure GDScript (static functions over dictionaries, no scene nodes) with no JS reference yet. `combat_ext.gd` works on a `combat3d.gd` world from outside, so the combat3d JS parity is unchanged.
 
 Adding a module that implements a gap: add an `implementedBy` entry, move the status, and keep `test/ontology.test.mjs` green (it checks every `where` path exists).

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { buildRegistry } from '../factory-core/index.mjs';
 import { validate } from '../factory-core/schema.mjs';
 import { riskOf } from '../factory-core/risk.mjs';
-import { actionEntityId, catalogIdOf } from '../factory-core/ontology/ontology.mjs';
+import { actionEntityId, catalogIdOf, validateOntology } from '../factory-core/ontology/ontology.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
@@ -45,8 +45,9 @@ test('entity id mapping for actions', () => {
 test('ontology.actions returns and filters the catalog', async () => {
   const all = await call('ontology.actions', {});
   assert.equal(all.data.count, CAT.actions.length);
-  const gaps = await call('ontology.actions', { status: 'gap' });
-  assert.ok(gaps.data.actions.length > 0 && gaps.data.actions.every((a) => a.status === 'gap'));
+  const impl = await call('ontology.actions', { status: 'implemented' });
+  assert.ok(impl.data.actions.length > 0 && impl.data.actions.every((a) => a.status === 'implemented'));
+  assert.deepEqual((await call('ontology.actions', { status: 'gap' })).data.actions, []);
   const mv = await call('ontology.actions', { category: 'movement' });
   assert.ok(mv.data.actions.every((a) => a.category === 'movement'));
   assert.equal((await call('ontology.actions', { category: 'nope' })).error.code, 'BAD_INPUT');
@@ -92,8 +93,15 @@ test('validate: action entities must be catalog actions', async () => {
   assert.equal(d.errors.filter((e) => /not in the action catalog/.test(e)).length, 2);
 });
 test('validate: warns for gap and partial catalog actions', async () => {
-  const d = await check((o) => { o.entities.push({ id: 'action.building.place', kind: 'action', name: 'Place brick' }, { id: 'action.reaction.knockdown', kind: 'action', name: 'Knockdown' }); });
+  // The shipped catalog has no gaps left, so mark two actions in a copy.
+  const cat = clone(CAT);
+  cat.actions.find((a) => a.id === 'building.place').status = 'gap';
+  cat.actions.find((a) => a.id === 'reaction.knockdown').status = 'partial';
+  const o = clone(EX); o.entities.push({ id: 'action.building.place', kind: 'action', name: 'Place brick' }, { id: 'action.reaction.knockdown', kind: 'action', name: 'Knockdown' });
+  const d = validateOntology(o, { schema: json('spec/v4/schemas/ontology.schema.json'), kinds: KINDS, catalog: cat });
   assert.equal(d.valid, true); assert.deepEqual(d.stats.gapActions, ['building.place']);
   assert.ok(d.warnings.some((w) => /building\.place" is a gap/.test(w))); assert.ok(d.warnings.some((w) => /reaction\.knockdown" is only partially/.test(w)));
+  const real = await check((x) => { x.entities.push({ id: 'action.building.place', kind: 'action', name: 'Place brick' }); });
+  assert.deepEqual(real.warnings, []); assert.deepEqual(real.stats.gapActions, []);
   assert.deepEqual((await call('ontology.validate', { ontology: EX })).data.warnings, []);
 });

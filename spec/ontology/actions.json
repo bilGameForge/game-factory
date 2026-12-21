@@ -104,15 +104,19 @@
       "id": "ai.patrol",
       "category": "ai",
       "summary": "Roam around a home point.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "ai3d",
           "as": "do wander",
           "where": "templates/web-project/src/lib/ai3d.js"
+        },
+        {
+          "module": "patrol",
+          "as": "step (authored route: loop/pingpong/once, waits, resume)",
+          "where": "templates/godot-action3d/scripts/actions/patrol.gd"
         }
-      ],
-      "notes": "Random wander only; no authored patrol route."
+      ]
     },
     {
       "id": "ai.seek",
@@ -144,23 +148,32 @@
       "id": "building.break",
       "category": "building",
       "summary": "Remove or destroy a placed piece.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "brawler25d",
           "as": "propHit -> broke",
           "where": "templates/web-project/src/lib/brawler25d.js"
+        },
+        {
+          "module": "build_core",
+          "as": "damage -> broken (per-piece hp, unsupported list)",
+          "where": "templates/godot-action3d/scripts/actions/build_core.gd"
         }
-      ],
-      "notes": "Breakable props in the brawler only."
+      ]
     },
     {
       "id": "building.place",
       "category": "building",
       "summary": "Place a brick or module in the world at runtime.",
-      "status": "gap",
-      "implementedBy": [],
-      "notes": "buildings.* generates static facades and kits; nothing places pieces during play."
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "build_core",
+          "as": "place / attach_cell (grid footprint, rotation, support)",
+          "where": "templates/godot-action3d/scripts/actions/build_core.gd"
+        }
+      ]
     },
     {
       "id": "defense.armor",
@@ -251,36 +264,59 @@
       "id": "interaction.drop",
       "category": "interaction",
       "summary": "Put a carried or held item back in the world.",
-      "status": "gap",
-      "implementedBy": []
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "inventory_core",
+          "as": "drop / release",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        }
+      ]
     },
     {
       "id": "interaction.grab",
       "category": "interaction",
       "summary": "Hold a world object or ledge.",
-      "status": "gap",
-      "implementedBy": []
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "inventory_core",
+          "as": "grab (held object)",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        }
+      ]
     },
     {
       "id": "interaction.interact",
       "category": "interaction",
       "summary": "Generic use of a nearby world object (switch, lever, prop).",
-      "status": "gap",
-      "implementedBy": []
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "interact_core",
+          "as": "focus + interact (lever, switch, prop)",
+          "where": "templates/godot-action3d/scripts/actions/interact_core.gd"
+        }
+      ]
     },
     {
       "id": "interaction.open",
       "category": "interaction",
       "summary": "Open a door, chest or gate.",
-      "status": "gap",
-      "implementedBy": [],
-      "notes": "level3d arena gates are structural, not openable."
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "interact_core",
+          "as": "interact / open / close (doors, gates, chests; locks and keys)",
+          "where": "templates/godot-action3d/scripts/actions/interact_core.gd"
+        }
+      ]
     },
     {
       "id": "interaction.pick-up",
       "category": "interaction",
       "summary": "Collect a pickup from the world.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "brawler25d",
@@ -291,9 +327,13 @@
           "module": "level3d",
           "as": "spawn kind pickup",
           "where": "templates/web-project/src/lib/level3d.js"
+        },
+        {
+          "module": "inventory_core",
+          "as": "pick_up (slots and stacks)",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
         }
-      ],
-      "notes": "Proximity test and spawn kind only; no inventory."
+      ]
     },
     {
       "id": "interaction.talk",
@@ -312,38 +352,58 @@
       "id": "interaction.throw",
       "category": "interaction",
       "summary": "Throw a held world object.",
-      "status": "gap",
-      "implementedBy": []
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "inventory_core",
+          "as": "throw_spec",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        }
+      ]
     },
     {
       "id": "interaction.use-item",
       "category": "interaction",
       "summary": "Use an item from inventory.",
-      "status": "gap",
-      "implementedBy": [],
-      "notes": "boss3d bots model healItems only as a profile number."
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "inventory_core",
+          "as": "use -> effects",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        }
+      ]
     },
     {
       "id": "movement.climb",
       "category": "movement",
       "summary": "Climb ladders, ledges or walls.",
-      "status": "gap",
-      "implementedBy": [],
-      "notes": "level3d ramps are walked, not climbed."
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "move_modes",
+          "as": "try_attach / climb_velocity / mantle_velocity",
+          "where": "templates/godot-action3d/scripts/actions/move_modes.gd"
+        }
+      ]
     },
     {
       "id": "movement.crouch",
       "category": "movement",
       "summary": "Lower the body.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "fighter2d",
           "as": "state crouch",
           "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "move_modes",
+          "as": "set_crouch / edge_guard",
+          "where": "templates/godot-action3d/scripts/actions/move_modes.gd"
         }
-      ],
-      "notes": "Only the 2D fighter has a crouch; locomotion3d has none."
+      ]
     },
     {
       "id": "movement.dodge",
@@ -362,9 +422,14 @@
       "id": "movement.fly",
       "category": "movement",
       "summary": "Move freely in the air.",
-      "status": "gap",
-      "implementedBy": [],
-      "notes": "level3d spawns can be flagged flying but no module simulates flight."
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "move_modes",
+          "as": "register_jump / fly_velocity",
+          "where": "templates/godot-action3d/scripts/actions/move_modes.gd"
+        }
+      ]
     },
     {
       "id": "movement.jump",
@@ -490,21 +555,25 @@
       "id": "offense.grab-attack",
       "category": "offense",
       "summary": "An unblockable grab that damages the target.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "fighter2d",
           "as": "throw / move grab",
           "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "try_grab -> throw",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
-      ],
-      "notes": "2D fighter only."
+      ]
     },
     {
       "id": "offense.heavy-attack",
       "category": "offense",
       "summary": "A slower, stronger attack that can break guard or poise.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "combat3d",
@@ -515,9 +584,13 @@
           "module": "fighter2d",
           "as": "hp/hk normals",
           "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "move heavy + begin_charge / release_charge",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
-      ],
-      "notes": "No dedicated heavy tag: it is a move with long startup and high damage."
+      ]
     },
     {
       "id": "offense.melee-attack",
@@ -569,7 +642,7 @@
       "id": "offense.thrown",
       "category": "offense",
       "summary": "A thrown object that flies on an arc.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "combat3d",
@@ -580,9 +653,13 @@
           "module": "brawler25d",
           "as": "projectile",
           "where": "templates/web-project/src/lib/brawler25d.js"
+        },
+        {
+          "module": "inventory_core",
+          "as": "throw_spec -> combat3d projectile",
+          "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
         }
-      ],
-      "notes": "Arc projectiles exist; picking up and throwing a world object does not."
+      ]
     },
     {
       "id": "reaction.death",
@@ -647,15 +724,19 @@
       "id": "reaction.knockdown",
       "category": "reaction",
       "summary": "Knocked to the ground and unable to act until getup.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "fighter2d",
           "as": "state knockdown/getup",
           "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "knock_down -> down / getup",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
-      ],
-      "notes": "3D has only hitstun/stagger/launched statuses."
+      ]
     },
     {
       "id": "reaction.launch",
@@ -679,15 +760,19 @@
       "id": "reaction.respawn",
       "category": "reaction",
       "summary": "Return after death at a checkpoint.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "level3d",
           "as": "checkpoints respawn",
           "where": "templates/web-project/src/lib/level3d.js"
+        },
+        {
+          "module": "respawn_core",
+          "as": "died / step -> respawn (checkpoints, kill plane, invuln)",
+          "where": "templates/godot-action3d/scripts/actions/respawn_core.gd"
         }
-      ],
-      "notes": "Level data names a respawn spawn; no module runs the respawn."
+      ]
     },
     {
       "id": "reaction.stagger",
@@ -716,7 +801,7 @@
       "id": "reaction.stun",
       "category": "reaction",
       "summary": "Dizzied or disabled by a stun meter or command.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "fighter2d",
@@ -727,6 +812,11 @@
           "module": "boss3d",
           "as": "command stun",
           "where": "templates/web-project/src/lib/boss3d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "stun meter -> dizzy",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
       ]
     },
@@ -734,29 +824,37 @@
       "id": "support.buff",
       "category": "support",
       "summary": "Apply a beneficial timed effect.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "combat3d",
           "as": "status (speedMult)",
           "where": "templates/web-project/src/lib/combat3d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "install_statuses / buff (might, ward, haste, regen)",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
-      ],
-      "notes": "The status system is generic but ships only harmful statuses (poison, burn, slow)."
+      ]
     },
     {
       "id": "support.heal",
       "category": "support",
       "summary": "Restore health to self or an ally.",
-      "status": "partial",
+      "status": "implemented",
       "implementedBy": [
         {
           "module": "boss3d",
           "as": "phase transition heal",
           "where": "templates/web-project/src/lib/boss3d.js"
+        },
+        {
+          "module": "combat_ext",
+          "as": "heal / regen",
+          "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
         }
-      ],
-      "notes": "Boss phase heal only; no player or ally heal."
+      ]
     }
   ]
 }
