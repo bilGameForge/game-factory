@@ -33,6 +33,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
 | `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
 | `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
+| `docs/LEARNINGS-SANTAS-HOLLOW-STANDALONE.md` | Canvas-2D TypeScript fixed shooter (standalone build): style in the painter, one shared bot for attract mode, tests and balance, safe gaps by reachable position, hold-fire for touch |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
 ## Web-game extras (`factory new <dir> "<Title>" --web`)
