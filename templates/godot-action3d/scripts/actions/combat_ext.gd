@@ -84,6 +84,15 @@ static func _status_of(world: Dictionary, f: Dictionary, id: String) -> Variant:
 
 
 # ---------------- invulnerability (hurtbox swap) ----------------
+## Make fighter `f` unhittable (on) or hittable again (off), e.g. for a respawn grace window.
+## Turning it off waits for a knockdown/getup in progress, which ends its own invulnerability.
+static func set_invulnerable(ext: Dictionary, f: Dictionary, on: bool) -> void:
+	var d: Dictionary = data_of(ext, f["id"])
+	if not on and d["kd"] != null:
+		return
+	_invuln(f, d, on)
+
+
 static func _invuln(f: Dictionary, data: Dictionary, on: bool) -> void:
 	if on and data["saved"] == null:
 		data["saved"] = {"had": f["def"].has("hurtboxes"), "v": f["def"].get("hurtboxes")}
