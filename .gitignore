@@ -6,3 +6,7 @@
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Local tool downloads (e.g. Godot binary) and machine-specific tracker logs
+/.tools/
+/.tracker/
