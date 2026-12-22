@@ -215,3 +215,21 @@ func test_grab_escape_by_mashing() -> void:
 	check(X.mash(w, x, "b"), "third press escapes")
 	check(C3.fighter_of(w, "a")["state"] == "idle" and C3.fighter_of(w, "b")["state"] == "idle", "both free")
 	check(_count(w, "escape") == 1 and X.mash(w, x, "b") == false, "escape event once")
+
+
+func test_set_invulnerable_parks_and_restores_and_waits_for_getup() -> void:
+	var w: Dictionary = _world()
+	var x: Dictionary = X.create_ext({"getupFrames": 10})
+	var b: Dictionary = C3.fighter_of(w, "b")
+	X.set_invulnerable(x, b, true)
+	_run(w, x, 8, {"a": {"action": "light"}})
+	check(b["hp"] == 200.0, "no damage while invulnerable")
+	X.set_invulnerable(x, b, false)
+	check(not b["def"].has("hurtboxes"), "hurtboxes restored")
+	_run(w, x, 8, {"a": {"action": "light"}})
+	check(b["hp"] == 190.0, "hittable again")
+	X.knock_down(w, x, "b", 20)
+	X.set_invulnerable(x, b, false)
+	check(b["def"].has("hurtboxes"), "turning it off does not cut a knockdown short")
+	_run(w, x, 35)
+	check(b["state"] == "idle" and not b["def"].has("hurtboxes"), "getup still ends it")
