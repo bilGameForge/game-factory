@@ -2408,6 +2408,49 @@ impl Client {
     }
 }
 
+/// Input of `meshy.fetch`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MeshyFetchInput {
+    /// one of: text-to-3d, image-to-3d, rig, animate
+    pub task: String,
+    pub task_id: String,
+    pub base_url: Option<String>,
+    /// download again even if the GLB is already there
+    pub force: Option<bool>,
+    pub key_env: Option<String>,
+    /// download dir inside the project (default assets/meshy)
+    pub out: Option<String>,
+    pub poll_ms: Option<i64>,
+    pub project: Option<String>,
+    pub timeout_sec: Option<f64>,
+    /// poll until done (default true); false checks once
+    pub wait: Option<bool>,
+}
+
+impl MeshyFetchInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("task".to_string(), serde_json::to_value(&self.task).unwrap_or(Value::Null));
+        m.insert("taskId".to_string(), serde_json::to_value(&self.task_id).unwrap_or(Value::Null));
+        if let Some(v) = &self.base_url { m.insert("baseUrl".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.key_env { m.insert("keyEnv".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.poll_ms { m.insert("pollMs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.wait { m.insert("wait".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// meshy.fetch: Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY).
+    pub fn meshy_fetch(&self, input: &MeshyFetchInput) -> Result<Envelope, Error> {
+        self.call("meshy.fetch", &input.to_json())
+    }
+}
+
 /// Input of `meshy.generate`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MeshyGenerateInput {

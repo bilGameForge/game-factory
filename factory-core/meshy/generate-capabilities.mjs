@@ -1,4 +1,4 @@
-// meshy.generate / meshy.status: online Meshy API jobs. dryRun defaults TRUE (no network, no key needed).
+// meshy.generate / meshy.status / meshy.fetch: online Meshy API jobs. dryRun defaults TRUE (no network, no key needed).
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, join, extname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
@@ -42,6 +42,21 @@ export function registerMeshyGenerate(r) {
         const key = G.keyFrom(i.keyEnv);
         const res = await G.run(inp, { outDir, key, req });
         return ok({ ...res, ...estimate }, res.status === 'SUCCEEDED' ? [`meshy.import {input:"${relative(project, res.glb)}"}`] : [`meshy.status {task:"${i.task}", taskId:"${res.jobId}"}`]);
+      } catch (e) { return fail(code(e), e.message, e.details); }
+    } });
+
+  r.register({ name: 'meshy.fetch', summary: 'Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY).',
+    inputSchema: obj({ task: { type: 'string', enum: TASKS }, taskId: { type: 'string', minLength: 1, maxLength: 128, pattern: '^[A-Za-z0-9_-]+$' }, keyEnv: { type: 'string' }, baseUrl: { type: 'string' },
+      wait: { type: 'boolean', description: 'poll until done (default true); false checks once' }, pollMs: { type: 'integer', minimum: 1 }, timeoutSec: { type: 'number', exclusiveMinimum: 0 },
+      force: { type: 'boolean', description: 'download again even if the GLB is already there' },
+      out: { type: 'string', description: 'download dir inside the project (default assets/meshy)' }, project: { type: 'string' } }, ['task', 'taskId']), outputSchema: out,
+    handler: async (i) => {
+      try {
+        const project = resolve(i.project || '.'), outDir = resolve(project, i.out || 'assets/meshy');
+        if (!inside(project, outDir)) return fail('BAD_INPUT', `out must be inside the project dir (${project})`);
+        G.assertBaseUrl(i.baseUrl);
+        const res = await G.fetchTask(i, { outDir, key: G.keyFrom(i.keyEnv) });
+        return ok(res, res.status === 'SUCCEEDED' ? [`meshy.import {input:"${relative(project, res.glb)}"}`] : [`meshy.fetch {task:"${i.task}", taskId:"${i.taskId}"}`]);
       } catch (e) { return fail(code(e), e.message, e.details); }
     } });
 

@@ -1035,6 +1035,25 @@ func (c *Client) Locomotion3dValidate(ctx context.Context, in Locomotion3dValida
 	return c.Call(ctx, "locomotion3d.validate", in)
 }
 
+// MeshyFetchInput is the input of meshy.fetch.
+type MeshyFetchInput struct {
+	Task       string   `json:"task"` // one of: text-to-3d, image-to-3d, rig, animate
+	TaskId     string   `json:"taskId"`
+	BaseUrl    *string  `json:"baseUrl,omitempty"`
+	Force      *bool    `json:"force,omitempty"` // download again even if the GLB is already there
+	KeyEnv     *string  `json:"keyEnv,omitempty"`
+	Out        *string  `json:"out,omitempty"` // download dir inside the project (default assets/meshy)
+	PollMs     *int64   `json:"pollMs,omitempty"`
+	Project    *string  `json:"project,omitempty"`
+	TimeoutSec *float64 `json:"timeoutSec,omitempty"`
+	Wait       *bool    `json:"wait,omitempty"` // poll until done (default true); false checks once
+}
+
+// MeshyFetch calls meshy.fetch: Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY).
+func (c *Client) MeshyFetch(ctx context.Context, in MeshyFetchInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.fetch", in)
+}
+
 // MeshyGenerateInput is the input of meshy.generate.
 type MeshyGenerateInput struct {
 	Task             string   `json:"task"` // one of: text-to-3d, image-to-3d, rig, animate
