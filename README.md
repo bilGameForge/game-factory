@@ -29,6 +29,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `docs/BUILDINGS.md` | Modular brick building kit (Blender or Node GLBs + `kit.json`), facade grammar for four period styles, validator, per-block MultiMesh bake: `buildings.*` |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
+| `docs/LEARNINGS-SANTAS-HOLLOW.md` | Software-rendered TypeScript web game: Node-rendered frame sheets, whole-run bot balance matrix (soft lock, NaN health, bot-on-ice), touch audit in CSS pixels, stub-first parallel boss agents |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
 | `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
