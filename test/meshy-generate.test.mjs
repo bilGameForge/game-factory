@@ -77,3 +77,37 @@ test('failed task and timeout give TASK_FAILED; key not accepted as input', asyn
   const t = await call('meshy.generate', { ...base, baseUrl: m2.base, timeoutSec: 0.05 }); assert.equal(t.error.code, 'TASK_FAILED'); assert.match(t.error.message, /timed out/); m2.close();
   const k = await call('meshy.generate', { task: 'rig', inputTaskId: 't', apiKey: KEY }); assert.equal(k.error.code, 'BAD_INPUT');
 });
+
+test('meshy.fetch resumes a submitted task: GET only, keeps provenance, then serves the cached GLB', async () => {
+  const m = await mock(); process.env.MESHY_TEST_KEY = KEY; const project = tmp();
+  const common = { baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project };
+  const g = await call('meshy.generate', { ...common, task: 'text-to-3d', prompt: 'a knight', dryRun: false, maxCredits: 20, wait: false });
+  assert.equal(g.data.status, 'SUBMITTED');
+  const posts = m.log.filter((l) => l.method === 'POST').length;
+  const f = await call('meshy.fetch', { ...common, task: 'text-to-3d', taskId: 'task1', pollMs: 5 });
+  assert.ok(f.ok, JSON.stringify(f)); assert.equal(f.data.status, 'SUCCEEDED'); assert.equal(readFileSync(f.data.glb, 'utf8'), 'glTFfake');
+  assert.equal(m.log.filter((l) => l.method === 'POST').length, posts, 'fetch must never create a task');
+  const prov = JSON.parse(readFileSync(join(project, 'o', 'task1.meshy.json'), 'utf8'));
+  assert.equal(prov.prompt, 'a knight'); assert.equal(prov.status, 'SUCCEEDED'); assert.ok(prov.resumedAt);
+  const n = m.log.length;
+  const again = await call('meshy.fetch', { ...common, task: 'text-to-3d', taskId: 'task1' });
+  assert.equal(again.data.cached, true); assert.equal(m.log.length, n, 'cached fetch makes no request');
+  assert.ok(!JSON.stringify([f, again]).includes(KEY)); m.close();
+});
+
+test('meshy.fetch wait:false checks once; bad ids, wrong task type and failed tasks are refused', async () => {
+  const m = await mock({ never: true }); process.env.MESHY_TEST_KEY = KEY; const project = tmp();
+  const common = { baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project };
+  const once = await call('meshy.fetch', { ...common, task: 'rig', taskId: 'task1', wait: false });
+  assert.ok(once.ok, JSON.stringify(once)); assert.equal(once.data.status, 'IN_PROGRESS'); assert.equal(m.log.length, 1);
+  assert.match(once.next[0], /meshy\.fetch/);
+  const wrong = await call('meshy.fetch', { ...common, task: 'text-to-3d', taskId: 'task1' });
+  assert.equal(wrong.error.code, 'BAD_INPUT'); assert.match(wrong.error.message, /submitted as rig/);
+  for (const taskId of ['../x', 'a/b', 'x?y=1']) assert.equal((await call('meshy.fetch', { ...common, task: 'rig', taskId })).error.code, 'BAD_INPUT', taskId);
+  assert.equal((await call('meshy.status', { task: 'rig', taskId: '../x', baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY' })).error.code, 'BAD_INPUT');
+  assert.equal((await call('meshy.fetch', { ...common, task: 'rig', taskId: 'task1', out: '../escape' })).error.code, 'BAD_INPUT');
+  m.close();
+  const m2 = await mock({ fail: true });
+  const f = await call('meshy.fetch', { task: 'rig', taskId: 'task1', baseUrl: m2.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project: tmp() });
+  assert.equal(f.error.code, 'TASK_FAILED'); m2.close();
+});

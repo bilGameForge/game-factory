@@ -1,4 +1,4 @@
-# meshy.generate / meshy.status
+# meshy.generate / meshy.status / meshy.fetch
 
 Online, optional Meshy API jobs. Offline import/verify live in `meshy.*` (`factory-core/meshy/capabilities.mjs`); this part is `generate-capabilities.mjs` + `generate-lib.mjs`.
 
@@ -9,6 +9,7 @@ Online, optional Meshy API jobs. Offline import/verify live in `meshy.*` (`facto
 - `baseUrl` overrides the API base (tests use a 127.0.0.1 mock). Downloads only from https hosts, or the same host as `baseUrl`; capped at 200 MB.
 - Flow: POST, write `<out>/<jobId>.meshy.json` (jobId, taskType, prompt, plan if supplied, estimate, timestamps), poll (`pollMs`, `timeoutSec`), download GLB to `<out>/<jobId>.glb` (default `assets/meshy`). `wait:false` returns right after submit. Only FAILED/CANCELED is failure (`TASK_FAILED`).
 - `meshy.status {task, taskId}`: one GET, returns id/status/progress only.
+- `meshy.fetch {task, taskId}`: resume a task that already exists (after a timeout, `wait:false` or a crashed caller). GET only: it never creates a task, so it never spends credits. Polls like `meshy.generate`, downloads `<out>/<taskId>.glb` and updates `<taskId>.meshy.json` (keeps what `meshy.generate` wrote, adds `resumedAt`). A GLB already downloaded with status SUCCEEDED is returned with `cached:true` and no request (`force:true` downloads again). `wait:false` checks once. Refuses a task type that differs from the one recorded. Task ids must match `^[A-Za-z0-9_-]{1,128}$` (also enforced on `meshy.status` and on ids the API returns).
 - Next step after a download: `meshy.import`.
 
 CLI: `bin/factory meshy generate --task text-to-3d --prompt "a knight"` (dry run), then add `--dryRun false --maxCredits 20`.

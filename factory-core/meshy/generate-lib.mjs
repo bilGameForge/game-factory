@@ -1,4 +1,5 @@
-// Meshy API client for meshy.generate / meshy.status. Network only on a real (dryRun:false) run.
+// Meshy API client for meshy.generate / meshy.status / meshy.fetch. Network only on a real (dryRun:false) run,
+// or on status/fetch (GET only: they never create a task, so they never spend credits).
 // The API key comes ONLY from an environment variable; it is never an input, logged, written or returned.
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -107,12 +108,19 @@ export async function run(i, { outDir, key, req }) {
   const created = await api(base, key, 'POST', req.path, req.body);
   const jobId = created.result || created.id;
   if (!jobId) throw fail('TASK_FAILED', 'Meshy API returned no task id');
+  if (!TASK_ID_RE.test(String(jobId))) throw fail('TASK_FAILED', 'Meshy API returned an unexpected task id');
   const prov = { source: 'meshy', jobId, taskType: i.task, ...(i.mode ? { mode: i.mode } : {}), ...(i.prompt ? { prompt: i.prompt } : {}), ...(i.plan ? { plan: i.plan } : {}), estimatedCredits: req.estimatedCredits, submittedAt: new Date().toISOString() };
   mkdirSync(outDir, { recursive: true });
   const provPath = join(outDir, `${jobId}.meshy.json`);
   writeFileSync(provPath, JSON.stringify(prov, null, 2) + '\n');
   if (i.wait === false) return { jobId, status: 'SUBMITTED', provenance: provPath };
-  const deadline = Date.now() + (i.timeoutSec ?? 600) * 1000, pollMs = i.pollMs ?? 3000, path = `${req.path}/${jobId}`;
+  return poll(i, { base, key, path: `${req.path}/${jobId}`, jobId, outDir, prov, provPath });
+}
+
+// Poll one task until it finishes, then download its GLB and record it in the provenance file.
+// once: a single GET; an unfinished task returns its status instead of waiting.
+async function poll(i, { base, key, path, jobId, outDir, prov, provPath, once = false }) {
+  const deadline = Date.now() + (i.timeoutSec ?? 600) * 1000, pollMs = i.pollMs ?? 3000;
   for (;;) {
     const t = await api(base, key, 'GET', path);
     if (t.status === 'SUCCEEDED') {
@@ -125,12 +133,34 @@ export async function run(i, { outDir, key, req }) {
       return { jobId, status: 'SUCCEEDED', glb: file, bytes, provenance: provPath };
     }
     if (t.status === 'FAILED' || t.status === 'CANCELED') throw fail('TASK_FAILED', `task ${jobId} ${t.status}: ${t.task_error?.message || ''}`, { jobId });
-    if (Date.now() > deadline) throw fail('TASK_FAILED', `timed out waiting for task ${jobId} (last status ${t.status}); check with meshy.status`, { jobId });
+    if (once) return { jobId, status: t.status, progress: t.progress, provenance: provPath };
+    if (Date.now() > deadline) throw fail('TASK_FAILED', `timed out waiting for task ${jobId} (last status ${t.status}); check with meshy.status or resume with meshy.fetch`, { jobId });
     await sleep(pollMs);
   }
 }
 
+// Task ids go into a URL path and a file name: allow only plain id characters.
+export const TASK_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const checkId = (id) => { if (!TASK_ID_RE.test(String(id))) throw fail('BAD_INPUT', 'taskId may only hold letters, digits, - and _ (1-128 chars)'); };
+
+/** Resume an existing task: poll it (GET only, no new task, no credits) and download its GLB.
+ *  Reuses <jobId>.meshy.json written by meshy.generate when present; an already downloaded GLB is returned as is. */
+export async function fetchTask(i, { outDir, key }) {
+  checkId(i.taskId);
+  const base = assertBaseUrl(i.baseUrl), jobId = i.taskId;
+  mkdirSync(outDir, { recursive: true });
+  const provPath = join(outDir, `${jobId}.meshy.json`), file = join(outDir, `${jobId}.glb`);
+  let prov = null;
+  if (existsSync(provPath)) { try { prov = JSON.parse(readFileSync(provPath, 'utf8')); } catch { prov = null; } }
+  if (prov && prov.taskType && prov.taskType !== i.task) throw fail('BAD_INPUT', `task ${jobId} was submitted as ${prov.taskType}, not ${i.task}`);
+  if (!i.force && prov?.status === 'SUCCEEDED' && existsSync(file)) return { jobId, status: 'SUCCEEDED', glb: file, bytes: prov.bytes, provenance: provPath, cached: true };
+  prov = { source: 'meshy', jobId, taskType: i.task, ...(prov || {}), resumedAt: new Date().toISOString() };
+  writeFileSync(provPath, JSON.stringify(prov, null, 2) + '\n');
+  return poll(i, { base, key, path: `${MESHY.paths[i.task]}/${jobId}`, jobId, outDir, prov, provPath, once: i.wait === false });
+}
+
 export async function status(i, key) {
+  checkId(i.taskId);
   const base = assertBaseUrl(i.baseUrl);
   return outPublic(await api(base, key, 'GET', `${MESHY.paths[i.task]}/${i.taskId}`));
 }

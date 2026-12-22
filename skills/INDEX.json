@@ -1821,6 +1821,7 @@
       "capabilities": [
         "meshy.generate",
         "meshy.status",
+        "meshy.fetch",
         "meshy.mcp-doctor",
         "meshy.mcp-intake",
         "meshy.import",
@@ -1834,7 +1835,7 @@
       "file": "meshy-intake-generate.md",
       "commands": [],
       "steps": [
-        "`meshy.generate {prompt|image}` starts a job (needs MESHY_API_KEY; offline/dry-run otherwise); `meshy.status {id}` polls it.",
+        "`meshy.generate {prompt|image}` starts a job (needs MESHY_API_KEY; offline/dry-run otherwise); `meshy.status {id}` polls it. If a job timed out, ran with `wait:false` or its caller crashed, `meshy.fetch {task, taskId}` downloads the finished GLB without submitting (or paying for) a new job.",
         "`meshy.import {inputs}` copies downloaded files into assets/models with provenance. Models made with the Meshy MCP server: `meshy.mcp-doctor` checks the key/wrapper setup, then `meshy.mcp-intake {dir, plan}` imports the best GLB of each output folder (docs/MESHY-MCP.md).",
         "`meshy.split` separates parts; `meshy.rig-map` maps Meshy bones to the game skeleton.",
         "`meshy.verify` checks the result, then use animated-models for clips."
