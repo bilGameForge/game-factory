@@ -11,9 +11,10 @@ const inside = (root, p) => { const r = relative(root, p); return r === '' || (!
 const code = (e) => (['BAD_INPUT', 'TASK_FAILED', 'EXISTS', 'NOT_FOUND'].includes(e.code) ? e.code : 'TASK_FAILED');
 
 export function registerMeshyGenerate(r) {
-  r.register({ name: 'meshy.generate', summary: 'Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md).',
+  r.register({ name: 'meshy.generate', summary: 'Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md).',
     inputSchema: obj({ task: { type: 'string', enum: TASKS }, mode: { type: 'string', enum: ['preview', 'refine'], description: 'text-to-3d only (default preview)' }, prompt: { type: 'string' }, previewTaskId: { type: 'string' },
-      imageUrl: { type: 'string' }, imagePath: { type: 'string', description: 'local png/jpg inside the project, sent as a data URI' }, aiModel: { type: 'string' }, targetPolycount: { type: 'integer', minimum: 100 }, topology: { type: 'string', enum: ['triangle', 'quad'] },
+      imageUrl: { type: 'string' }, imagePath: { type: 'string', description: 'local png/jpg inside the project, sent as a data URI' }, aiModel: { type: 'string' }, targetPolycount: { type: 'integer', minimum: 100, description: 'face budget; turns on the remesh phase (max 300000; meshy-t2 15000, meshy-t2.5 30000 build to it directly)' }, topology: { type: 'string', enum: ['triangle', 'quad'] },
+      shouldRemesh: { type: 'boolean', description: 'default: on when targetPolycount or quad topology is set, else the model default' }, texture: { type: 'boolean', description: 'image-to-3d: texture the mesh (default true, +10 credits)' },
       inputTaskId: { type: 'string' }, modelUrl: { type: 'string' }, heightMeters: { type: 'number', exclusiveMinimum: 0 }, skeletonTemplate: { type: 'string' }, includeFingers: { type: 'boolean' },
       rigTaskId: { type: 'string' }, actionId: { type: 'integer' }, actionIds: { type: 'array', items: { type: 'integer' }, minItems: 1, maxItems: 10 }, fps: { type: 'integer', enum: [24, 25, 30, 60] },
       plan: { type: 'string', enum: ['free', 'pro', 'studio', 'enterprise'], description: 'your Meshy plan, recorded in provenance only' },
@@ -35,7 +36,7 @@ export function registerMeshyGenerate(r) {
         const req = G.buildRequest(inp), dryRun = i.dryRun !== false;
         const base = G.assertBaseUrl(i.baseUrl); // RN-03: reject non-Meshy / non-loopback hosts even on dryRun
         const shown = { ...req, url: base.replace(/\/+$/, '') + req.path, body: inp.imageDataUri ? { ...req.body, image_url: `data:…(${inp.imageDataUri.length} chars)` } : req.body };
-        const estimate = { estimatedCredits: req.estimatedCredits, note: 'unverified price table; check docs.meshy.ai' };
+        const estimate = { estimatedCredits: req.estimatedCredits, note: 'price table estimate; consumedCredits on the finished task is the real charge' };
         if (dryRun) return ok({ dryRun: true, request: shown, ...estimate }, ['re-run with dryRun:false and maxCredits >= ' + req.estimatedCredits + ' (key from the env var) to spend credits']);
         if (i.maxCredits === undefined) return fail('BAD_INPUT', 'maxCredits is required for a real run', estimate);
         if (req.estimatedCredits > i.maxCredits) return fail('BAD_INPUT', `estimated ${req.estimatedCredits} credits exceeds maxCredits ${i.maxCredits}`, estimate);

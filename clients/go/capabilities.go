@@ -1079,14 +1079,16 @@ type MeshyGenerateInput struct {
 	Project          *string  `json:"project,omitempty"`
 	Prompt           *string  `json:"prompt,omitempty"`
 	RigTaskId        *string  `json:"rigTaskId,omitempty"`
+	ShouldRemesh     *bool    `json:"shouldRemesh,omitempty"` // default: on when targetPolycount or quad topology is set, else the model default
 	SkeletonTemplate *string  `json:"skeletonTemplate,omitempty"`
-	TargetPolycount  *int64   `json:"targetPolycount,omitempty"`
+	TargetPolycount  *int64   `json:"targetPolycount,omitempty"` // face budget; turns on the remesh phase (max 300000; meshy-t2 15000, meshy-t2.5 30000 build to it directly)
+	Texture          *bool    `json:"texture,omitempty"`         // image-to-3d: texture the mesh (default true, +10 credits)
 	TimeoutSec       *float64 `json:"timeoutSec,omitempty"`
 	Topology         *string  `json:"topology,omitempty"` // one of: triangle, quad
 	Wait             *bool    `json:"wait,omitempty"`     // poll and download (default true)
 }
 
-// MeshyGenerate calls meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md).
+// MeshyGenerate calls meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md).
 func (c *Client) MeshyGenerate(ctx context.Context, in MeshyGenerateInput) (*Envelope, error) {
 	return c.Call(ctx, "meshy.generate", in)
 }
