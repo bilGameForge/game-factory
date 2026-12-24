@@ -2487,8 +2487,13 @@ pub struct MeshyGenerateInput {
     pub project: Option<String>,
     pub prompt: Option<String>,
     pub rig_task_id: Option<String>,
+    /// default: on when targetPolycount or quad topology is set, else the model default
+    pub should_remesh: Option<bool>,
     pub skeleton_template: Option<String>,
+    /// face budget; turns on the remesh phase (max 300000; meshy-t2 15000, meshy-t2.5 30000 build to it directly)
     pub target_polycount: Option<i64>,
+    /// image-to-3d: texture the mesh (default true, +10 credits)
+    pub texture: Option<bool>,
     pub timeout_sec: Option<f64>,
     /// one of: triangle, quad
     pub topology: Option<String>,
@@ -2522,8 +2527,10 @@ impl MeshyGenerateInput {
         if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.prompt { m.insert("prompt".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.rig_task_id { m.insert("rigTaskId".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.should_remesh { m.insert("shouldRemesh".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.skeleton_template { m.insert("skeletonTemplate".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.target_polycount { m.insert("targetPolycount".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.texture { m.insert("texture".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.topology { m.insert("topology".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.wait { m.insert("wait".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
@@ -2532,7 +2539,7 @@ impl MeshyGenerateInput {
 }
 
 impl Client {
-    /// meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md).
+    /// meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md).
     pub fn meshy_generate(&self, input: &MeshyGenerateInput) -> Result<Envelope, Error> {
         self.call("meshy.generate", &input.to_json())
     }
