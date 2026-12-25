@@ -94,6 +94,10 @@ class Capabilities:
         """combat3d.validate: Validate combat3d fighter definitions (moves, hitboxes, hurtboxes, block, statuses): JSON-schema shape plus semantic checks (frame ordering, windows inside the move, cancel targets exist, status ids known, reachability warnings)."""
         return self.call("combat3d.validate", {"fighters": fighters, "input": input, "project": project})
 
+    def design_validate(self, *, plan: dict):
+        """design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files."""
+        return self.call("design.validate", {"plan": plan})
+
     def dialog_export(self, *, format: str, dialog: dict | None = None, file: str | None = None, lang: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None):
         """dialog.export: Export every localisable string of a dialog/v1 conversation as CSV (key, kind, speaker, voice, text, translation, notes) or a PO template (msgctxt = key). Keys: <dialogId>.<nodeId> for lines (also the voice-line key), <dialogId>.<nodeId>.<i> for choices, <dialogId>.barks.<key>.<i> for barks. Returns the content; with out writes it inside the project."""
         return self.call("dialog.export", {"format": format, "dialog": dialog, "file": file, "lang": lang, "out": out, "overwrite": overwrite, "project": project})

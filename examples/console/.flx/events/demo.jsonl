@@ -1,0 +1,3 @@
+{"flx":1,"kind":"flx.event","id":"01KDWFZY800000000000000001","t":"2026-01-01T10:00:00.000Z","factory":"beacon","actor":{"kind":"agent","id":"demo"},"type":"flx:station.state","line":"art","station":"rig","state":"running"}
+{"flx":1,"kind":"flx.event","id":"01KDWG09Z00000000000000002","t":"2026-01-01T10:00:12.000Z","factory":"beacon","actor":{"kind":"agent","id":"demo"},"type":"flx:station.state","line":"build","station":"web","state":"queued"}
+{"flx":1,"kind":"flx.event","id":"01KDWG1TSG0000000000000003","t":"2026-01-01T10:01:02.000Z","factory":"beacon","actor":{"kind":"agent","id":"demo"},"type":"flx:station.state","line":"build","station":"gba","state":"blocked"}

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Factory · Console</title>
+<link rel="stylesheet" href="/style.css">
+<header><div class="wrap"><strong><b>▟</b> GAME FACTORY</strong><span> / &nbsp; CONSOLE</span><small id="health" role="status">Connecting…</small></div></header>
+<main class="wrap">
+  <section class="hero">
+    <div><label>PROJECT OVERVIEW</label><h1 id="game"></h1><p id="tags"></p></div>
+    <svg viewBox="0 0 420 144" aria-hidden="true" shape-rendering="crispEdges">
+      <defs>
+        <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#173444"/></pattern>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ffde81"/><stop offset="1" stop-color="#ff7255"/></linearGradient>
+      </defs>
+      <path fill="url(#grid)" d="M0 0H420V144H0z"/>
+      <circle cx="282" cy="76" r="60" fill="url(#sky)"/>
+      <path stroke="#122333" stroke-width="4" d="M214 76h132m-134 10h140m-142 10h140m-143 10h131"/>
+      <path fill="#215463" d="M5 120h65v-8h16v-12h16v-8h13V79h29v9h12v10h13v9h47v13h109v-13h14V95h13V81h27V69h15V56h26v88H5"/>
+      <path fill="#071826" d="M77 144v-15h70v-10h13v-8h21v-8h17V76h4V49h4V34h-5v-6h8V16h4v-6h6V2h4v8h5v6h4v12h7v6h-5v15h4v27h4v27h19v8h19v10h15v7h22v7h30v9"/>
+      <path fill="#7bfde1" d="M213 19h15v7h-15zm2 25h9v7h-9zm0 26h9v7h-9zM99 125h29v3H99zm218-6h33v3h-33zm27 11h48v3h-48zm-32 8h21v3h-21z"/>
+      <path fill="#8dfde3" opacity=".25" d="M209 20L21 0v46l188-20z"/>
+      <path fill="#ffce78" d="M52 65h4v4h-4zm83-43h4v4h-4zm240 0h4v4h-4zm-9 22h4v4h-4z"/>
+    </svg>
+  </section>
+  <div id="metrics"></div><nav id="tabs" aria-label="Workspace"></nav>
+  <div class="bar"><h2 id="title"></h2><input type="search" id="search" placeholder="Filter this view…" aria-label="Filter this view"></div>
+  <div id="alerts"></div><div id="view"></div>
+  <footer>FLX / 1 &nbsp; · &nbsp; Read-only workspace &nbsp; · &nbsp; Refreshes every 2 seconds</footer>
+</main>
+<script src="/console.js" type="module"></script>
+</html>

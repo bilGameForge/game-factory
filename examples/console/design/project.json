@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "game": "Beacon Run",
+  "genres": ["exploration", "puzzle"],
+  "styles": ["dusk", "pixel art"],
+  "repos": ["bilGameForge/game-factory", "bilGameForge/audio-build-subsys"],
+  "entities": [
+    {"id":"beat.tide","kind":"beat","name":"The tide turns","tags":["act-1"],"summary":"Mara hears a stranded boat. Light the beacon before the channel floods.","relations":{"features":["character.mara"],"locatedIn":["place.pier"],"nextBeat":["beat.signal"]}},
+    {"id":"beat.signal","kind":"beat","name":"A light answers","tags":["if:beacon-lit"],"relations":{"requires":["asset.bell"]}},
+    {"id":"character.mara","kind":"character","name":"Mara","summary":"Harbor pilot. Short phrases, never raises her voice.","relations":{"can":["action.interaction.use-item"],"requires":["task.rig"]}},
+    {"id":"place.pier","kind":"place","name":"Flooded pier","summary":"Cross the tide gate at dusk. First encounter teaches timing.","relations":{"leadsTo":["place.tower"],"requires":["asset.bell"]}},
+    {"id":"place.tower","kind":"place","name":"Lantern room","summary":"Focus the beam until the bell rings."},
+    {"id":"action.interaction.use-item","kind":"action","name":"Use the lens"},
+    {"id":"loop.signal","kind":"loop","name":"Find lens → aim → listen → unlock","summary":"Allow 8 seconds per gate. Playtest with touch and a D-pad.","relations":{"usesAction":["action.interaction.use-item"],"locatedIn":["place.tower"]}},
+    {"id":"asset.bell","kind":"asset","name":"Signal bell","relations":{"dataAt":["audio/bell.wav"]}},
+    {"id":"task.rig","kind":"task","name":"Rig the pilot","relations":{"dataAt":["models/pilot.glb"]}}
+  ],
+  "details": {
+    "beat.tide": {"arc":"Rescue","act":"Departure","condition":"low tide","consequence":"Unlock the pier"},
+    "character.mara": {"role":"Guide","voice":"Quiet and precise","relationships":["Keeps watch for the ferry crew"]},
+    "place.pier": {"mood":"Blue hour","encounters":["Wave gate","Find lens"],"exit":"Cross before the third wave"},
+    "loop.signal": {"goal":"Guide the ferry","feedback":"Bell rings","progression":"New channels","recovery":"Return to the last gate","tuning":{"gateSeconds":8},"playtests":["Compare touch and D-pad recovery times."]}
+  },
+  "tasks": [{"id":"task.rig","station":"rig","factory":"beacon","owner":"animation"}],
+  "targets": [
+    {"id":"web","artifact":"build/web/index.html","inputs":["keyboard","touch"],"preset":"stream audio","station":"web","profiles":[],"constraints":["first gesture unlocks sound"]},
+    {"id":"retro-gba","artifact":"build/gba/game.gba","maxBytes":33554432,"warnPct":90,"memoryBytes":{"iwram":32768,"ewram":262144,"vram":98304},"inputs":["gamepad"],"preset":"indexed sprites and PCM","station":"gba","profiles":[{"id":"dev","emulator":"mgba"},{"id":"alternate","emulator":"ares"}]}
+  ]
+}

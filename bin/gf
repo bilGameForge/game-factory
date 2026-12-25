@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { homedir } from 'node:os';
+import { resolve,join } from 'node:path';
+import { existsSync,readFileSync } from 'node:fs';
+import { ok, fail } from '../factory-core/registry.mjs';
+import { github,inventory,withChecks } from '../factory-core/console/inventory.mjs';
+import { events,inside,load,snapshot } from '../factory-core/console/project.mjs';
+import { platforms } from '../factory-core/console/design.mjs';
+import { binary,edit,execute } from '../factory-core/console/commands.mjs';
+import { server,terminal } from '../factory-core/console/surfaces.mjs';
+
+const help = `Game Factory Console   gf <command> [--project DIR] [--json]
+  scan [--root DIR] [--depth 3] [--github [--checks]] [--owner LOGIN ...]
+  init "Game title"                    create design/project.json once
+  design validate | list | add FILE | link ID RELATION TARGET
+  target list | add ID                 ${platforms.join(', ')}
+  jobs [--follow] | status | tui | serve [--port 8420]
+  build --target ID|all --builder ABSOLUTE_PATH [--execute]
+  run --target ID [--profile dev] [--executable ABSOLUTE_PATH] [--execute]
+  --inventory FILE   include a private gf scan --json snapshot in status/tui/serve`;
+
+const options = Object.fromEntries('root depth project target builder profile executable port inventory'.split(' ').map(k => [k,{type:'string'}]));
+for (const k of ['github','checks','execute','json','follow','help']) options[k] = {type:'boolean'};
+options.owner = {type:'string', multiple:true};
+function main() {
+  const { values:v, positionals:args } = parseArgs({options,allowPositionals:true});
+  const [cmd,action] = args, root = resolve(v.project ?? '.');
+  if (v.help || !cmd) return console.log(help);
+  const print = data => console.log(JSON.stringify(v.json ? ok(data) : data,null,v.json ? 0 : 2));
+  if (cmd === 'scan') {
+    if ((v.checks || v.owner) && !v.github) throw new Error('Use --github for --checks or --owner');
+    const remotes = v.github ? (v.owner ?? ['bilGameForge','bsommers']).flatMap(github) : [];
+    const linked = existsSync(inside(root,'design/project.json')) ? load(root).plan.repos : [];
+    const report = inventory(resolve(v.root ?? join(homedir(),'src')), Number(v.depth ?? 3), remotes, linked);
+    return print(v.checks ? withChecks(report) : report);
+  }
+  if (cmd === 'init' || (['design','target'].includes(cmd) && ['add','link'].includes(action))) return print(edit(root,args));
+  if (cmd === 'design' && action === 'validate') return print(load(root).report);
+  if (cmd === 'design' && action === 'list') return print(load(root).plan);
+  if (cmd === 'build' || cmd === 'run') return print(execute(root,cmd,v));
+  if (cmd === 'jobs') {
+    let previous;
+    const tick = () => {
+      const feed = events(root), key = JSON.stringify(feed);
+      if (key !== previous) print(feed);
+      previous = key;
+    };
+    tick();
+    if (v.follow) setInterval(tick,2000);
+    return;
+  }
+  const rows = v.inventory ? JSON.parse(readFileSync(v.inventory,'utf8')).data.rows : [];
+  const get = () => {
+    const state = snapshot(root);
+    for (const t of state.targets) for (const p of t.profiles) p.installed = !!binary(p.emulator);
+    return {...state, inventory:rows};
+  };
+  if (cmd === 'target' && action === 'list') return print(get().targets);
+  if (cmd === 'status') return print(get());
+  if (cmd === 'tui') return terminal(get);
+  if (cmd === 'serve') {
+    const port = Number(v.port ?? 8420), app = server(get);
+    get();
+    app.on('error',die);
+    return app.listen(port,'127.0.0.1',() => console.log('http://127.0.0.1:' + app.address().port));
+  }
+  throw new Error('Unknown command. See gf --help');
+}
+function die(err) {
+  console.error(JSON.stringify(fail('BAD_INPUT',err.message)));
+  process.exitCode = 2;
+}
+try { main(); } catch (err) { die(err); }
