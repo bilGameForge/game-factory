@@ -16,6 +16,8 @@ kits: []
 2. Run `bin/gf jobs --project GAME` to inspect recent FLX events. For native logs use the game-factory-lines tracker, game-pipeline or audio-build adapter first. Validate its output with flx.
 3. Use `bin/gf serve --project GAME` or `bin/gf tui --project GAME`. Match a blocked station to its task owner, required asset and affected scene. Propose the smallest unblock step and get approval before paid work.
 
+4. For approved edits use `--control-file` outside the project. Restrict trusted workers with `--allow-job`, reopen stale plans and verify completion before retrying. See docs/CONSOLE.md.
+
 ## Gotchas
 A missing remote can mean limited access. Ahead and behind counts reflect fetched refs. An absent event is unknown. Never publish private inventory in a public issue.
 

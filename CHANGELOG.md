@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
 - Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).
 - Docs: `docs/LEARNINGS-SANTAS-HOLLOW.md` (from the `retro-games/santashollow` build): framebuffer rendering so Node can produce frame sheets, integer logical-pixel layout, whole-run bot balance matrix and what it found (a soft lock, NaN health, a bot that could not handle ice), a touch audit measured in CSS pixels (fingertip-sized targets, tablet grip corners, drag gain), stub-first parallel agents, and web-shell traps (replacement patterns in inlined bundles, query strings and service-worker caches). README row added.
 - Fix `meshy.generate`: `targetPolycount` and `topology:"quad"` now send `should_remesh: true` (Meshy ignored a 60k target and returned 1.79M triangles); limits checked per model; `meshy-t2`/`meshy-t2.5` send `model_type: smart-topology`. The `image-to-3d` estimate counts texturing (meshy-6: 30, was 20), so a `maxCredits` below that is now refused; new `texture:false` and `shouldRemesh`. `meshy.generate`, `meshy.fetch` and `meshy.status` return `consumedCredits`, the real charge. Tests in `test/meshy-generate.test.mjs`.

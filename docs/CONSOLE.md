@@ -57,7 +57,7 @@ Choose a report location outside version control. The scanner defaults to the sr
 
 The scanner considers names, descriptions, topics, local manifests and project markers. Set `.gamefactory.json` to `{"include":true}` or `{"include":false}` at a project root to override discovery. Matches use GitHub origin names, with separate rows for duplicate checkouts. Unverified means no matching remote in this scan. Remote-only means no observed checkout within scope. A missing upstream or failed Git inspection yields unknown counts. Refresh the report and restart the viewer after changes to inventory.
 
-The browser and terminal reread the same snapshot every two seconds. Use the arrow keys to change view and scroll in the terminal, q to quit. The browser exposes only GET resources and `/api/status` on loopback. To view from another trusted device use an authenticated SSH tunnel, e.g. `ssh -N -L 8420:127.0.0.1:8420 USER@WORKSTATION`, then open the same local URL there.
+The browser and terminal reread the same snapshot every two seconds. Use the arrow keys to change view and scroll in the terminal, q to quit. By default the browser exposes only GET resources and `/api/status` on loopback. To view from another trusted device use an authenticated SSH tunnel, e.g. `ssh -N -L 8420:127.0.0.1:8420 USER@WORKSTATION`, then open the same local URL there.
 
 ## Bring in production events
 
@@ -88,4 +88,22 @@ Run accepts named emulator profiles, picks a known binary from trusted PATH dire
 
 ## Automation
 
-Use `bin/factory call design.validate '{"plan":...}' --json` with an actual inline plan, HTTP POST to `/api/design.validate` on the separate factory service, or MCP `design_validate`. A valid call can report an invalid plan. Inspect `data.valid` and `data.errors`. The dashboard does not expose these write or execution surfaces. Run `node --test test/console.test.mjs` for focused tests.
+Use `bin/factory call design.validate '{"plan":...}' --json` with an actual inline plan, HTTP POST to `/api/design.validate` on the separate factory service, or MCP `design_validate`. A valid call can report an invalid plan. Inspect `data.valid` and `data.errors`. The optional dashboard controls use a separate authenticated endpoint. Run `node --test test/console.test.mjs` for focused tests.
+
+## Live controls
+
+From the repository root, start a private offline demo on Unix.
+
+```sh
+demo=$(mktemp -d)
+cp -R examples/console "$demo/game"
+bin/gf serve --project "$demo/game" --control-file "$demo/operator.key" \
+  --builder "$PWD/examples/console-demo.mjs" --worker "$PWD/examples/console-demo.mjs" \
+  --allow-job web --allow-job task.validate
+```
+
+Open the generated key file privately and paste it into Unlock controls. Use Edit entry for names, summaries and tags or Edit plan for full JSON. Save checks the schema and revision. Copy unsaved changes before reopening a conflicting edit. Dispatch validation from Work queue and build a design review at `build/web/index.html` from Platform matrix. Lock clears the browser token. Stop the server to end the session.
+
+For real jobs provide trusted absolute executables. A worker gets the task ID and absolute plan path in the project directory. A builder receives the target ID instead of the task ID. Restrict IDs with repeated `--allow-job` flags. Without a list all applicable plan IDs are eligible. Only one job runs at once. Cancel signals the direct child. Wrappers must manage descendants, enforce approvals and cost limits, and treat every plan value as untrusted data. History is local to this process.
+
+Register a trusted emulator with `--emulator mgba=/absolute/path/to/mgba` and select Watch on an existing artifact. For CLI watch use `bin/gf run --project GAME --target retro-gba --profile dev --execute --watch --executable /absolute/path/to/mgba`. Set factory and station on the target for external FLX completion events. A successful matching build with a changed, nonempty artifact within budget triggers a restart of the session's child. Publish artifacts atomically before reporting success. Failed builds keep the current process. Reload loses unsaved emulator state.

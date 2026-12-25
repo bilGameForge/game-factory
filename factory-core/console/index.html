@@ -23,10 +23,29 @@
       <path fill="#ffce78" d="M52 65h4v4h-4zm83-43h4v4h-4zm240 0h4v4h-4zm-9 22h4v4h-4z"/>
     </svg>
   </section>
+  <section id="operator" hidden>
+    <div class="bar"><span id="mode">Operator controls</span><div id="actions"></div></div>
+    <div id="activity"></div><div id="feedback" role="status"></div>
+  </section>
+  <dialog id="unlock">
+    <form id="login">
+      <h2>Unlock this session</h2>
+      <p>Enter the key from the server's control file. Reloading the page locks it again.</p>
+      <input id="secret" type="password" placeholder="Operator key" autocomplete="off" required aria-label="Operator key">
+      <p id="authError" role="alert"></p>
+      <button type="button" id="dismiss">Cancel</button><button class="primary">Unlock</button>
+    </form>
+  </dialog>
+  <dialog id="editor">
+    <div class="bar"><h2 id="editTitle">Edit project plan</h2><button id="discard">Close</button></div>
+    <div id="fields"></div>
+    <p id="editError" role="alert"></p>
+    <div class="bar"><small>Validated before saving to design/project.json</small><button id="save" class="primary">Save changes</button></div>
+  </dialog>
   <div id="metrics"></div><nav id="tabs" aria-label="Workspace"></nav>
   <div class="bar"><h2 id="title"></h2><input type="search" id="search" placeholder="Filter this view…" aria-label="Filter this view"></div>
   <div id="alerts"></div><div id="view"></div>
-  <footer>FLX / 1 &nbsp; · &nbsp; Read-only workspace &nbsp; · &nbsp; Refreshes every 2 seconds</footer>
+  <footer>FLX / 1 &nbsp; · &nbsp; <span id="access">Read-only workspace</span> &nbsp; · &nbsp; Refreshes every 2 seconds</footer>
 </main>
 <script src="/console.js" type="module"></script>
 </html>

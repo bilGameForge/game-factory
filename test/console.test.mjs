@@ -72,7 +72,7 @@ test('FLX feed deduplicates, handles torn writes and joins tasks by factory and 
   const raw = JSON.stringify({ ...a,flx:1,kind:'flx.event',data:{secret:'not in view'} });
   writeFileSync(join(dir,'agent.jsonl'),[raw,raw,'{'].join('\n'));
   const state = snapshot(root);
-  assert.equal(state.tasks[0].state,'running');
+  assert.equal(state.tasks.find(task => task.id === 'task.rig').state,'running');
   assert.equal(state.jobs.length,1);
   assert.equal(state.warnings.length,1);
   assert.ok(!JSON.stringify(state).includes('not in view'));

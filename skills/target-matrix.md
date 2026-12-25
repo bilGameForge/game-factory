@@ -17,6 +17,8 @@ kits: []
 3. Preview `bin/gf build --target all --builder ABSOLUTE_PATH --project GAME`. Inspect the trusted builder and obtain authorization before adding `--execute`.
 4. Preview `bin/gf run --target retro-gba --profile dev --project GAME`. Check the executable and artifact before explicitly launching an authorized build.
 
+For approved automatic reload use `gf run --execute --watch` with target, profile, factory and station configured. Verify matching success and a changed artifact within budget. See docs/CONSOLE.md.
+
 ## Gotchas
 A web index file is not a bundle size measurement. A compressed disc image is not a memory map. Do not download ROMs, firmware or emulator cores. Profiles do not confer a license to use them.
 

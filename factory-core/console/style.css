@@ -17,3 +17,15 @@ article p{margin-top:10px;font-size:14px}article small{display:block;margin-top:
 .warn,#alerts{color:var(--gold)}.bad{color:#ff9f93}.good{color:var(--mint)}
 progress{width:100%;accent-color:var(--mint);margin-top:12px}footer{margin:30px 0}
 @media(max-width:760px){#metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:12px;font-size:13px}header span,.hero svg{display:none}nav{gap:12px}#health{font-size:11px}.hero{padding:24px 0}}
+#operator{border:1px solid var(--line);border-radius:10px;margin-bottom:18px;padding:10px 18px;background:#0c1b27}
+#operator .bar{margin:0}#mode{color:var(--mint);font-size:14px}
+button.action,button.primary{font-size:14px;margin:4px 0 4px 8px;padding:7px 12px;color:var(--mint);border:1px solid #305e5d;border-radius:6px}
+button.action:hover,button.primary{background:var(--mint);color:var(--bg)}
+article button.action{margin:14px 8px 0 0}
+#feedback,#editError,#authError{color:var(--gold);white-space:pre-wrap;overflow-wrap:anywhere}
+#activity{font:13px/2 monospace;overflow-wrap:anywhere}
+dialog{width:min(700px,95vw);color:var(--text);background:var(--card);border:1px solid #487079;border-radius:15px;padding:24px}
+dialog::backdrop{background:#000a}
+dialog input,textarea{display:block;max-width:none;width:100%;background:#08151e;border:1px solid #315160;padding:12px;color:var(--text);border-radius:6px;margin:8px 0 18px}
+dialog .bar{margin:0}textarea{min-height:110px;resize:vertical;font:14px/1.5 monospace}
+#plan{height:52vh}#unlock{width:min(440px,95vw)}
