@@ -23,7 +23,7 @@ async function mock(opts = {}) {
         if (opts.fail) return j(200, { id: 'task1', status: 'FAILED', task_error: { message: 'bad' } });
         if (++polls < 2 || opts.never) return j(200, { id: 'task1', status: 'IN_PROGRESS' });
         const u = `http://127.0.0.1:${srv.address().port}/dl/x.glb`;
-        return j(200, { id: 'task1', status: 'SUCCEEDED', model_urls: { glb: u }, result: { rigged_character_glb_url: u } });
+        return j(200, { id: 'task1', status: 'SUCCEEDED', consumed_credits: 'consumed' in opts ? opts.consumed : 30, model_urls: { glb: u }, result: { rigged_character_glb_url: u } });
       }
       if (q.url === '/dl/x.glb') { s.writeHead(200); return s.end(Buffer.from('glTFfake')); }
       j(404, { message: 'nope' });
@@ -110,4 +110,42 @@ test('meshy.fetch wait:false checks once; bad ids, wrong task type and failed ta
   const m2 = await mock({ fail: true });
   const f = await call('meshy.fetch', { task: 'rig', taskId: 'task1', baseUrl: m2.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project: tmp() });
   assert.equal(f.error.code, 'TASK_FAILED'); m2.close();
+});
+
+test('a face budget turns on remesh, is capped per model, and smart topology builds to it directly', async () => {
+  const gen = (x) => call('meshy.generate', { task: 'image-to-3d', imageUrl: 'https://x.test/a.png', ...x });
+  const body = async (x) => { const r = await gen(x); assert.ok(r.ok, JSON.stringify(r)); return r.data.request.body; };
+  const b = await body({ targetPolycount: 60000 });
+  assert.equal(b.should_remesh, true); assert.equal(b.target_polycount, 60000);
+  assert.equal((await body({ topology: 'quad' })).should_remesh, true);
+  for (const x of [{}, { topology: 'triangle' }]) assert.ok(!('should_remesh' in await body(x)), 'no budget: keep the model default');
+  assert.equal((await body({ shouldRemesh: false })).should_remesh, false);
+  const smart = await body({ aiModel: 'meshy-t2.5', targetPolycount: 30000 });
+  assert.equal(smart.model_type, 'smart-topology'); assert.equal(smart.target_polycount, 30000); assert.ok(!('should_remesh' in smart));
+  const text = await call('meshy.generate', { task: 'text-to-3d', prompt: 'x', targetPolycount: 5000 });
+  assert.equal(text.data.request.body.should_remesh, true);
+  for (const bad of [{ targetPolycount: 300001 }, { targetPolycount: 5000, shouldRemesh: false }, { aiModel: 'meshy-t2', targetPolycount: 15001 }, { aiModel: 'meshy-t2', topology: 'quad' }])
+    assert.equal((await gen(bad)).error?.code, 'BAD_INPUT', JSON.stringify(bad));
+});
+
+test('image-to-3d estimate counts texturing, and an estimate over maxCredits is refused', async () => {
+  const gen = (x) => call('meshy.generate', { task: 'image-to-3d', imageUrl: 'https://x.test/a.png', ...x });
+  assert.equal((await gen({})).data.estimatedCredits, 30);
+  const bare = await gen({ texture: false });
+  assert.equal(bare.data.estimatedCredits, 20); assert.equal(bare.data.request.body.should_texture, false);
+  assert.equal((await gen({ aiModel: 'meshy-t2.5' })).data.estimatedCredits, 15);
+  assert.equal((await gen({ dryRun: false, maxCredits: 20 })).error.code, 'BAD_INPUT');
+});
+
+test('finished tasks report the real charge; a missing or bogus number is left out', async () => {
+  process.env.MESHY_TEST_KEY = KEY;
+  for (const [opts, want] of [[{}, 30], [{ consumed: 0 }, 0], [{ consumed: undefined }, undefined], [{ consumed: 'lots' }, undefined], [{ consumed: -1 }, undefined]]) {
+    const m = await mock(opts), project = tmp(), common = { task: 'rig', taskId: 'task1', baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project };
+    const f = await call('meshy.fetch', { ...common, pollMs: 5 });
+    assert.equal(f.data.consumedCredits, want);
+    assert.equal(JSON.parse(readFileSync(join(project, 'o', 'task1.meshy.json'), 'utf8')).consumedCredits, want);
+    assert.equal((await call('meshy.fetch', common)).data.consumedCredits, want, 'cached');
+    const { out, project: _p, ...st } = common;
+    assert.equal((await call('meshy.status', st)).data.consumedCredits, want); m.close();
+  }
 });

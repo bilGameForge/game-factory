@@ -30,7 +30,7 @@ Source: building `~/src/fun/lantern-run` with `scripts/bootstrap.sh --new` (web 
 
 ## [Composer] Relation to PR #1 (2026-11-28)
 
-Open PR: https://github.com/bsommers/game-factory/pull/1  
+Open PR: https://github.com/bilGameForge/game-factory/pull/1<br>
 `dogfood/lantern-run-improvements` → `main` (42 commits; ~multilang + Lantern Run packaging). PR body notes the open PLAN-DOGFOOD items were **not** in that push.
 
 **Plan change:** do **not** open a second PR. Land Composer review + item execution as follow-up commits on the same head branch and **update PR #1** (description + push). Base stays `main`. Only one open PR on the repo at check time.
