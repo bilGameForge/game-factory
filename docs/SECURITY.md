@@ -2,6 +2,14 @@
 
 The factory runs code and writes files on your machine. It has no sandbox. This page says what it does and does not protect.
 
+## Security reporting
+
+Report vulnerabilities privately. Use **Security → Report a vulnerability** in the affected repository. If unavailable, contact a maintainer through an established private channel.
+
+Do not post exploit details, credentials or sensitive logs in issues, pull requests or discussions. Include the affected revision, expected and observed behavior, impact and the smallest safe reproduction. Redact identifying data and use synthetic inputs.
+
+Maintainers should acknowledge the report privately, assess affected versions, coordinate a fix and agree on disclosure timing before publishing details.
+
 ## Trust
 - **CLI** (`bin/factory ...`) is your own shell. It is never restricted.
 - **HTTP** (`factory serve`) binds `127.0.0.1` only and checks the `Host` header (blocks DNS rebinding). Any local process can still call it unless you set a token.
