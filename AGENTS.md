@@ -37,7 +37,7 @@ Add `{name, summary, inputSchema, outputSchema, handler}` to a `factory-core/<ar
 
 Use the [handbook bootstrap](https://github.com/bsommers/game-factory-handbook/tree/HEAD/bootstrap) to find related tools.
 From the workspace containing both checkouts, run
-`python3 game-factory-handbook/bootstrap/bootstrap.py status --repo game-factory`.
+`node game-factory-handbook/scripts/bootstrap.mjs status --repo game-factory`.
 Run the commands below inside `game-factory`. Preserve local project instructions.
 
 ### Start a Godot game
