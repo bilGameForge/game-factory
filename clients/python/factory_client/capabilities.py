@@ -298,9 +298,13 @@ class Capabilities:
         """locomotion3d.validate: Validate a locomotion3d movement config (schema ranges plus cross-field rules such as walk<=run<=sprint, i-frames inside the dodge duration). Returns the fully merged config."""
         return self.call("locomotion3d.validate", {"config": config, "file": file, "project": project})
 
-    def meshy_generate(self, *, task: str, actionId: int | None = None, actionIds: list[int] | None = None, aiModel: str | None = None, baseUrl: str | None = None, dryRun: bool | None = None, fps: str | None = None, heightMeters: float | None = None, imagePath: str | None = None, imageUrl: str | None = None, includeFingers: bool | None = None, inputTaskId: str | None = None, keyEnv: str | None = None, maxCredits: float | None = None, mode: str | None = None, modelUrl: str | None = None, out: str | None = None, plan: str | None = None, pollMs: int | None = None, previewTaskId: str | None = None, project: str | None = None, prompt: str | None = None, rigTaskId: str | None = None, skeletonTemplate: str | None = None, targetPolycount: int | None = None, timeoutSec: float | None = None, topology: str | None = None, wait: bool | None = None):
-        """meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md)."""
-        return self.call("meshy.generate", {"task": task, "actionId": actionId, "actionIds": actionIds, "aiModel": aiModel, "baseUrl": baseUrl, "dryRun": dryRun, "fps": fps, "heightMeters": heightMeters, "imagePath": imagePath, "imageUrl": imageUrl, "includeFingers": includeFingers, "inputTaskId": inputTaskId, "keyEnv": keyEnv, "maxCredits": maxCredits, "mode": mode, "modelUrl": modelUrl, "out": out, "plan": plan, "pollMs": pollMs, "previewTaskId": previewTaskId, "project": project, "prompt": prompt, "rigTaskId": rigTaskId, "skeletonTemplate": skeletonTemplate, "targetPolycount": targetPolycount, "timeoutSec": timeoutSec, "topology": topology, "wait": wait})
+    def meshy_fetch(self, *, task: str, taskId: str, baseUrl: str | None = None, force: bool | None = None, keyEnv: str | None = None, out: str | None = None, pollMs: int | None = None, project: str | None = None, timeoutSec: float | None = None, wait: bool | None = None):
+        """meshy.fetch: Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY)."""
+        return self.call("meshy.fetch", {"task": task, "taskId": taskId, "baseUrl": baseUrl, "force": force, "keyEnv": keyEnv, "out": out, "pollMs": pollMs, "project": project, "timeoutSec": timeoutSec, "wait": wait})
+
+    def meshy_generate(self, *, task: str, actionId: int | None = None, actionIds: list[int] | None = None, aiModel: str | None = None, baseUrl: str | None = None, dryRun: bool | None = None, fps: str | None = None, heightMeters: float | None = None, imagePath: str | None = None, imageUrl: str | None = None, includeFingers: bool | None = None, inputTaskId: str | None = None, keyEnv: str | None = None, maxCredits: float | None = None, mode: str | None = None, modelUrl: str | None = None, out: str | None = None, plan: str | None = None, pollMs: int | None = None, previewTaskId: str | None = None, project: str | None = None, prompt: str | None = None, rigTaskId: str | None = None, shouldRemesh: bool | None = None, skeletonTemplate: str | None = None, targetPolycount: int | None = None, texture: bool | None = None, timeoutSec: float | None = None, topology: str | None = None, wait: bool | None = None):
+        """meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md)."""
+        return self.call("meshy.generate", {"task": task, "actionId": actionId, "actionIds": actionIds, "aiModel": aiModel, "baseUrl": baseUrl, "dryRun": dryRun, "fps": fps, "heightMeters": heightMeters, "imagePath": imagePath, "imageUrl": imageUrl, "includeFingers": includeFingers, "inputTaskId": inputTaskId, "keyEnv": keyEnv, "maxCredits": maxCredits, "mode": mode, "modelUrl": modelUrl, "out": out, "plan": plan, "pollMs": pollMs, "previewTaskId": previewTaskId, "project": project, "prompt": prompt, "rigTaskId": rigTaskId, "shouldRemesh": shouldRemesh, "skeletonTemplate": skeletonTemplate, "targetPolycount": targetPolycount, "texture": texture, "timeoutSec": timeoutSec, "topology": topology, "wait": wait})
 
     def meshy_import(self, *, input: str, clips: dict | None = None, height: float | None = None, id: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None, provenance: dict | None = None, units: str | None = None):
         """meshy.import: Normalise and import a Meshy (or Blender-style) animated .glb into assets/models: detect units and bake centimetres to metres (no node scale left behind), check facing, tidy clip names ("Armature|walking_man|baselayer" -> "walking_man"), write the GLB and a manifest entry with provenance (plan, visibility, jobId stay "unknown" unless supplied). Deterministic: no timestamps unless createdAt is given."""
@@ -370,6 +374,14 @@ class Capabilities:
         """nav.bake: Bake only the navigation grid of a level JSON (slope/step/radius/height from the level or a locomotion3d config) to <id>.nav.json; an ai3d NavProvider (findPath/isClear/walkable) can be rebuilt from it with navFromJSON. Reports node/edge counts and reachability from player spawns."""
         return self.call("nav.bake", {"checkAssets": checkAssets, "file": file, "level": level, "locomotion": locomotion, "out": out, "overwrite": overwrite, "project": project, "refs": refs})
 
+    def ontology_actions(self, *, category: str | None = None, status: str | None = None):
+        """ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status."""
+        return self.call("ontology.actions", {"category": category, "status": status})
+
+    def ontology_validate(self, *, ontology: dict | None = None, path: str | None = None, project: str | None = None):
+        """ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}."""
+        return self.call("ontology.validate", {"ontology": ontology, "path": path, "project": project})
+
     def package_shells(self, *, project: str | None = None):
         """package.shells: List standalone-app shells (neutralino, tauri, electron, wails, rust, go, godot, python) with project kinds, availability probes on this machine, and honest size/tradeoff notes."""
         return self.call("package.shells", {"project": project})
@@ -381,6 +393,22 @@ class Capabilities:
     def parity_run(self, *, module: str, cases: list[str] | None = None, godot: str | None = None, keep: bool | None = None, timeoutMs: int | None = None):
         """parity.run: Cross-runtime parity: run the JS reference (combat3d / boss3d) and the GDScript mirror in Godot headless on the same example JSON, diff event-log hashes (pinned duel hash 6fedb1fe, boss simulate hash) and key numbers, and return per-case pass/fail. NOT_FOUND when Godot is absent."""
         return self.call("parity.run", {"module": module, "cases": cases, "godot": godot, "keep": keep, "timeoutMs": timeoutMs})
+
+    def pipeline_nodes(self, *, type: str | None = None):
+        """pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas."""
+        return self.call("pipeline.nodes", {"type": type})
+
+    def pipeline_plan(self, *, manifest: str, mode: str | None = None):
+        """pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build."""
+        return self.call("pipeline.plan", {"manifest": manifest, "mode": mode})
+
+    def pipeline_run(self, *, manifest: str, concurrency: int | None = None, dryRun: bool | None = None, force: list[str] | None = None, maxCost: float | None = None, mode: str | None = None, stages: list[str] | None = None, timeoutSec: int | None = None):
+        """pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream."""
+        return self.call("pipeline.run", {"manifest": manifest, "concurrency": concurrency, "dryRun": dryRun, "force": force, "maxCost": maxCost, "mode": mode, "stages": stages, "timeoutSec": timeoutSec})
+
+    def pipeline_validate(self, *, manifest: str):
+        """pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order."""
+        return self.call("pipeline.validate", {"manifest": manifest})
 
     def project_new(self, *, dir: str, genre: str | None = None, kits: list[str] | None = None, lang: str | None = None, libs: list[str] | None = None, menu: str | None = None, solo: bool | None = None, title: str | None = None, web: bool | None = None, with_: str | None = None):
         """project.new: Scaffold a new game repo (web = zero-dep browser game with kits and tracker; otherwise a Godot project). Same as `factory new`."""
@@ -529,6 +557,10 @@ class Capabilities:
     def web_sheet(self, *, module: str, only: str | None = None, out: str | None = None, project: str | None = None, scale: int | None = None):
         """web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems."""
         return self.call("web.sheet", {"module": module, "only": only, "out": out, "project": project, "scale": scale})
+
+    def web_sprites(self, *, module: str, allow: list[str] | None = None, bg: str | None = None, export: str | None = None, name: str | None = None, project: str | None = None, scale: int | None = None, sheet: bool | None = None):
+        """web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs)."""
+        return self.call("web.sprites", {"module": module, "allow": allow, "bg": bg, "export": export, "name": name, "project": project, "scale": scale, "sheet": sheet})
 
     def web_validate_level(self, *, file: str, project: str | None = None):
         """web.validate-level: Validate a level JSON with the project's tools/validate-level.mjs (schema + reachability checks the game defines). Exit 0 = valid."""

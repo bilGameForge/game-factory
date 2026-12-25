@@ -5,7 +5,7 @@ import { packSheet, encodePng } from '../art-kit/index.js';
 
 // A rig: one draw function, poses are just parameter sets {bob, legA, legB, arm, eyes}.
 function catRig(p, pal, o) {
-  const bob = o.bob ?? 0, y = 4 + bob;
+  const bob = o.bob ?? 0, y = 3 + bob; // feet end on row 14: row 15 stays free for the outline
   p.rect(5, y + 4, 6, 5, pal.fur);                               // body
   p.rect(4, y, 8, 5, pal.fur);                                   // head
   p.set(4, y - 1, pal.fur); p.set(5, y - 1, pal.furD); p.set(11, y - 1, pal.fur); p.set(10, y - 1, pal.furD);   // ears
@@ -20,7 +20,7 @@ function catRig(p, pal, o) {
   p.vline(2 + (o.arm ?? 0), y + 5, 3, pal.fur);
 }
 function ratRig(p, pal, o) {
-  const bob = o.bob ?? 0, y = 5 + bob;
+  const bob = o.bob ?? 0, y = 3 + bob; // bob 1 still ends on row 14
   p.rect(4, y + 3, 8, 5, pal.fur); p.rect(9, y, 5, 4, pal.fur); p.circle(10, y, 1, pal.furD);
   p.set(12, y + 1, pal.ink); p.set(14, y + 2, pal.nose);
   p.rect(5 + (o.legA ?? 0), y + 8, 2, 3, pal.furD); p.rect(9 + (o.legB ?? 0), y + 8, 2, 3, pal.furD);
@@ -49,7 +49,14 @@ export const PETE = {
   anims: { scurry: { frames: ['a', 'b', 'a', 'c'], fps: 10 } },
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script? Compare realpaths (argv[1] keeps symlinks such as macOS /var -> /private/var; a file:// string compare
+// also breaks on Windows paths and spaces). Node modules load lazily so this file still imports in a browser.
+const isMainModule = async () => {
+  if (typeof process === 'undefined' || !process.argv?.[1]) return false;
+  const [{ realpathSync }, { fileURLToPath }] = await Promise.all([import('node:fs'), import('node:url')]);
+  try { return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)); } catch { return false; }
+};
+if (await isMainModule()) {
   const { mkdirSync, writeFileSync } = await import('node:fs');
   const sprites = { ...buildCharacter(COLBY).sprites, ...buildCharacter(PETE).sprites };
   const { sheet, manifest } = packSheet(sprites, { width: 128 });

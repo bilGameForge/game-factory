@@ -74,6 +74,25 @@ export const capabilities = [
       const data = { module: i.module, png: existsSync(png) ? png : null, problems, output: tail(r.stdout) };
       return r.code === 0 && !problems.length ? ok(data, [`view ${png}`]) : { ok: false, data, error: { code: problems.length ? 'ART_PROBLEMS' : 'FAILED', message: problems[0] || tail(r.stderr || r.stdout, 300) }, next: [] };
     } },
+  { name: 'web.sprites', summary: 'Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).',
+    inputSchema: obj({ project, module: str('module path inside the project exporting specs, e.g. src/ui/runner-sprites.js'), export: str('export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)'), name: str('output base name (default: module file name)'), scale: { type: 'integer', minimum: 1, maximum: 16 }, bg: str('play-field background #rrggbb for the preview and contrast check (default #1b1f27)'), sheet: { type: 'boolean', description: 'also write the 1x packed sheet + manifest to out/sprites' }, allow: { type: 'array', items: { type: 'string' }, description: 'extra #rrggbb colours allowed besides palette + outline' } }, ['module']), outputSchema: out,
+    handler: async (i) => {
+      const t = locate(i, 'tools/sprites.mjs'); if (isFail(t)) return t;
+      if (!/^[A-Za-z0-9_./-]+\.m?js$/.test(i.module) || !inside(t.dir, resolve(t.dir, i.module))) return fail('BAD_INPUT', 'module must be a .js/.mjs path inside the project');
+      const hex = (c) => /^#[0-9a-fA-F]{6}$/.test(c);
+      const args = [t.tool, i.module, '--json'];
+      if (i.export) { if (!/^[A-Za-z_$][\w$]*$/.test(i.export)) return fail('BAD_INPUT', 'export must be an identifier'); args.push('--export', i.export); }
+      if (i.name) { if (!/^[A-Za-z0-9_-]+$/.test(i.name)) return fail('BAD_INPUT', 'name must match [A-Za-z0-9_-]+'); args.push('--name', i.name); }
+      if (i.scale) args.push('--scale', String(i.scale));
+      if (i.bg) { if (!hex(i.bg)) return fail('BAD_INPUT', 'bg must be #rrggbb'); args.push('--bg', i.bg); }
+      if (i.allow?.length) { if (!i.allow.every(hex)) return fail('BAD_INPUT', 'allow entries must be #rrggbb'); args.push('--allow', i.allow.join(',')); }
+      if (i.sheet) args.push('--sheet', 'out/sprites');
+      const r = await run(process.execPath, args, { cwd: t.dir, timeout: 120000 });
+      if (r.code === 2) return fail('BAD_INPUT', (r.stderr || r.stdout).trim().split('\n')[0] || 'sprites usage error');
+      if (r.code === 3) return fail('NOT_FOUND', (r.stderr || r.stdout).trim(), undefined, [`kits.add {project:"${t.dir}", kits:["character"]}`]);
+      let data; try { data = JSON.parse(r.stdout.trim().split('\n').pop()); } catch { return fail('FAILED', tail(r.stderr || r.stdout, 300)); }
+      return r.code === 0 ? ok(data, data.written.map((w) => `view ${w}`)) : { ok: false, data, error: { code: 'ART_PROBLEMS', message: data.problems[0] || 'sprite problems' }, next: ['fix the listed problems, then re-run web.sprites'] };
+    } },
   { name: 'web.verify', summary: 'Run the project\'s post-build gate: scripts/verify.mjs (or verify.sh), else lint:imports + npm test. Returns the tail of the output; ok only on exit 0.',
     inputSchema: obj({ project, timeoutSec: { type: 'integer', minimum: 10, maximum: 3600 } }), outputSchema: out,
     handler: async (i) => {

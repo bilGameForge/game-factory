@@ -1035,6 +1035,25 @@ func (c *Client) Locomotion3dValidate(ctx context.Context, in Locomotion3dValida
 	return c.Call(ctx, "locomotion3d.validate", in)
 }
 
+// MeshyFetchInput is the input of meshy.fetch.
+type MeshyFetchInput struct {
+	Task       string   `json:"task"` // one of: text-to-3d, image-to-3d, rig, animate
+	TaskId     string   `json:"taskId"`
+	BaseUrl    *string  `json:"baseUrl,omitempty"`
+	Force      *bool    `json:"force,omitempty"` // download again even if the GLB is already there
+	KeyEnv     *string  `json:"keyEnv,omitempty"`
+	Out        *string  `json:"out,omitempty"` // download dir inside the project (default assets/meshy)
+	PollMs     *int64   `json:"pollMs,omitempty"`
+	Project    *string  `json:"project,omitempty"`
+	TimeoutSec *float64 `json:"timeoutSec,omitempty"`
+	Wait       *bool    `json:"wait,omitempty"` // poll until done (default true); false checks once
+}
+
+// MeshyFetch calls meshy.fetch: Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY).
+func (c *Client) MeshyFetch(ctx context.Context, in MeshyFetchInput) (*Envelope, error) {
+	return c.Call(ctx, "meshy.fetch", in)
+}
+
 // MeshyGenerateInput is the input of meshy.generate.
 type MeshyGenerateInput struct {
 	Task             string   `json:"task"` // one of: text-to-3d, image-to-3d, rig, animate
@@ -1060,14 +1079,16 @@ type MeshyGenerateInput struct {
 	Project          *string  `json:"project,omitempty"`
 	Prompt           *string  `json:"prompt,omitempty"`
 	RigTaskId        *string  `json:"rigTaskId,omitempty"`
+	ShouldRemesh     *bool    `json:"shouldRemesh,omitempty"` // default: on when targetPolycount or quad topology is set, else the model default
 	SkeletonTemplate *string  `json:"skeletonTemplate,omitempty"`
-	TargetPolycount  *int64   `json:"targetPolycount,omitempty"`
+	TargetPolycount  *int64   `json:"targetPolycount,omitempty"` // face budget; turns on the remesh phase (max 300000; meshy-t2 15000, meshy-t2.5 30000 build to it directly)
+	Texture          *bool    `json:"texture,omitempty"`         // image-to-3d: texture the mesh (default true, +10 credits)
 	TimeoutSec       *float64 `json:"timeoutSec,omitempty"`
 	Topology         *string  `json:"topology,omitempty"` // one of: triangle, quad
 	Wait             *bool    `json:"wait,omitempty"`     // poll and download (default true)
 }
 
-// MeshyGenerate calls meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md).
+// MeshyGenerate calls meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md).
 func (c *Client) MeshyGenerate(ctx context.Context, in MeshyGenerateInput) (*Envelope, error) {
 	return c.Call(ctx, "meshy.generate", in)
 }
@@ -1342,6 +1363,29 @@ func (c *Client) NavBake(ctx context.Context, in NavBakeInput) (*Envelope, error
 	return c.Call(ctx, "nav.bake", in)
 }
 
+// OntologyActionsInput is the input of ontology.actions.
+type OntologyActionsInput struct {
+	Category *string `json:"category,omitempty"` // only this category id (movement, offense, defense, reaction, interaction, support, building, ai)
+	Status   *string `json:"status,omitempty"`   // one of: implemented, partial, gap
+}
+
+// OntologyActions calls ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.
+func (c *Client) OntologyActions(ctx context.Context, in OntologyActionsInput) (*Envelope, error) {
+	return c.Call(ctx, "ontology.actions", in)
+}
+
+// OntologyValidateInput is the input of ontology.validate.
+type OntologyValidateInput struct {
+	Ontology map[string]any `json:"ontology,omitempty"` // ontology JSON (inline)
+	Path     *string        `json:"path,omitempty"`     // path to the ontology JSON (relative to project)
+	Project  *string        `json:"project,omitempty"`  // project dir (default .)
+}
+
+// OntologyValidate calls ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}.
+func (c *Client) OntologyValidate(ctx context.Context, in OntologyValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "ontology.validate", in)
+}
+
 // PackageShellsInput is the input of package.shells.
 type PackageShellsInput struct {
 	Project *string `json:"project,omitempty"` // optional project dir: marks shells applicable to its kind and picks the default
@@ -1380,6 +1424,54 @@ type ParityRunInput struct {
 // ParityRun calls parity.run: Cross-runtime parity: run the JS reference (combat3d / boss3d) and the GDScript mirror in Godot headless on the same example JSON, diff event-log hashes (pinned duel hash 6fedb1fe, boss simulate hash) and key numbers, and return per-case pass/fail. NOT_FOUND when Godot is absent.
 func (c *Client) ParityRun(ctx context.Context, in ParityRunInput) (*Envelope, error) {
 	return c.Call(ctx, "parity.run", in)
+}
+
+// PipelineNodesInput is the input of pipeline.nodes.
+type PipelineNodesInput struct {
+	Type *string `json:"type,omitempty"`
+}
+
+// PipelineNodes calls pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas.
+func (c *Client) PipelineNodes(ctx context.Context, in PipelineNodesInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.nodes", in)
+}
+
+// PipelinePlanInput is the input of pipeline.plan.
+type PipelinePlanInput struct {
+	Manifest string  `json:"manifest"`       // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+	Mode     *string `json:"mode,omitempty"` // fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+}
+
+// PipelinePlan calls pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build.
+func (c *Client) PipelinePlan(ctx context.Context, in PipelinePlanInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.plan", in)
+}
+
+// PipelineRunInput is the input of pipeline.run.
+type PipelineRunInput struct {
+	Manifest    string   `json:"manifest"` // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+	Concurrency *int64   `json:"concurrency,omitempty"`
+	DryRun      *bool    `json:"dryRun,omitempty"`
+	Force       []string `json:"force,omitempty"`
+	MaxCost     *float64 `json:"maxCost,omitempty"`
+	Mode        *string  `json:"mode,omitempty"` // fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+	Stages      []string `json:"stages,omitempty"`
+	TimeoutSec  *int64   `json:"timeoutSec,omitempty"`
+}
+
+// PipelineRun calls pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream.
+func (c *Client) PipelineRun(ctx context.Context, in PipelineRunInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.run", in)
+}
+
+// PipelineValidateInput is the input of pipeline.validate.
+type PipelineValidateInput struct {
+	Manifest string `json:"manifest"` // pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+}
+
+// PipelineValidate calls pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order.
+func (c *Client) PipelineValidate(ctx context.Context, in PipelineValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "pipeline.validate", in)
 }
 
 // ProjectNewInput is the input of project.new.
@@ -1887,6 +1979,23 @@ type WebSheetInput struct {
 // WebSheet calls web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems.
 func (c *Client) WebSheet(ctx context.Context, in WebSheetInput) (*Envelope, error) {
 	return c.Call(ctx, "web.sheet", in)
+}
+
+// WebSpritesInput is the input of web.sprites.
+type WebSpritesInput struct {
+	Module  string   `json:"module"`            // module path inside the project exporting specs, e.g. src/ui/runner-sprites.js
+	Allow   []string `json:"allow,omitempty"`   // extra #rrggbb colours allowed besides palette + outline
+	Bg      *string  `json:"bg,omitempty"`      // play-field background #rrggbb for the preview and contrast check (default #1b1f27)
+	Export  *string  `json:"export,omitempty"`  // export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)
+	Name    *string  `json:"name,omitempty"`    // output base name (default: module file name)
+	Project *string  `json:"project,omitempty"` // game project directory (default .)
+	Scale   *int64   `json:"scale,omitempty"`
+	Sheet   *bool    `json:"sheet,omitempty"` // also write the 1x packed sheet + manifest to out/sprites
+}
+
+// WebSprites calls web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).
+func (c *Client) WebSprites(ctx context.Context, in WebSpritesInput) (*Envelope, error) {
+	return c.Call(ctx, "web.sprites", in)
 }
 
 // WebValidateLevelInput is the input of web.validate-level.

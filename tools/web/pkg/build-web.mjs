@@ -4,7 +4,7 @@
 //   dist/<slug>.html                        ONE self-contained file (JS+CSS inlined), playable from file://
 //   dist/<slug>-<ver>-web.zip               dist/web zipped for itch.io / static hosting (--zip, needs `zip`)
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync, readdirSync, realpathSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -100,7 +100,9 @@ export function buildWeb({ bundle = true, log = console.log, outDir } = {}) {
   return { bundled, files };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   buildWeb({ bundle: !process.argv.includes('--no-bundle') });
   if (process.argv.includes('--zip')) {
     const out = join(root, 'dist', `${INFO.slug}-${INFO.version}-web.zip`);

@@ -2408,6 +2408,49 @@ impl Client {
     }
 }
 
+/// Input of `meshy.fetch`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct MeshyFetchInput {
+    /// one of: text-to-3d, image-to-3d, rig, animate
+    pub task: String,
+    pub task_id: String,
+    pub base_url: Option<String>,
+    /// download again even if the GLB is already there
+    pub force: Option<bool>,
+    pub key_env: Option<String>,
+    /// download dir inside the project (default assets/meshy)
+    pub out: Option<String>,
+    pub poll_ms: Option<i64>,
+    pub project: Option<String>,
+    pub timeout_sec: Option<f64>,
+    /// poll until done (default true); false checks once
+    pub wait: Option<bool>,
+}
+
+impl MeshyFetchInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("task".to_string(), serde_json::to_value(&self.task).unwrap_or(Value::Null));
+        m.insert("taskId".to_string(), serde_json::to_value(&self.task_id).unwrap_or(Value::Null));
+        if let Some(v) = &self.base_url { m.insert("baseUrl".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.key_env { m.insert("keyEnv".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.out { m.insert("out".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.poll_ms { m.insert("pollMs".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.wait { m.insert("wait".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// meshy.fetch: Resume an existing Meshy task by id: poll it (GET only; never creates a task, so it spends no credits), download its GLB to out and update <taskId>.meshy.json. Use it after meshy.generate timed out, ran with wait:false, or its caller crashed. An already downloaded GLB is returned without network unless force:true. wait:false checks once. Needs the API key in an env var (keyEnv, default MESHY_API_KEY).
+    pub fn meshy_fetch(&self, input: &MeshyFetchInput) -> Result<Envelope, Error> {
+        self.call("meshy.fetch", &input.to_json())
+    }
+}
+
 /// Input of `meshy.generate`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct MeshyGenerateInput {
@@ -2444,8 +2487,13 @@ pub struct MeshyGenerateInput {
     pub project: Option<String>,
     pub prompt: Option<String>,
     pub rig_task_id: Option<String>,
+    /// default: on when targetPolycount or quad topology is set, else the model default
+    pub should_remesh: Option<bool>,
     pub skeleton_template: Option<String>,
+    /// face budget; turns on the remesh phase (max 300000; meshy-t2 15000, meshy-t2.5 30000 build to it directly)
     pub target_polycount: Option<i64>,
+    /// image-to-3d: texture the mesh (default true, +10 credits)
+    pub texture: Option<bool>,
     pub timeout_sec: Option<f64>,
     /// one of: triangle, quad
     pub topology: Option<String>,
@@ -2479,8 +2527,10 @@ impl MeshyGenerateInput {
         if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.prompt { m.insert("prompt".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.rig_task_id { m.insert("rigTaskId".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.should_remesh { m.insert("shouldRemesh".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.skeleton_template { m.insert("skeletonTemplate".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.target_polycount { m.insert("targetPolycount".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.texture { m.insert("texture".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.topology { m.insert("topology".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
         if let Some(v) = &self.wait { m.insert("wait".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
@@ -2489,7 +2539,7 @@ impl MeshyGenerateInput {
 }
 
 impl Client {
-    /// meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. Prices/paths are unverified (see docs/MESHY-GENERATE.md).
+    /// meshy.generate: Submit ONE Meshy job (text-to-3d preview/refine, image-to-3d, rig, animate). dryRun defaults to true: returns the request and an estimated credit cost, no network. A real run needs dryRun:false, maxCredits (refused if the estimate exceeds it) and the API key in an env var (default MESHY_API_KEY; name via keyEnv; the key is never an input or output). Polls, downloads the GLB to out and writes <jobId>.meshy.json provenance. A finished job reports consumedCredits, the real charge; the estimate is a price table (docs/MESHY-GENERATE.md).
     pub fn meshy_generate(&self, input: &MeshyGenerateInput) -> Result<Envelope, Error> {
         self.call("meshy.generate", &input.to_json())
     }
@@ -3124,6 +3174,59 @@ impl Client {
     }
 }
 
+/// Input of `ontology.actions`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OntologyActionsInput {
+    /// only this category id (movement, offense, defense, reaction, interaction, support, building, ai)
+    pub category: Option<String>,
+    /// one of: implemented, partial, gap
+    pub status: Option<String>,
+}
+
+impl OntologyActionsInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.category { m.insert("category".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.status { m.insert("status".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// ontology.actions: Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.
+    pub fn ontology_actions(&self, input: &OntologyActionsInput) -> Result<Envelope, Error> {
+        self.call("ontology.actions", &input.to_json())
+    }
+}
+
+/// Input of `ontology.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct OntologyValidateInput {
+    /// ontology JSON (inline)
+    pub ontology: Option<serde_json::Value>,
+    /// path to the ontology JSON (relative to project)
+    pub path: Option<String>,
+    /// project dir (default .)
+    pub project: Option<String>,
+}
+
+impl OntologyValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.ontology { m.insert("ontology".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.path { m.insert("path".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// ontology.validate: Validate a game ontology instance (extends game-factory/ontology@1): schema, unknown kind, id prefix vs kind, duplicate ids, unknown or disallowed relations, missing or wrong-kind targets, action entities that are not catalog actions (entity action.<category>.<verb>); warns for catalog actions with status gap or partial. Pass exactly one of path or ontology. Returns {valid, schemaErrors, errors, warnings, stats}.
+    pub fn ontology_validate(&self, input: &OntologyValidateInput) -> Result<Envelope, Error> {
+        self.call("ontology.validate", &input.to_json())
+    }
+}
+
 /// Input of `package.shells`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct PackageShellsInput {
@@ -3216,6 +3319,111 @@ impl Client {
     /// parity.run: Cross-runtime parity: run the JS reference (combat3d / boss3d) and the GDScript mirror in Godot headless on the same example JSON, diff event-log hashes (pinned duel hash 6fedb1fe, boss simulate hash) and key numbers, and return per-case pass/fail. NOT_FOUND when Godot is absent.
     pub fn parity_run(&self, input: &ParityRunInput) -> Result<Envelope, Error> {
         self.call("parity.run", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.nodes`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineNodesInput {
+    pub r#type: Option<String>,
+}
+
+impl PipelineNodesInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.r#type { m.insert("type".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.nodes: List game-pipeline node types (mask_to_spline, image_to_3d via meshy/tripo, mesh_enhance via Blender, procedural water/env/scatter, npc definitions, audio_bank and tts via audio-build, video via ffmpeg, exec) with providers, ports and params schemas.
+    pub fn pipeline_nodes(&self, input: &PipelineNodesInput) -> Result<Envelope, Error> {
+        self.call("pipeline.nodes", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.plan`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelinePlanInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+    /// fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+    pub mode: Option<String>,
+}
+
+impl PipelinePlanInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        if let Some(v) = &self.mode { m.insert("mode".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.plan: Free, no-network plan of a game-pipeline manifest: per stage provider, status (CACHED/STALE/PENDING/BLOCKED/DISABLED), drift from the declared REUSE/MODIFY/CREATE_NEW and estimated USD; the total to build.
+    pub fn pipeline_plan(&self, input: &PipelinePlanInput) -> Result<Envelope, Error> {
+        self.call("pipeline.plan", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.run`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineRunInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+    pub concurrency: Option<i64>,
+    pub dry_run: Option<bool>,
+    pub force: Option<Vec<String>>,
+    pub max_cost: Option<f64>,
+    /// fake: offline placeholders (default from manifest); offline: real free local tools (blender, ffmpeg, procedural audio); real: paid/network providers
+    pub mode: Option<String>,
+    pub stages: Option<Vec<String>>,
+    pub timeout_sec: Option<i64>,
+}
+
+impl PipelineRunInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        if let Some(v) = &self.concurrency { m.insert("concurrency".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.dry_run { m.insert("dryRun".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.force { m.insert("force".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_cost { m.insert("maxCost".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.mode { m.insert("mode".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.stages { m.insert("stages".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.timeout_sec { m.insert("timeoutSec".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.run: Build a game-pipeline manifest in dependency order (parallel, content-addressed cache, exports with .pipeline.json provenance). mode "real" spends money: maxCost is required and the run is refused before any work if the plan exceeds it. stages builds those plus upstream; force rebuilds those plus downstream.
+    pub fn pipeline_run(&self, input: &PipelineRunInput) -> Result<Envelope, Error> {
+        self.call("pipeline.run", &input.to_json())
+    }
+}
+
+/// Input of `pipeline.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct PipelineValidateInput {
+    /// pipeline manifest path (YAML), e.g. examples/canyon/pipeline.yaml
+    pub manifest: String,
+}
+
+impl PipelineValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("manifest".to_string(), serde_json::to_value(&self.manifest).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// pipeline.validate: Validate a game-pipeline manifest: schema, includes/foreach/when expansion, node types, params, ports, dependency cycles. Returns the build order.
+    pub fn pipeline_validate(&self, input: &PipelineValidateInput) -> Result<Envelope, Error> {
+        self.call("pipeline.validate", &input.to_json())
     }
 }
 
@@ -4393,6 +4601,48 @@ impl Client {
     /// web.sheet: Render an art module to a contact sheet PNG (out/previews/<module>.png + .mat.png) and validate it against the art manifest (tools/sheet.mjs). Problems come back in data.problems.
     pub fn web_sheet(&self, input: &WebSheetInput) -> Result<Envelope, Error> {
         self.call("web.sheet", &input.to_json())
+    }
+}
+
+/// Input of `web.sprites`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct WebSpritesInput {
+    /// module path inside the project exporting specs, e.g. src/ui/runner-sprites.js
+    pub module: String,
+    /// extra #rrggbb colours allowed besides palette + outline
+    pub allow: Option<Vec<String>>,
+    /// play-field background #rrggbb for the preview and contrast check (default #1b1f27)
+    pub bg: Option<String>,
+    /// export name holding { id: spec } (default SPRITE_SPECS, else auto-detect)
+    pub export: Option<String>,
+    /// output base name (default: module file name)
+    pub name: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+    pub scale: Option<i64>,
+    /// also write the 1x packed sheet + manifest to out/sprites
+    pub sheet: Option<bool>,
+}
+
+impl WebSpritesInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("module".to_string(), serde_json::to_value(&self.module).unwrap_or(Value::Null));
+        if let Some(v) = &self.allow { m.insert("allow".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.bg { m.insert("bg".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.export { m.insert("export".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.name { m.insert("name".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.scale { m.insert("scale".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.sheet { m.insert("sheet".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// web.sprites: Sprite creator: build character-kit specs from a project module (e.g. humanoidSpec rigs) into a QA contact sheet on the play-field colour (out/previews/<name>.png) and optionally a packed game sheet + manifest (out/sprites/<name>.{png,json}); checks palette lock, outline margin and outline-vs-background contrast (tools/sprites.mjs).
+    pub fn web_sprites(&self, input: &WebSpritesInput) -> Result<Envelope, Error> {
+        self.call("web.sprites", &input.to_json())
     }
 }
 

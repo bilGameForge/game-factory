@@ -157,6 +157,7 @@ function copyKits(dir, kits, { fact = FACT } = {}) {
   const has = (k) => kits.includes(k);
   if (has('art') && has('fx') && existsSync(join(ex, 'art-and-fx.mjs'))) cpSync(join(ex, 'art-and-fx.mjs'), join(dir, 'src/kits/examples/art-and-fx.mjs'));
   if (has('character') && existsSync(join(ex, 'colby-rig.mjs'))) cpSync(join(ex, 'colby-rig.mjs'), join(dir, 'src/kits/examples/colby-rig.mjs'));
+  if (has('character') && existsSync(join(ex, 'humanoid-cast.mjs'))) cpSync(join(ex, 'humanoid-cast.mjs'), join(dir, 'src/kits/examples/humanoid-cast.mjs'));
   if (has('audio') && existsSync(join(ex, 'pawfall-songs.mjs'))) cpSync(join(ex, 'pawfall-songs.mjs'), join(dir, 'src/kits/examples/pawfall-songs.mjs'));
   if (has('docs') && existsSync(join(ex, 'docs-config.example.json'))) cpSync(join(ex, 'docs-config.example.json'), join(dir, 'src/kits/examples/docs-config.example.json'));
   try { if (!readdirSync(join(dir, 'src/kits/examples')).length) rmSync(join(dir, 'src/kits/examples'), { recursive: true }); } catch { /* ignore */ }

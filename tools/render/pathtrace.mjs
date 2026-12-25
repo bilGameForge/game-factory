@@ -3,7 +3,7 @@
 //   node tools/render/pathtrace.mjs scene.json --out out.png [--width N --height N --spp N --seed N --threads N
 //        --passes N --denoise --mode beauty|ao|normal --exposure X --max-depth N --tile N]
 // API: import { renderScene } from './pathtrace.mjs'. Same seed => identical pixels, for any thread count.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -69,7 +69,9 @@ function parseArgs(argv) {
   }
   return a;
 }
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const a = parseArgs(process.argv.slice(2));
   if (!a._[0] || a.help) { console.error('usage: pathtrace.mjs scene.json --out out.png [--width --height --spp --seed --threads --passes --denoise --mode --exposure --max-depth --tile]'); process.exit(a.help ? 0 : 2); }
   const scenePath = resolve(a._[0]), out = resolve(a.out || 'render.png');

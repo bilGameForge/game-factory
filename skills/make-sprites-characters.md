@@ -22,6 +22,7 @@ kits: [art-kit, character-kit]
 - `PixBuf.outline` only paints transparent pixels outside the art: keep a 1 px margin (feet on row 22 of 24).
 - Seamless animated tiles: period must divide tile width.
 - Sprite size, row names and palette come from the defs ART rows; do not invent names.
+- Humanoid platformer cast from reference plates (hat/hair/pack details, run/climb/jump/stun, mirrored facing): use skill `sprite-creator` (`humanoidSpec` + `tools/sprites.mjs`).
 
 ## Verification
 `node --test test/kits/art-kit*.test.mjs`; manifest validator returns []; offenders [] for every sprite.

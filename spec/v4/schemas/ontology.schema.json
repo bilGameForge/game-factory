@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "game-factory/ontology@1",
+  "title": "Game ontology instance: the entities of one game (extends spec/ontology/kinds.json)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "extends", "game", "entities"],
+  "properties": {
+    "version": { "const": 1 },
+    "extends": { "const": "game-factory/ontology@1" },
+    "game": { "type": "string", "minLength": 1 },
+    "entities": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind", "name"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9]+\\.[a-z0-9.-]+$", "description": "<kind>.<slug>, lowercase [a-z0-9.-]" },
+          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "summary": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "relations": { "type": "object", "additionalProperties": { "type": "array", "items": { "type": "string" } } }
+        } }
+    }
+  }
+}

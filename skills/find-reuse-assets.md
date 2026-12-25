@@ -12,7 +12,7 @@ capabilities: [registry.add, registry.refresh, registry.search, registry.show, l
 
 ## Steps
 1. Register a source once: `registry.add {source: "owner/repo@ref" | "./local/path"}`, then `registry.refresh {}` (offline-safe: searches work from the cache).
-2. Search: `registry.search {query: "cat sprite", type: "sprite", tag: "style:retro-8bit-sidescroller"}`; inspect with `registry.show {id}`.
+2. Search: `registry.search {query: "cat sprite", type: "sprite", tag: "style:retro-8bit-sidescroller"}`; for outfit/art packs use `type: "look"` (skill `look-assets`). Inspect with `registry.show {id}`.
 3. Install: `library.install {project, registryId, assets: [ids], dryRun: true}` first, then without dryRun (add `yes` to overwrite).
 4. Prove integrity: `library.verify {project}` against `assets.lock.json`.
 

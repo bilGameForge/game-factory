@@ -39,7 +39,8 @@
         "texture",
         "material",
         "hdri",
-        "music"
+        "music",
+        "look"
       ]
     },
     "name": {
@@ -515,6 +516,50 @@
         },
         "loudnessLufs": {
           "type": "number"
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "art-style",
+            "armor",
+            "clothing",
+            "uniform",
+            "accessory",
+            "set"
+          ]
+        },
+        "guidelines": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "palette": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          }
+        },
+        "combineWith": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"
+          }
+        },
+        "slots": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
         }
       }
     },

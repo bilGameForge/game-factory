@@ -8,7 +8,7 @@ Zero-dependency, Node-safe, tested ES modules extracted from PawFall (and its si
 
 | Kit | Folder | Gives you |
 |---|---|---|
-| art-kit | `src/kits/art-kit/` | PixBuf (+ materials), `lockPalette`, `spriteFromAscii`, `spriteFromFn`, `packSheet`, `validateManifest`, `makeTile`, `makeScenery`, `encodePng` |
+| art-kit | `src/kits/art-kit/` | PixBuf (+ materials), `lockPalette`, `spriteFromAscii`, `spriteFromFn`, `packSheet`, `validateManifest`, `makeTile`, `makeScenery`, `encodePng`, sheet slicing (`sliceSheet`, `shelfAtlas`, `keyBackground`, `detectFrames`, `footPivot`) |
 | character-kit | `src/kits/character-kit/` | character spec to sprites (`buildCharacter`) and `createAnimator` |
 | audio-kit | `src/kits/audio-kit/` | SFX recipes, tracker songs, offline render, WAV, jingles, soundtrack map, WebAudio schedulers |
 | fx-kit | `src/kits/fx-kit/` | particles, shake, flash, popups, sky ramp, parallax, foreground silhouettes |
@@ -26,8 +26,19 @@ writeFileSync('sheet.png', encodePng(sheet, 4));  // Node only
 ```
 Entries given as arrays are animation frames laid out left to right (`{x,y,w,h,frames,fw,fh}`). Tiles are seamless; kinds: dirt stone brick grass water planks. Scenery: tree bush cloud rock. Example: `examples/art-and-fx.mjs`.
 
+**Generated sheets** (`art-kit/slice.js`, re-exported from the kit): cut an AI-generated or hand-painted sheet whose frames sit on flat black into game frames. Decode the image to raw RGBA first (`{ w, h, data }`; for example `magick in.webp -depth 8 RGBA:-`), then:
+```js
+import { sliceSheet, shelfAtlas, encodePng } from './kits/art-kit/index.js';
+const { scale, frames } = sliceSheet(img, { rows: 4, cols: 5, targetHeight: 64, rim: [0xa9, 0xbc, 0xcd] });
+const { atlas, frames: rects } = shelfAtlas(frames, { perRow: 5 });   // rects: [{ x, y, w, h, px, py }]
+writeFileSync('sheet.png', encodePng(atlas));
+```
+`keyBackground` clears only border-connected near-black (`tol`, default 10), so dark outlines inside a figure stay opaque. `detectFrames` finds rows and columns from empty space, so frames need not sit on a uniform grid; stray specks join their nearest frame. `px/py` is the ground pivot: the middle of the stance in the bottom 8% of the frame, so a sword reaching sideways does not drag it. Downscaling averages premultiplied alpha (no dark fringe from the keyed black), `hardenAlpha` gives crisp pixel edges, and `rim` adds a 1px outline (+1 px padding) so dark art reads on a dark stage. The primitives are exported too (`cropRgba`, `downscaleRgba`, `hardenAlpha`, `rimOutline`, `trimFrame`, `opaqueRuns`, `mergeRuns`, `rgbaToPixBuf`, `pixBufToRgba`). First used for Pixel Shinobi Rx's painted 5x4 Neo sheet.
+
 ## character-kit
 A spec is `{ name, size, palette, outline?, poses, anims }`. A pose is either `{ rows: [ascii] }` or `{ draw(p, pal, pose), ...params }` (a rig: one draw function, poses are parameter sets such as `legA`, `bob`). Anims reference poses: `{ frames: ['r1','r2'], fps: 12, loop }`. `buildCharacter(spec)` returns `{ poses, anims, sprites }` where `sprites` is ready for `packSheet` (`<name>_<anim>`). `createAnimator(anims, 'idle')` gives `play/update/frame/done`; it is deterministic and works with sprites or indices. Worked examples (Colby the cat, Pete the rat): `examples/colby-rig.mjs`.
+
+**Humanoid rig** (`character-kit/humanoid.js`, re-exported from the kit): `humanoidSpec(id, palette, { back, torso, head }, { build: 'slim'|'wide', outline })` gives a 20x32 platformer character with `idle/run/climb/jump/stun` (feet on row 30, light outline by default). `buildFacingSprites(specs)` builds right + mirrored left sets once; `createFacingView()` turns successive snapshots into `{anim, facing, index}` (facing from the x delta, climb frames freeze when still); `pickPlatformerAnim(player, dx)` is the state map. Example: `examples/humanoid-cast.mjs` (`SPRITE_SPECS`). Check any spec module with `node tools/sprites.mjs <module> --bg <stage colour>` or `web.sprites` (palette lock, outline margin, outline-vs-background contrast; `--sheet` writes a packed PNG + manifest). Skill: `sprite-creator`.
 
 ## audio-kit
 - SFX: a recipe table `{ name: (v, { arp }) => { v({ src:'square', dur:.1, gain:.2, f:[300,600] }); } }`; `describeSfx(table, name, { pitch })` gives voices, `renderSfx` gives mono PCM, `scheduleVoices(ctx, dest, voices, t)` plays them live.

@@ -31,6 +31,9 @@ Full loop and the same task through each surface: `docs/SURFACES.md`.
 ## Adding a capability
 Add `{name, summary, inputSchema, outputSchema, handler}` to a `factory-core/<area>/capabilities.mjs` and register it in `factory-core/index.mjs`. CLI, HTTP, MCP and OpenAPI pick it up automatically; add a test under `test/`.
 
+## Keep the Game Factory Handbook current
+
+This repo is part of the Game Factory ecosystem, documented in the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook). When you change this repo's **purpose, CLI or entry points, status (for example released, published, renamed, made private), or its integration with other ecosystem repos**, update this repo's page in the handbook (`handbook/02-repos/<repo-id>.md`) and its entry in `catalog/repos.json`, in the same working session, and note it in your checkpoint. If you cannot edit the handbook from here, write the needed change in your checkpoint or hand-off under "Handbook update needed" so the orchestrator applies it. New repos: add a catalog entry, a page, and the README backlink (see the handbook's `docs/BACKLINK.md`). Never put secrets, build-host names or home-directory paths in handbook pages.
 
 <!-- game-factory-handbook:start -->
 ## Game toolchain

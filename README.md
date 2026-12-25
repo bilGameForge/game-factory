@@ -4,6 +4,8 @@
 
 Reusable tooling for building games with a swarm of AI coding agents: a task manifest and live dashboard, Godot test/screenshot/build scripts, asset fetching, procedural audio and Blender model generators, and notes on what went wrong so the next game goes faster.
 
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) for how this repo fits with the others ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/game-factory.md)).
+
 Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https://github.com/bsommers/callofcheeseduty-ratops
 
 ## Layout
@@ -21,6 +23,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `factory-core/dialog/`, `docs/DIALOG.md` | `dialog/v1` branching conversations: `dialog.validate` (against a mystery/v1 case), `dialog.simulate` (paths, reveals, dead ends), `dialog.graph` (Mermaid), `dialog.export` / `dialog.import` (CSV/PO voice and localisation keys) |
+| `factory-core/ontology/`, `spec/ontology/`, `docs/ONTOLOGY.md` | Game-agnostic action catalog (implemented / partial / gap per verb) and ontology vocabulary: `ontology.actions`, `ontology.validate` (entities, relations, catalog action ids) |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/PROPS.md` | Prop catalogues (`props/v1`): `props.validate/plan/ingest/sheet`, Meshy MCP batches with credit caps, seed list `examples/baby-lewis/props.catalog.json` |
 | `docs/BUILDINGS.md` | Modular brick building kit (Blender or Node GLBs + `kit.json`), facade grammar for four period styles, validator, per-block MultiMesh bake: `buildings.*` |
@@ -30,6 +33,7 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
 | `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
 | `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
+| `docs/LEARNINGS-SANTAS-HOLLOW-STANDALONE.md` | Canvas-2D TypeScript fixed shooter (standalone build): style in the painter, one shared bot for attract mode, tests and balance, safe gaps by reachable position, hold-fire for touch |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
 ## Web-game extras (`factory new <dir> "<Title>" --web`)

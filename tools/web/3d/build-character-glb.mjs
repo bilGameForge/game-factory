@@ -33,6 +33,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
+import { realpathSync } from 'node:fs';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const DEG = Math.PI / 180;
@@ -535,7 +536,9 @@ export function skinnedGLB(ch) {
   return Buffer.concat([head, h1, js, h2, bin]);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const [specPath, out, flag] = process.argv.slice(2);
   if (!specPath || !out) { console.error('usage: node --import <three-node-loader.mjs> build-character-glb.mjs spec.json out.glb [--json]'); process.exit(2); }
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));

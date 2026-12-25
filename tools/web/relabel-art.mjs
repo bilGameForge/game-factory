@@ -15,7 +15,7 @@
 // Lessons baked in: -respect-parentheses so settings inside ( ) do not leak; text lives in a fixed-size transparent box with
 // gravity center, composited at the box's top-left (that is what centres it); noise is seeded with -seed so output is stable.
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname, resolve, extname, basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -169,4 +169,6 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) process.exitCode = main(process.argv.slice(2));

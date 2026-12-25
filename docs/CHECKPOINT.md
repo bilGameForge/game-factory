@@ -1,33 +1,51 @@
 ---
-status: COMPLETE — backlog pick next
-next: `git -C /datanapps/game-factory-wt-docs status -sb && git -C /datanapps/game-factory-wt-docs merge --ff-only origin/main`
-depends: []
+status: DONE: sprite creator (#36) and entry-guard fix (#40) merged to main; another session's library work still uncommitted
+next: nothing open from this session. Leave the library/look-assets work to its owner. Optional cleanup: delete origin/feat/arthurian-stud-audio (merged)
+depends: [pallet-runner (first consumer)]
 ---
 
-# Checkpoint — game-factory — 2026-12-05
+# Checkpoint — game-factory — 2026-12-20 (evening)
 
-**Status:** COMPLETE — needs a next goal (docs Pages / RN backlog)
-**Branch:** `main` @ `e347b96` (= `origin/main`)
-**Working tree:** clean except untracked `.tracker/`, `docs/checkpoints/`, `docs/history/` (+ this refresh)
+Previous checkpoint (2026-12-05, main @ `e347b96`) is in git history: `git show fd2f949:docs/CHECKPOINT.md`.
 
-## Done (with evidence)
-- PR merge queue landed: #2 (JS scaffolder RN-10), #3 (test tiers), #4 (coverage lint), #15 (CI), #5 (`kits.add`), #6 (swarmify/solo), #7 (trust model), #14 (cheese perf/visual), #16 (brawler-2.5d). No open PRs.
-- High-res voxel open-world style on main: `00f2872`.
-- 2026-12-05: #19 CI green, #20 fighter-2.5d + remote builds (merge `087bdf5`), #21 Apache-2.0, #22 brawler loose ends, #23 genre-fighter-2.5d, #24/#25 find-chrome macOS/Windows, #26 flaky tests + Mams Club harvest: all merged. No open PRs.
-- Last full run (merge tree, Linux build host): 456 tests, 444 pass, 11 skipped, 1 fail (hygiene test needs `.git`; not a code failure).
-- Older baseline (2026-12-04): `npm test` → 322 pass, 0 fail, 1 skipped. Do not use bare `node --test test/` (MODULE_NOT_FOUND on this layout).
-- Older multilang / wave logs archived: `docs/history/CHECKPOINT-2026-11-28.md` (RN-11 diet).
+## State
 
-## In flight elsewhere
-- Docs worktree `/datanapps/game-factory-wt-docs`, branch `docs/guides-pages`, **behind origin/main by 1**. Untracked drafts: `docs/ARCHITECTURE.md`, `docs/PURPOSE.md`. Prior ask (2026-12-03): user guides + logos + GitHub Pages + first `/release`.
-- Stale worktrees: `wt-hygiene` (`ci/workflow`, behind), `wt-ss25d` (`feat/sidescroller-2.5d` — superseded by #16).
-- 2026-12-05: deleted 15 merged local branches and 10 merged origin branches. Then removed worktrees wt-hygiene and wt-ss25d (its untracked logs moved to `/datanapps/game-factory-wt-ss25d-leftovers`) and deleted `ci/workflow` and `fix/flaky-tests` locally and on origin. Left: `chore/gantt-tracker` (unmerged) and `docs/guides-pages` (wt-docs). Active in other sessions: worktrees `wt-meshy-intake` (`feat/meshy-mcp-intake`) and `wt-mystery` (`feat/genre-mystery-action-3d`).
+- `origin/main` @ `27ff1fc`. Merged today (all squash):
+  - #38 `ca492c8` pipeline.* capabilities driving game-pipeline (#37, the stacked version, was closed).
+  - #36 `9e3827c` stud grid, minifig specs, medieval audio, sprite creator (+ macOS fix for `web.sprites`).
+  - #40 `27ff1fc` realpath-based entry guards for 26 CLI tools, spec generators and template examples.
+- This checkout: on `main` @ `9e3827c`, behind origin by 1 (#40). Switched to `main` outside this session around 22:45; the local `feat/arthurian-stud-audio` branch is gone, its remote copy still exists. A fast-forward is safe: no dirty file differs between `9e3827c` and `27ff1fc`.
+- Uncommitted here, **another session's (not mine)**: asset-library / look-assets work: the `look` CHANGELOG bullet, `docs/LIBRARIES.md`, `factory-core/library/*`, `skills/{asset-library-extraction,find-reuse-assets,look-assets}.md` (+ `skills/claude/...` copies), the look-assets entry in `skills/INDEX.json`, untracked `.tools/`, `.tracker/`, `docs/checkpoints/`, `docs/history/`. Leave it alone; ask its owner before committing.
+- Worktrees: `fix/entry-guard-realpath` worktree and branches removed. Older worktrees under `/datanapps/game-factory-wt-*` are for branches already squash-merged (#27–#33).
+- Tripo coordination: answer for the tripo3d-build-subsys session is in `~/tripo3d-coord/game-factory.md` (read-only investigation; their sender session was unreachable afterwards).
 
-## Authorizations
-- Push / PR / merge only on explicit request. PR merges use `GH_TOKEN="$(gh auth token --user bsommers)"`.
+## Sprite creator (user asked "add a sprite creater skills and tools to the game-factory. remember to save tooling you build for resuse")
 
-## Next steps (pick one)
-1. Resume docs: ff-merge main in `wt-docs`, finish ARCHITECTURE/PURPOSE, Pages workflow, then PR + release.
-2. Or backlog: RN-11 lint (CHECKPOINT ≤60 lines — this file), RN-12 clients-in-CI, RN-15 pin esbuild, RN-18 surface conformance, RN-10 remainder (`tools/*.sh` on Windows).
+- Kit: `templates/web-project/src/kits/character-kit/humanoid.js` (re-exported from `character-kit/index.js`): `humanoidSpec`, `humanoidRig`, builds slim|wide, poses idle/run/climb/jump/stun, `buildFacingSprites`, `pickPlatformerAnim`, `createFacingView`. 20x32 frames, feet on row 30, default outline `#cfd8e6`, `star` added to the palette.
+- Example `src/kits/examples/humanoid-cast.mjs` (scout, hauler), registered in `factory-core/webtools/modules.mjs` KIT_EXAMPLES + `factory-core/languages/scaffold.mjs`. `colby-rig.mjs` feet moved up 1 row (outline was clipped).
+- Tool `tools/web/sprites.mjs` (games get `tools/sprites.mjs`): contact sheet on `--bg`, `--sheet` packed PNG + manifest; checks SPEC/EMPTY/OPAQUE/MARGIN/PALETTE/CONTRAST (≥3:1); exit 0/1/2/3.
+- Capability `web.sprites` (`factory-core/webtools/capabilities.mjs`; exec risk in `factory-core/risk.mjs`); clients regenerated in `clients/{go,python,rust}`.
+- Skill `skills/sprite-creator.md` (+ pointer from `make-sprites-characters.md`); `guide.index` regenerated.
+- Fix: `tools/web/check-imports.mjs` handles `export const [A, B] = …`.
+- Docs: `docs/KITS.md`, `docs/FACTORY-TOOLS.md`, `docs/LEARNINGS.md` ("Sprites from reference plates"), CHANGELOG bullet.
+- Tests: `test/sprites.test.mjs` (5), humanoid cases in `templates/web-project/test/kits/character-kit.test.mjs`, destructured-export case in `test/web-pkg.test.mjs`, `test/guide/guide.test.mjs` reranker test now passes `limit: 10` in the route input.
 
-Resume check: `git status -sb && npm test 2>&1 | tail -8`
+## Evidence (2026-12-20)
+
+- PR #36 CI: green on macOS/Ubuntu/Windows x Node 22/24 after the fix (first run failed both macOS jobs: entry guard vs `/var` -> `/private/var`).
+- PR #40 CI: green on all six jobs. Linux builder: `npm test` 596 tests, 0 failed, 16 skipped (tools missing there); locally 4 skipped. `guide.index` check: no drift.
+- Symlink repro: `art-and-fx.mjs` run through a symlinked path wrote 0 files with the old guard, 2 with the new.
+- Sprite creator dogfood (2026-12-19): pallet-runner sprites pixel-identical (ImageMagick AE 0).
+
+## Gotchas
+
+- Adding a capability needs: skill coverage, `guide.index`, `clients.generate`, and a risk entry, or tests fail on drift.
+- `tools/web/sprites.mjs --out` refuses paths outside the project (by design).
+- Bare `node --test test/` fails on this layout; use `npm test`.
+- CLI entry guards: use the `isMainModule()` pattern (realpath both sides; functions as default parameters so a missing import throws). Never compare `argv[1]` with `import.meta.url` as strings. Template examples load `node:fs`/`node:url` lazily to stay browser-importable.
+- Bulk edits that insert imports "after the last import line" can land inside template strings that embed browser code (`model-to-sheet.mjs`); check by importing each module.
+- Squash merges leave branches that git calls unmerged: compare trees (`git diff --stat <branch> origin/main`) before `branch -D`.
+
+## Next commands
+
+Resume check: `git status -sb && git fetch -q && git log --oneline -1 origin/main && npm test 2>&1 | grep -E "^ℹ (tests|fail)"`

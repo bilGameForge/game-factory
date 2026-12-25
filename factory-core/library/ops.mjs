@@ -107,7 +107,7 @@ export function addItems(libDir, items, { update = false, author, license, tags 
     for (const f of it.files) { const p = resolveInside(d, f.path); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, f.data); }
     if (it.preview) { const p = resolveInside(d, it.preview.path); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, it.preview.data); }
     const desc = { id: it.id, type: it.type, version: prev ? (prev.hash === hash ? prev.version : bumpPatch(prev.version)) : (it.version || '1.0.0'), tags: meta.tags, license: meta.license, author: meta.author, files, hash };
-    for (const k of ['name', 'description', 'format', 'size', 'duration', 'palette', 'provenance', 'dependencies', 'licenseInfo', 'ipReview', 'model', 'animation', 'audio', 'thumbnail']) if (it[k] !== undefined) desc[k] = it[k];
+    for (const k of ['name', 'description', 'format', 'size', 'duration', 'palette', 'provenance', 'dependencies', 'licenseInfo', 'ipReview', 'model', 'animation', 'audio', 'look', 'thumbnail']) if (it[k] !== undefined) desc[k] = it[k];
     // v2: GLB stats from the file itself (explicit values win)
     const glb = it.files.find((f) => /\.glb$/i.test(f.path)), st = glb && (it.type === 'model' || it.type === 'animation') ? glbStats(glb.data) : null;
     if (st && it.type === 'model') desc.model = { format: 'glb', tris: st.tris, verts: st.verts, materials: st.materials, rig: st.rig, ...(st.clips.length ? { clips: st.clips.map((c) => ({ ...c, file: glb.path })) } : {}), ...(st.extensionsRequired.length ? { extensionsRequired: st.extensionsRequired } : {}), ...(it.model || {}) };
@@ -151,7 +151,7 @@ export async function addAssets(i = {}) {
       if (!st.isFile() || st.isSymbolicLink()) return fail('BAD_INPUT', `not a regular file: ${f.path}`);
       const data = readFileSync(src), ext = extname(src).slice(1).toLowerCase(), id = f.id || basename(src, extname(src)).toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
       const type = f.type || ({ png: 'sprite', wav: 'sfx', ogg: 'sfx', mp3: 'music', ttf: 'font', woff2: 'font', md: 'doc', json: 'level', js: 'code-kit', mjs: 'code-kit', glb: 'model', ktx2: 'texture', hdr: 'hdri' }[ext] || 'doc');
-      const extra = {}; for (const k of ['license', 'licenseInfo', 'ipReview', 'model', 'animation', 'audio', 'version']) if (f[k] !== undefined) extra[k] = f[k];
+      const extra = {}; for (const k of ['license', 'licenseInfo', 'ipReview', 'model', 'animation', 'audio', 'look', 'version']) if (f[k] !== undefined) extra[k] = f[k];
       items.push({ id, type, name: f.name || id, description: f.description, tags: f.tags || [], format: ext, files: [{ path: basename(src), data }], preview: ext === 'png' ? { path: 'preview.png', data } : undefined, ...extra, provenance: { source: f.source || 'imported file', ...(f.provenance || {}) } });
     } catch (e) { return fail('BAD_INPUT', `${f.path}: ${e.message}`); }
   }

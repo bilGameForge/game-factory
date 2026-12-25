@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generates / checks the parity scenario files: runs each scenario through the JS reference libs and stores the trajectory
 // summary under `expected`. Usage: node spec/v4/parity/gen.mjs [--check]   (--check: fail if committed files are stale)
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as L from '../../../templates/web-project/src/lib/locomotion3d.js';
@@ -99,7 +99,9 @@ export function build() {
   return out;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Run as a script? Compare realpaths: argv[1] keeps symlinks (macOS /var -> /private/var), import.meta.url is resolved.
+const isMainModule = (real = realpathSync, toPath = fileURLToPath) => { try { return !!process.argv[1] && real(process.argv[1]) === real(toPath(import.meta.url)); } catch { return false; } }; // a missing import throws here, not silently false
+if (isMainModule()) {
   const check = process.argv.includes('--check');
   let stale = 0;
   for (const f of build()) {

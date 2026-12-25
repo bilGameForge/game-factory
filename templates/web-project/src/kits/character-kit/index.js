@@ -53,6 +53,11 @@ export function buildCharacter(spec) {
   return { name: spec.name, poses, anims, sprites };
 }
 
+export {
+  HUMANOID_SIZE, HUMANOID_FOOT_ROW, HUMANOID_ANIM_NAMES, HUMANOID_BUILDS, HUMANOID_ANIMS, STUN_STAR,
+  humanoidRig, humanoidPoses, humanoidSpec, buildFacingSprites, pickPlatformerAnim, createFacingView,
+} from './humanoid.js';
+
 /** Animator over an anim table { name: { frames: [...any], fps, loop } }. Frames can be sprites or indices; pure and deterministic. */
 export function createAnimator(anims, initial) {
   let cur = null, t = 0, idx = 0, done = false, name = null;
