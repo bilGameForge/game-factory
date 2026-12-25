@@ -77,3 +77,26 @@ Requires Node 18+, Godot 4.x (downloaded by `install_godot.sh`), Xvfb + a Vulkan
 
 ## License
 Apache-2.0 (see [LICENSE](LICENSE)). Textures/assets fetched by `fetch_assets.mjs` keep their own CC0 licenses. Asset libraries scaffolded by `library.new` get the same licence for their `tools/library/` code (assets keep their own licences).
+
+
+<!-- game-factory-handbook:start -->
+## Game toolchain
+
+Use the [handbook bootstrap](https://github.com/bsommers/game-factory-handbook/tree/HEAD/bootstrap) to find related tools.
+From the workspace containing both checkouts, run
+`python3 game-factory-handbook/bootstrap/bootstrap.py status --repo game-factory`.
+Run the commands below inside `game-factory`. Preserve local project instructions.
+
+### Start a Godot game
+
+From this checkout with Git and Node.js 18+, run the prerequisite check and ask the factory for tools that fit your game.
+
+```sh
+scripts/bootstrap.sh --json
+bin/factory guide route "Godot 4 side-scroller with existing sprites" --json
+```
+
+For a new project only, choose an unused directory and run `scripts/bootstrap.sh --new ../my-game "My Game" --godot`. The script defaults to web without that flag. For an existing game, preserve its source artwork and run `bin/factory test ../my-game` once its factory test harness is in place.
+
+Agents should inspect `bin/factory capabilities --json`, check each response's `ok` and `error`, and review `next` before acting. Use `audio-build-subsys` for sound effects and `ai-audio-pipeline` for Godot music integration.
+<!-- game-factory-handbook:end -->
