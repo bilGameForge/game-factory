@@ -4,6 +4,16 @@
 
 > **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
 
+<!-- game-skills:start -->
+## Game skills: everything stays coordinated
+
+This applies to people and AI agents alike. Skills for this game factory live in [game-skills](https://github.com/bilGameForge/game-skills). Its 50 skills cover the factory, genres, gameplay, engines, art, audio, assets, testing and release.
+
+When you change a command, flag, format, paid behaviour or workflow here, update the skills that describe it in [game-skills](https://github.com/bilGameForge/game-skills) and this repo's [handbook](https://github.com/bilGameForge/game-factory-handbook) page in the same working session. If you cannot, write "game-skills update needed" or "Handbook update needed" in your pull request or checkpoint.
+
+Factory skills are still written here, in `skills/*.md`, and copied to [game-skills](https://github.com/bilGameForge/game-skills). After changing one, run `python3 scripts/import-game-factory.py` in game-skills and include the result in the same piece of work. Check the [skill catalog](https://github.com/bilGameForge/game-skills/blob/HEAD/docs/CATALOG.md) before writing a new skill; skills not tied to this repo's capabilities go in game-skills.
+<!-- game-skills:end -->
+
 Reusable tooling for building games with a swarm of AI coding agents: a task manifest and live dashboard, Godot test/screenshot/build scripts, asset fetching, procedural audio and Blender model generators, and notes on what went wrong so the next game goes faster.
 
 > **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook) for how this repo fits with the others ([this repo's page](https://github.com/bilGameForge/game-factory-handbook/blob/HEAD/handbook/02-repos/game-factory.md)).
