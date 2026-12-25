@@ -13,6 +13,7 @@
     {"id":"action.interaction.use-item","kind":"action","name":"Use the lens"},
     {"id":"loop.signal","kind":"loop","name":"Find lens → aim → listen → unlock","summary":"Allow 8 seconds per gate. Playtest with touch and a D-pad.","relations":{"usesAction":["action.interaction.use-item"],"locatedIn":["place.tower"]}},
     {"id":"asset.bell","kind":"asset","name":"Signal bell","relations":{"dataAt":["audio/bell.wav"]}},
+    {"id":"task.validate","kind":"task","name":"Validate the design"},
     {"id":"task.rig","kind":"task","name":"Rig the pilot","relations":{"dataAt":["models/pilot.glb"]}}
   ],
   "details": {
@@ -21,9 +22,9 @@
     "place.pier": {"mood":"Blue hour","encounters":["Wave gate","Find lens"],"exit":"Cross before the third wave"},
     "loop.signal": {"goal":"Guide the ferry","feedback":"Bell rings","progression":"New channels","recovery":"Return to the last gate","tuning":{"gateSeconds":8},"playtests":["Compare touch and D-pad recovery times."]}
   },
-  "tasks": [{"id":"task.rig","station":"rig","factory":"beacon","owner":"animation"}],
+  "tasks": [{"id":"task.validate","station":"validate","factory":"beacon","owner":"designer"},{"id":"task.rig","station":"rig","factory":"beacon","owner":"animation"}],
   "targets": [
-    {"id":"web","artifact":"build/web/index.html","inputs":["keyboard","touch"],"preset":"stream audio","station":"web","profiles":[],"constraints":["first gesture unlocks sound"]},
-    {"id":"retro-gba","artifact":"build/gba/game.gba","maxBytes":33554432,"warnPct":90,"memoryBytes":{"iwram":32768,"ewram":262144,"vram":98304},"inputs":["gamepad"],"preset":"indexed sprites and PCM","station":"gba","profiles":[{"id":"dev","emulator":"mgba"},{"id":"alternate","emulator":"ares"}]}
+    {"id":"web","artifact":"build/web/index.html","inputs":["keyboard","touch"],"preset":"stream audio","factory":"beacon","station":"web","profiles":[],"constraints":["first gesture unlocks sound"]},
+    {"id":"retro-gba","artifact":"build/gba/game.gba","maxBytes":33554432,"warnPct":90,"memoryBytes":{"iwram":32768,"ewram":262144,"vram":98304},"inputs":["gamepad"],"preset":"indexed sprites and PCM","factory":"beacon","station":"gba","profiles":[{"id":"dev","emulator":"mgba"},{"id":"alternate","emulator":"ares"}]}
   ]
 }

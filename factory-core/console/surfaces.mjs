@@ -2,7 +2,27 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { emitKeypressEvents } from 'node:readline';
 
-export function server(get) {
+async function operate(req,res,control) {
+  const send = (status,body) => res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(body));
+  if (req.headers.origin !== 'http://' + req.headers.host || !control.authorized(req.headers.authorization))
+    return send(403,{error:'Unlock controls with the operator token.'});
+  if (req.headers['content-type'] !== 'application/json') return send(415,{error:'JSON required'});
+  const chunks = [];
+  let length = 0;
+  try {
+    for await (const chunk of req) {
+      length += chunk.length;
+      if (length > 1100000) return send(413,{error:'Request too large'});
+      chunks.push(chunk);
+    }
+    const result = await control.action(JSON.parse(Buffer.concat(chunks).toString('utf8')));
+    send(200,{ok:true,result});
+  } catch (err) {
+    send(err.status ?? 400,{error:err.status ? err.message : 'Invalid request or unavailable project file.'});
+  }
+}
+
+export function server(get,control) {
   const resources = new Map([['/', ['text/html','index.html']], ['/console.js',['text/javascript','console.js']],
     ['/style.css',['text/css','style.css']]]);
   return createServer((req,res) => {
@@ -11,6 +31,7 @@ export function server(get) {
     res.setHeader('X-Content-Type-Options','nosniff');
     if (!['127.0.0.1','localhost'].includes(req.headers.host?.split(':')[0]) ||
         (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host)) return res.writeHead(403).end();
+    if (control && req.method === 'POST' && req.url === '/api/control') return operate(req,res,control);
     if (req.method !== 'GET') return res.writeHead(405).end();
     if (resources.has(req.url)) {
       const [mime,file] = resources.get(req.url);
@@ -18,7 +39,7 @@ export function server(get) {
     }
     if (req.url !== '/api/status') return res.writeHead(404).end();
     res.setHeader('Content-Type','application/json');
-    try { res.end(JSON.stringify(get())); }
+    try { res.end(JSON.stringify({...get(),control:control?.view()})); }
     catch { res.writeHead(422).end(JSON.stringify({ error:'Plan unavailable. Run gf design validate.' })); }
   });
 }

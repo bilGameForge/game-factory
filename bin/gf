@@ -8,6 +8,7 @@ import { github,inventory,withChecks } from '../factory-core/console/inventory.m
 import { events,inside,load,snapshot } from '../factory-core/console/project.mjs';
 import { platforms } from '../factory-core/console/design.mjs';
 import { binary,edit,execute } from '../factory-core/console/commands.mjs';
+import { Coordinator, operatorToken } from '../factory-core/console/live.mjs';
 import { server,terminal } from '../factory-core/console/surfaces.mjs';
 
 const help = `Game Factory Console   gf <command> [--project DIR] [--json]
@@ -16,12 +17,15 @@ const help = `Game Factory Console   gf <command> [--project DIR] [--json]
   design validate | list | add FILE | link ID RELATION TARGET
   target list | add ID                 ${platforms.join(', ')}
   jobs [--follow] | status | tui | serve [--port 8420]
+  serve --control-file FILE [--builder PATH] [--worker PATH] [--emulator ID=PATH ...] [--allow-job ID ...]
   build --target ID|all --builder ABSOLUTE_PATH [--execute]
-  run --target ID [--profile dev] [--executable ABSOLUTE_PATH] [--execute]
+  run --target ID [--profile dev] [--executable ABSOLUTE_PATH] [--execute [--watch]]
   --inventory FILE   include a private gf scan --json snapshot in status/tui/serve`;
 
-const options = Object.fromEntries('root depth project target builder profile executable port inventory'.split(' ').map(k => [k,{type:'string'}]));
-for (const k of ['github','checks','execute','json','follow','help']) options[k] = {type:'boolean'};
+const options = Object.fromEntries('root depth project target builder profile executable port inventory control-file worker'.split(' ').map(k => [k,{type:'string'}]));
+for (const k of ['github','checks','execute','watch','json','follow','help']) options[k] = {type:'boolean'};
+options['allow-job'] = {type:'string',multiple:true};
+options.emulator = {type:"string", multiple:true};
 options.owner = {type:'string', multiple:true};
 function main() {
   const { values:v, positionals:args } = parseArgs({options,allowPositionals:true});
@@ -38,6 +42,21 @@ function main() {
   if (cmd === 'init' || (['design','target'].includes(cmd) && ['add','link'].includes(action))) return print(edit(root,args));
   if (cmd === 'design' && action === 'validate') return print(load(root).report);
   if (cmd === 'design' && action === 'list') return print(load(root).plan);
+  if (v.watch) {
+    if (cmd !== 'run' || !v.execute) throw new Error('--watch requires run --execute');
+    const [preview] = execute(root,'run',{...v,execute:false});
+    const target = load(root).plan.targets.find(t => t.id === preview.target);
+    if (!target.station || !target.factory) throw new Error('Watch needs a station and factory binding');
+    const profile = target.profiles.find(p => p.id === (v.profile ?? 'dev'));
+    if (!preview.executable) throw new Error('Emulator unavailable');
+    const control = new Coordinator(root,{emulator:[profile.emulator+'='+preview.executable]});
+    print(control.launch(target,profile.id,true));
+    for (const signal of ['SIGINT','SIGTERM']) process.once(signal,() => control.close());
+    const done = setInterval(() => {
+      if (!control.session) { clearInterval(done); process.exitCode = control.lastExit ?? 0; }
+    },250);
+    return;
+  }
   if (cmd === 'build' || cmd === 'run') return print(execute(root,cmd,v));
   if (cmd === 'jobs') {
     let previous;
@@ -60,9 +79,16 @@ function main() {
   if (cmd === 'status') return print(get());
   if (cmd === 'tui') return terminal(get);
   if (cmd === 'serve') {
-    const port = Number(v.port ?? 8420), app = server(get);
     get();
+    if (!v['control-file'] && (v.builder || v.worker || v.emulator)) throw new Error('Controls require --control-file');
+    const control = v['control-file'] && new Coordinator(root,{...v,allowed:v['allow-job'], token:operatorToken(root,v['control-file'])});
+    const port = Number(v.port ?? 8420), app = server(get,control);
     app.on('error',die);
+    for (const signal of ['SIGINT','SIGTERM']) process.once(signal,async () => {
+      app.close();
+      app.closeAllConnections();
+      await control?.close();
+    });
     return app.listen(port,'127.0.0.1',() => console.log('http://127.0.0.1:' + app.address().port));
   }
   throw new Error('Unknown command. See gf --help');
