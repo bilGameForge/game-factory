@@ -1,0 +1,91 @@
+# Game Factory Console
+
+Start with the [handbook](https://github.com/bilGameForge/game-factory-handbook). The console ships in this checkout and needs Node 22 or newer. Run from the factory root, replacing GAME with a game directory. Windows users can run `node bin/gf`.
+
+## See a complete example
+
+```sh
+bin/gf design validate --project examples/console
+bin/gf status --project examples/console --json
+bin/gf serve --project examples/console
+```
+
+Open [the dashboard](http://127.0.0.1:8420/). Beacon Run is fictional. Its three events are fixtures. The two missing files and absent builds demonstrate incomplete work. Change the example only in a copy. Press Ctrl+C to stop the server.
+
+## Set up a real project
+
+```sh
+bin/gf init "Harbor rescue" --project GAME
+bin/gf target add web --project GAME
+bin/gf target add retro-gba --project GAME
+bin/gf design add place.json --project GAME
+bin/gf design add beat.json --project GAME
+bin/gf design link beat.signal locatedIn place.tower --project GAME
+bin/gf design validate --project GAME
+```
+
+Supply these two files in the working directory before running the add commands.
+
+**place.json**
+```json
+{"id":"place.tower","kind":"place","name":"Lantern room"}
+```
+
+**beat.json**
+```json
+{"id":"beat.signal","kind":"beat","name":"First light"}
+```
+
+Commit `design/project.json` with the game. Init refuses an existing file. Edits validate before replacement. Use one writer at a time. For a batch, edit the JSON in your editor and rerun validation. See the [complete example](../examples/console/design/project.json) and [schema and semantic checks](../factory-core/console/design.mjs).
+
+- Version 1 requires game, genres, styles, repos (owner/name), entities, tasks and targets. Use empty arrays before planning. The optional details map is keyed by entity id.
+- The entities follow the [game ontology](ONTOLOGY.md). Use `beat` for story branches, `character` for cast, `place` for rooms, `loop` for gameplay, `action` for verbs, `asset` for files and `task` for work. The plan validates links independently of the files on disk.
+- Attach arc, act, condition and consequence to a beat. Record character role, voice and relationships. Give a place its mood, encounters and exit. Include loop goal, feedback, progression, recovery, numeric tuning and playtest notes. Use relative `dataAt` paths for longer text, rigs, audio or test evidence.
+- Bind task ids to a station and optionally a factory and owner. Room and narrative cycles are fine. Task cycles are rejected. Set a target's factory and station to correlate build status. Use the same ids as the FLX writer.
+
+## Scan and monitor
+
+```sh
+umask 077
+bin/gf scan --root WORKSPACE --depth 3 --github --checks --json > PRIVATE_REPORT
+bin/gf serve --project GAME --inventory PRIVATE_REPORT --port 8420
+bin/gf tui --project GAME --inventory PRIVATE_REPORT
+bin/gf jobs --project GAME --follow --json
+```
+
+Choose a report location outside version control. The scanner defaults to the src directory under your home directory. Git reads local refs without fetching. The optional authenticated gh scan lists up to 1,000 repos per owner and stops at the limit. Default owners are bilGameForge and bsommers. Repeat `--owner` to override them. `--checks` gets the default commit's status rollup. The report includes counts, never issue bodies. Pass `--project GAME` when scanning to include linked repos.
+
+The scanner considers names, descriptions, topics, local manifests and project markers. Set `.gamefactory.json` to `{"include":true}` or `{"include":false}` at a project root to override discovery. Matches use GitHub origin names, with separate rows for duplicate checkouts. Unverified means no matching remote in this scan. Remote-only means no observed checkout within scope. A missing upstream or failed Git inspection yields unknown counts. Refresh the report and restart the viewer after changes to inventory.
+
+The browser and terminal reread the same snapshot every two seconds. Use the arrow keys to change view and scroll in the terminal, q to quit. The browser exposes only GET resources and `/api/status` on loopback. To view from another trusted device use an authenticated SSH tunnel, e.g. `ssh -N -L 8420:127.0.0.1:8420 USER@WORKSTATION`, then open the same local URL there.
+
+## Bring in production events
+
+Use the [Lines CLI](https://github.com/bilGameForge/game-factory-lines) on PATH. Run an adapter for each relevant source into a fresh staging directory. Inspect and validate output before copying a new writer file into GAME/.flx/events. Never replace a writer's live log.
+
+```sh
+flx adapt tracker GAME/.tracker --factory beacon --out STAGING
+flx adapt game-pipeline GAME/build --factory beacon --out STAGING
+flx adapt audio-build REPORT --factory beacon --out STAGING
+flx validate STAGING
+```
+
+Read-only feed limits are 32 writers, the last 128 KiB each and 100 displayed events. Jobs follow emits changed snapshots, deduplicated by event id. Unknown and ambiguous station matches need investigation. The console is a recent activity view. Validate the full stream and run `flx project GAME` before retries. The asset view checks presence and flags newer linked files as possible stale inputs, without inferring build correctness from timestamps.
+
+## Build and launch
+
+```sh
+bin/gf target list --project GAME
+bin/gf build --project GAME --target all --builder ABSOLUTE_PATH
+bin/gf run --project GAME --target retro-gba --profile dev
+```
+
+Build and run preview by default. Append `--execute` only after checking the executable, scope, cost and rights to the artifact. A trusted builder receives the target id and absolute plan path as two arguments in the project directory. It owns export presets, tool invocation, cost approval and packaging. It must exit zero and produce the named artifact. For a controlled test use a scratch build directory. The console does not prove that an old output was rebuilt.
+
+Profiles cover web, iOS, Android, iPad, Android tablet, Windows, macOS, Linux, NES, SNES, GB, GBC, GBA, Genesis, N64, PS1, PS2 and Dreamcast. Use `gf --help` for ids. Retro defaults are example project budgets. Confirm them for the actual hardware, mapper and media. A limit covers **one file**. Choose the final package to check delivery size. RAM, VRAM, runtime performance, controls, signing and asset presets are planning constraints requiring separate evidence.
+
+Run accepts named emulator profiles, picks a known binary from trusted PATH directories or accepts an operator's absolute `--executable`. It passes only the absolute artifact path and waits for exit. Missing, empty and over-budget artifacts block launch. At the warning threshold the CLI reports a warning. No downloaded emulators, firmware, shell fragments or project-supplied command flags are involved.
+
+## Automation
+
+Use `bin/factory call design.validate '{"plan":...}' --json` with an actual inline plan, HTTP POST to `/api/design.validate` on the separate factory service, or MCP `design_validate`. A valid call can report an invalid plan. Inspect `data.valid` and `data.errors`. The dashboard does not expose these write or execution surfaces. Run `node --test test/console.test.mjs` for focused tests.

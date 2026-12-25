@@ -1,0 +1,19 @@
+---
+name: factory-console
+description: Inspect a game workspace and coordinate blocked stations using the shared Game Factory Console. Use when: factory console, factory coordinator, scan game repos, pipeline dashboard, FLX jobs, monitor builds.
+---
+
+# Review production
+
+## Steps
+1. Start at the handbook. Run `bin/gf scan --root WORKSPACE --json` locally. Add `--github` for an authorized cross-account comparison. Keep the output private.
+2. Run `bin/gf jobs --project GAME` to inspect recent FLX events. For native logs use the game-factory-lines tracker, game-pipeline or audio-build adapter first. Validate its output with flx.
+3. Use `bin/gf serve --project GAME` or `bin/gf tui --project GAME`. Match a blocked station to its task owner, required asset and affected scene. Propose the smallest unblock step and get approval before paid work.
+
+## Gotchas
+A missing remote can mean limited access. Ahead and behind counts reflect fetched refs. An absent event is unknown. Never publish private inventory in a public issue.
+
+## Verification
+Check the latest event for the same factory and station and inspect actual files. Report last observed state, missing evidence and next owner.
+
+Suggested model: sonnet (cost low). Factory capabilities: design.validate, swarm.status.

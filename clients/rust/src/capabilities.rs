@@ -723,6 +723,27 @@ impl Client {
     }
 }
 
+/// Input of `design.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DesignValidateInput {
+    pub plan: serde_json::Value,
+}
+
+impl DesignValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("plan".to_string(), serde_json::to_value(&self.plan).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.
+    pub fn design_validate(&self, input: &DesignValidateInput) -> Result<Envelope, Error> {
+        self.call("design.validate", &input.to_json())
+    }
+}
+
 /// Input of `dialog.export`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DialogExportInput {

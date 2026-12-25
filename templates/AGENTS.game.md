@@ -6,6 +6,7 @@ Game scaffolded by game-factory (`__FACTORY__`). Drive the factory through its C
 Every call returns `{ok, data, error, next}`; read `next` for follow-ups. Exit codes: 0 ok, 1 failed, 2 bad input, 3 not found, 4 exists/conflict.
 
 ## Start here
+- If `design/project.json` exists, run `__FACTORY__/bin/gf design validate --project .` and review `__FACTORY__/bin/gf status --project .` before dispatch. Keep story, level, loop and target changes in the plan. Never infer acceptance from a build status.
 - `__FACTORY__/bin/factory guide check --project . --json` - what this project is missing, in order.
 - `__FACTORY__/bin/factory guide route "<goal>" --json` - ranked skills, capabilities, kits, styles.
 - `__FACTORY__/bin/factory capabilities --json` - everything available; `help <cmd>` for flags.

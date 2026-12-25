@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 49,
+  "count": 52,
   "skills": [
     {
       "name": "add-fx",
@@ -860,6 +860,54 @@
         "slicer",
         "stl",
         "watertight"
+      ]
+    },
+    {
+      "name": "factory-console",
+      "description": "Inspect a game workspace and coordinate blocked stations using the shared Game Factory Console.",
+      "triggers": [
+        "factory console",
+        "factory coordinator",
+        "scan game repos",
+        "pipeline dashboard",
+        "FLX jobs",
+        "monitor builds"
+      ],
+      "needs": [
+        "Node 22+",
+        "Git"
+      ],
+      "outputs": [
+        "private workspace inventory",
+        "blocker report"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "design.validate",
+        "swarm.status"
+      ],
+      "kits": [],
+      "file": "factory-console.md",
+      "commands": [],
+      "steps": [
+        "Start at the handbook. Run `bin/gf scan --root WORKSPACE --json` locally. Add `--github` for an authorized cross-account comparison. Keep the output private.",
+        "Run `bin/gf jobs --project GAME` to inspect recent FLX events. For native logs use the game-factory-lines tracker, game-pipeline or audio-build adapter first. Validate its output with flx.",
+        "Use `bin/gf serve --project GAME` or `bin/gf tui --project GAME`. Match a blocked station to its task owner, required asset and affected scene. Propose the smallest unblock step and get approval before paid work."
+      ],
+      "keywords": [
+        "build",
+        "console",
+        "coordinator",
+        "dashboard",
+        "factory",
+        "flx",
+        "game",
+        "job",
+        "monitor",
+        "pipeline",
+        "repo",
+        "scan"
       ]
     },
     {
@@ -2239,6 +2287,57 @@
       ]
     },
     {
+      "name": "plan-game-design",
+      "description": "Connect narrative beats, character needs, level flow and gameplay loops to real factory assets and delivery tasks.",
+      "triggers": [
+        "storyline",
+        "narrative board",
+        "plan game design",
+        "character arc",
+        "level planning",
+        "gameplay loop",
+        "design board"
+      ],
+      "needs": [
+        "Node 22+",
+        "game brief"
+      ],
+      "outputs": [
+        "design/project.json",
+        "missing asset checklist"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "design.validate",
+        "ontology.actions",
+        "styles.recommend"
+      ],
+      "kits": [],
+      "file": "plan-game-design.md",
+      "commands": [],
+      "steps": [
+        "Read the Game Factory Handbook first. Capture the player promise and one observable win condition. Check for an existing plan before running `bin/gf init \"Title\" --project GAME`.",
+        "Use `examples/console/design/project.json` as the model. Add genre and style tags. Give each beat a cast via `features`, a place via `locatedIn` and optional branches via `nextBeat`. Put conditions in tags and dialogue direction in the character summary.",
+        "Give each place an encounter, exit and audio or mesh checklist. Define the loop as goal, verb, feedback, progression and failure recovery. Map `usesAction` to a catalog action. Capture tuning hypotheses and one playtest in a linked file.",
+        "Bind unfinished work to task ids and FLX stations. Ask the designer to accept the beat, pacing and target controls before scheduling production."
+      ],
+      "keywords": [
+        "arc",
+        "board",
+        "character",
+        "design",
+        "game",
+        "gameplay",
+        "level",
+        "loop",
+        "narrative",
+        "plan",
+        "plann",
+        "storyline"
+      ]
+    },
+    {
       "name": "plan-run-swarm",
       "description": "Plan an agent swarm for a game or tool: contract first, disjoint file ownership, one SWARM.md manifest, generated prompt files, waves under a concurrency cap.",
       "triggers": [
@@ -2915,6 +3014,52 @@
         "style",
         "toy",
         "world"
+      ]
+    },
+    {
+      "name": "target-matrix",
+      "description": "Plan platform constraints, inspect cartridge or package budgets and preview emulator launches.",
+      "triggers": [
+        "target matrix",
+        "emulator profile",
+        "retro console",
+        "ROM budget",
+        "iPad build",
+        "platform targets"
+      ],
+      "needs": [
+        "Node 22+",
+        "design/project.json"
+      ],
+      "outputs": [
+        "target profiles",
+        "budget report"
+      ],
+      "model": "sonnet",
+      "cost": "low",
+      "capabilities": [
+        "design.validate"
+      ],
+      "kits": [],
+      "file": "target-matrix.md",
+      "commands": [],
+      "steps": [
+        "Read the handbook. Run `bin/gf target list --project GAME`. Add missing targets with `bin/gf target add retro-gba --project GAME` or the relevant platform id.",
+        "Confirm media, input, image and sound constraints with the owner. Set the actual artifact path, project byte cap and warning threshold. Record RAM and video memory measurements separately.",
+        "Preview `bin/gf build --target all --builder ABSOLUTE_PATH --project GAME`. Inspect the trusted builder and obtain authorization before adding `--execute`.",
+        "Preview `bin/gf run --target retro-gba --profile dev --project GAME`. Check the executable and artifact before explicitly launching an authorized build."
+      ],
+      "keywords": [
+        "budget",
+        "console",
+        "emulator",
+        "ipad",
+        "matrix",
+        "platform",
+        "profile",
+        "retro",
+        "rom",
+        "target"
       ]
     },
     {

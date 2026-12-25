@@ -4,7 +4,7 @@ A shared vocabulary so every game can say what its characters can do and how its
 
 ## Files
 - `spec/ontology/actions.json`: the action catalog (version 1). Categories (movement, offense, defense, reaction, interaction, support, building, ai) and actions `<category>.<verb>` with `status` `implemented | partial | gap`, `implementedBy` (`module`, the module's own term in `as`, repo-relative `where`) and optional `notes`. Gaps have an empty `implementedBy`.
-- `spec/ontology/kinds.json`: entity kinds (action, asset, character, faction, item, move, place, status), each with its allowed relations, and the relations (`can`, `dataAt`, `hostileTo`, `implements`, `locatedIn`, `memberOf`, `shownBy`, `wields`) with allowed source and target kinds.
+- `spec/ontology/kinds.json`: entity kinds (action, asset, beat, character, faction, item, loop, move, place, status, task), each with its allowed relations, and the relations (`features`, `leadsTo`, `nextBeat`, `requires`, `usesAction`, `can`, `dataAt`, `hostileTo`, `implements`, `locatedIn`, `memberOf`, `shownBy`, `wields`) with allowed source and target kinds.
 - `spec/v4/schemas/actions.schema.json`, `spec/v4/schemas/ontology.schema.json`: schemas for the catalog and for a game's ontology instance.
 - `spec/v4/examples/ontology/knights.ontology.json`: a small valid instance.
 - `factory-core/ontology/`: capabilities `ontology.actions` and `ontology.validate` (read-only, pure, no network).
@@ -34,3 +34,7 @@ None: every catalog action has a module. The last 21 gaps and partials were fill
 These modules are pure GDScript (static functions over dictionaries, no scene nodes) with no JS reference yet. `combat_ext.gd` works on a `combat3d.gd` world from outside, so the combat3d JS parity is unchanged.
 
 Adding a module that implements a gap: add an `implementedBy` entry, move the status, and keep `test/ontology.test.mjs` green (it checks every `where` path exists).
+
+## Planning extensions
+
+The [console](CONSOLE.md) uses the same kind table. A beat features characters, is located in a place and branches via nextBeat. A place leadsTo other places. A loop usesAction on catalog verbs. A beat, character, place, loop or task requires assets or other tasks. The design validator checks the graph and also rejects cycles between tasks. Existing ontology documents remain valid.

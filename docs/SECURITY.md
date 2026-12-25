@@ -42,3 +42,7 @@ With none of these set, behaviour is unchanged (no jail). If an agent that reads
 - `net` capabilities (Meshy, registry, library publish) send data to the hosts they name. `meshy.*` only accepts `MESHY_*` key variables and the Meshy API host or loopback.
 - Meshy MCP server: the API key lives only in `~/.meshy-api-key.env` (mode 600, one line), loaded by a wrapper script; never pass it with `claude mcp add --env`. `meshy.mcp-doctor` (read) checks the file's owner, mode, symlink status and format and reports only pass/fail, never the key. `meshy.mcp-intake` (write) refuses symlinks that leave the output dir, file names with path separators and GLBs over 200 MB. See `docs/MESHY-MCP.md`.
 - No auth beyond the optional bearer token; no accounts; no remote hosting.
+
+## Console trust boundary
+
+The dashboard is read-only and local. Anyone with access to that listener can see the selected plan and supplied inventory. Use a trusted session. Keep scans out of shared folders. Scan only trusted workspaces as Git operations can invoke configured helpers. Do not bind the viewer publicly. For build or launch, review the artifact, operator-supplied executable, PATH and inherited environment. The console does not sandbox external programs.

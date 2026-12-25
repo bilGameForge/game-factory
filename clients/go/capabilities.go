@@ -314,6 +314,16 @@ func (c *Client) Combat3dValidate(ctx context.Context, in Combat3dValidateInput)
 	return c.Call(ctx, "combat3d.validate", in)
 }
 
+// DesignValidateInput is the input of design.validate.
+type DesignValidateInput struct {
+	Plan map[string]any `json:"plan"`
+}
+
+// DesignValidate calls design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.
+func (c *Client) DesignValidate(ctx context.Context, in DesignValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "design.validate", in)
+}
+
 // DialogExportInput is the input of dialog.export.
 type DialogExportInput struct {
 	Format    string         `json:"format"`           // one of: csv, po
