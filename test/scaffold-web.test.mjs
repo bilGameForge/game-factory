@@ -23,6 +23,7 @@ test('default web scaffold: no kits, lib always, AGENTS.md + README point at gui
   assert.ok(pkg(dir).scripts.plan && pkg(dir).scripts.tracker);
   assert.ok(existsSync(join(dir, 'docs/swarm/SWARM.md')) && existsSync(join(dir, 'docs/PLAYBOOK.md')) && existsSync(join(dir, 'tools/swarm-tracker')));
   const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
+  assert.ok(agents.includes('https://github.com/bilGameForge/game-factory-handbook#readme'));
   assert.match(agents, /docs\/KITS\.md/); assert.match(agents, /guide route/); assert.match(agents, /[Rr]euse/);
   assert.doesNotMatch(agents, /__NAME__|__FACTORY__|<!-- swarm -->/); assert.match(agents, /npm run tracker/);
   const readme = readFileSync(join(dir, 'README.md'), 'utf8');

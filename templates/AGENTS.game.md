@@ -1,5 +1,7 @@
 # AGENTS.md - __NAME__
 
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
 Game scaffolded by game-factory (`__FACTORY__`). Drive the factory through its CLI: `__FACTORY__/bin/factory <cmd> --json`.
 Every call returns `{ok, data, error, next}`; read `next` for follow-ups. Exit codes: 0 ok, 1 failed, 2 bad input, 3 not found, 4 exists/conflict.
 

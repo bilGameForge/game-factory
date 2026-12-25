@@ -1,18 +1,21 @@
 # AGENTS.md - driving game-factory
 
-One capability registry (`factory-core/`), four equal front doors: CLI, HTTP, MCP, direct import. Whatever one can do, all can.
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
 
 <!-- game-skills:start -->
 ## Game skills: everything stays coordinated
 
-This applies to people and AI agents alike. Skills for this game factory live in [game-skills](https://github.com/bsommers/game-skills). Its 50 skills cover the factory, genres, gameplay, engines, art, audio, assets, testing and release.
+This applies to people and AI agents alike. Skills for this game factory live in [game-skills](https://github.com/bilGameForge/game-skills). Its 50 skills cover the factory, genres, gameplay, engines, art, audio, assets, testing and release.
 
-When you change a command, flag, format, paid behaviour or workflow here, update the skills that describe it in [game-skills](https://github.com/bsommers/game-skills) and this repo's [handbook](https://github.com/bsommers/game-factory-handbook) page in the same working session. If you cannot, write "game-skills update needed" or "Handbook update needed" in your pull request or checkpoint.
+When you change a command, flag, format, paid behaviour or workflow here, update the skills that describe it in [game-skills](https://github.com/bilGameForge/game-skills) and this repo's [handbook](https://github.com/bilGameForge/game-factory-handbook) page in the same working session. If you cannot, write "game-skills update needed" or "Handbook update needed" in your pull request or checkpoint.
 
-Factory skills are still written here, in `skills/*.md`, and copied to [game-skills](https://github.com/bsommers/game-skills). After changing one, run `scripts/import-game-factory.py` in game-skills and include the result in the same piece of work. Check the [skill catalog](https://github.com/bsommers/game-skills/blob/HEAD/docs/CATALOG.md) before writing a new skill; skills not tied to this repo's capabilities go in game-skills.
+Factory skills are still written here, in `skills/*.md`, and copied to [game-skills](https://github.com/bilGameForge/game-skills). After changing one, run `python3 scripts/import-game-factory.py` in game-skills and include the result in the same piece of work. Check the [skill catalog](https://github.com/bilGameForge/game-skills/blob/HEAD/docs/CATALOG.md) before writing a new skill; skills not tied to this repo's capabilities go in game-skills.
 <!-- game-skills:end -->
 
+One capability registry (`factory-core/`), four equal front doors: CLI, HTTP, MCP, direct import. Whatever one can do, all can.
+
 ## Discover
+- For factory source changes use Node 22+ and run `npm test` from the root. Run `npm run test:godot` separately for Godot changes.
 - First run: `scripts/bootstrap.sh --json` checks Node/git/Chrome, smoke-tests the registry; add `--new <dir> "<Title>"` to scaffold a game with its own AGENTS.md.
 - `bin/factory capabilities --json` (CLI), `GET /capabilities` or `/openapi.json` (HTTP), `tools/list` (MCP).
 - Unsure what to do: `bin/factory guide route "<goal>" --json`; it ranks skills, capabilities, kits, styles and assets, and gives next commands and a model tier per step.
@@ -43,4 +46,4 @@ Add `{name, summary, inputSchema, outputSchema, handler}` to a `factory-core/<ar
 
 ## Keep the Game Factory Handbook current
 
-This repo is part of the Game Factory ecosystem, documented in the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook). When you change this repo's **purpose, CLI or entry points, status (for example released, published, renamed, made private), or its integration with other ecosystem repos**, update this repo's page in the handbook (`handbook/02-repos/<repo-id>.md`) and its entry in `catalog/repos.json`, in the same working session, and note it in your checkpoint. If you cannot edit the handbook from here, write the needed change in your checkpoint or hand-off under "Handbook update needed" so the orchestrator applies it. New repos: add a catalog entry, a page, and the README backlink (see the handbook's `docs/BACKLINK.md`). Never put secrets, build-host names or home-directory paths in handbook pages.
+This repo is part of the Game Factory ecosystem, documented in the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook). When you change this repo's **purpose, CLI or entry points, status (for example released, published, renamed, made private), or its integration with other ecosystem repos**, update this repo's page in the handbook (`handbook/02-repos/<repo-id>.md`) and its entry in `catalog/repos.json`, in the same working session, and note it in your checkpoint. If you cannot edit the handbook from here, write the needed change in your checkpoint or hand-off under "Handbook update needed" so the orchestrator applies it. New repos: add a catalog entry, a page, and the README backlink (see the handbook's `docs/BACKLINK.md`). Never put secrets, build-host names or home-directory paths in handbook pages.
