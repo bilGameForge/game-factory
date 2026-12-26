@@ -56,8 +56,8 @@ This repo is part of the Game Factory ecosystem, documented in the [Game Factory
 <!-- game-factory-handbook:start -->
 ## Game toolchain
 
-Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/docs/game-bootstrap/bootstrap) to find related tools.
-With the handbook on `docs/game-bootstrap`, run this from the parent of both checkouts.
+Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/main/bootstrap) to find related tools.
+From the parent of the handbook and factory checkouts, run the following command.
 `node game-factory-handbook/scripts/bootstrap.mjs status --repo game-factory`.
 Run the commands below inside `game-factory`. Preserve local project instructions.
 
