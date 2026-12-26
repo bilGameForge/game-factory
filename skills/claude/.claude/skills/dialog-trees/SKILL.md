@@ -1,6 +1,6 @@
 ---
 name: dialog-trees
-description: Write, check and localise branching dialog/v1 conversations (interviews with press and present, conditions on casebook facts, clue reveals, barks); validate against the case, simulate every path, review as Mermaid, export CSV/PO for voice and translation. Use when: dialog, dialogue, dialog tree, conversation, interview, branching dialog.
+description: "Write, check and localise branching dialog/v1 conversations (interviews with press and present, conditions on casebook facts, clue reveals, barks); validate against the case, simulate every path, review as Mermaid, export CSV/PO for voice and translation. Use when: dialog, dialogue, dialog tree, conversation, interview, branching dialog."
 ---
 
 # dialog-trees

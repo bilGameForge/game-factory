@@ -1,0 +1,12 @@
+body{margin:0;background:#123d40;color:#fff5d7;font:17px/1.4 system-ui}
+main{max-width:720px;margin:auto;padding:1rem}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font: bold 2rem Georgia;margin:0}
+svg{width:100%;display:block;margin:auto;max-height:49vh}
+text{font:27px system-ui;pointer-events:none;text-anchor:middle}
+button{border:0;border-radius:8px;padding:.65rem;margin:4px;background:#ffe19a;color:#183939;font:bold 1rem system-ui;cursor:pointer}
+button:hover,button:focus{background:white}
+g[role]{cursor:pointer}
+g[role]:hover polygon,g:focus polygon{fill:white}
+section{padding:1rem;border-radius:14px;background:#205456}
+#legend{font-size:.92rem}

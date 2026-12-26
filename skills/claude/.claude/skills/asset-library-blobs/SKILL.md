@@ -1,6 +1,6 @@
 ---
 name: asset-library-blobs
-description: Pack, publish and fetch large asset blobs (models, textures, audio) for the shared asset library with integrity hashes, keeping the git index small. Use when: asset blobs, library blobs, pack blobs, publish blobs, fetch blobs, large assets.
+description: "Pack, publish and fetch large asset blobs (models, textures, audio) for the shared asset library with integrity hashes, keeping the git index small. Use when: asset blobs, library blobs, pack blobs, publish blobs, fetch blobs, large assets."
 ---
 
 # asset-library-blobs

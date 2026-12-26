@@ -1,6 +1,6 @@
 ---
 name: start-new-game
-description: Scaffold a new zero-dependency web game (or Godot game) with tooling, kits, swarm tracker and a chosen style preset. Use when: new game, start a game, scaffold, bootstrap, create project, init project.
+description: "Scaffold a new zero-dependency web game (or Godot game) with tooling, kits, swarm tracker and a chosen style preset. Use when: new game, start a game, scaffold, bootstrap, create project, init project."
 ---
 
 # Start a new game

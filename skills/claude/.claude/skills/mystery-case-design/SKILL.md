@@ -1,6 +1,6 @@
 ---
 name: mystery-case-design
-description: Design and check a detective/mystery case graph (mystery/v1): clues, facts, deductions, accusations, clue spots and NPC dialogs, with two independent routes to every gating fact and a seeded solver bot. Use when: mystery case, case graph, detective case, investigation, clues, deduction.
+description: "Design and check a detective/mystery case graph (mystery/v1): clues, facts, deductions, accusations, clue spots and NPC dialogs, with two independent routes to every gating fact and a seeded solver bot. Use when: mystery case, case graph, detective case, investigation, clues, deduction."
 ---
 
 # mystery-case-design

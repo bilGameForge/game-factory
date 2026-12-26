@@ -1,6 +1,6 @@
 ---
 name: setup-tracker
-description: Set up the swarm tracker (plan.json, live dashboard on port 4782, track.mjs reporting) for a project. Use when: tracker, dashboard, progress, track.mjs, plan.json, swarm tracker.
+description: "Set up the swarm tracker (plan.json, live dashboard on port 4782, track.mjs reporting) for a project. Use when: tracker, dashboard, progress, track.mjs, plan.json, swarm tracker."
 ---
 
 # Set up the tracker

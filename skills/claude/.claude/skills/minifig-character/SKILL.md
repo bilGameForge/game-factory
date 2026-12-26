@@ -1,6 +1,6 @@
 ---
 name: minifig-character
-description: Turn a picture or a text description into a construction-toy minifigure spec and an image prompt with locked anatomy. Use when: minifig, minifigure, lego-style character, character from text, c-shaped hands, construction-toy character.
+description: "Turn a picture or a text description into a construction-toy minifigure spec and an image prompt with locked anatomy. Use when: minifig, minifigure, lego-style character, character from text, c-shaped hands, construction-toy character."
 ---
 
 # Minifig character

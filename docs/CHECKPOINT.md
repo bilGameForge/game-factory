@@ -49,3 +49,6 @@ Previous checkpoint (2026-12-05, main @ `e347b96`) is in git history: `git show 
 ## Next commands
 
 Resume check: `git status -sb && git fetch -q && git log --oneline -1 origin/main && npm test 2>&1 | grep -E "^ℹ (tests|fail)"`
+
+## 2026-12-25 · Isometric builder
+Added the web genre, replay search, scenario ontology generator, support.rest and indexed skill. Updated the handbook catalog docs and game-factory page. FLX Freddy uses the shared template from the genres workspace.

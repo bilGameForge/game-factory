@@ -100,7 +100,7 @@ export function claudeSkillFiles(dir = SKILLS_DIR) {
   const { skills } = loadSkills(dir), out = {};
   for (const s of skills) {
     const desc = `${s.description.replace(/\.$/, '')}. Use when: ${s.triggers.slice(0, 6).join(', ')}.`;
-    out[`${s.name}/SKILL.md`] = `---\nname: ${s.name}\ndescription: ${desc}\n---\n\n${s.body}\n\nSuggested model: ${s.model} (cost ${s.cost}).${s.capabilities.length ? ` Factory capabilities: ${s.capabilities.join(', ')}.` : ''}\n`;
+    out[`${s.name}/SKILL.md`] = `---\nname: ${s.name}\ndescription: ${JSON.stringify(desc)}\n---\n\n${s.body}\n\nSuggested model: ${s.model} (cost ${s.cost}).${s.capabilities.length ? ` Factory capabilities: ${s.capabilities.join(', ')}.` : ''}\n`;
   }
   return out;
 }

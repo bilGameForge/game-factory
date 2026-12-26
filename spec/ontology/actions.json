@@ -172,6 +172,11 @@
           "module": "build_core",
           "as": "place / attach_cell (grid footprint, rotation, support)",
           "where": "templates/godot-action3d/scripts/actions/build_core.gd"
+        },
+        {
+          "module": "settlements",
+          "as": "build",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     },
@@ -332,6 +337,11 @@
           "module": "inventory_core",
           "as": "pick_up (slots and stacks)",
           "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        },
+        {
+          "module": "settlements",
+          "as": "take",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     },
@@ -371,6 +381,11 @@
           "module": "inventory_core",
           "as": "use -> effects",
           "where": "templates/godot-action3d/scripts/actions/inventory_core.gd"
+        },
+        {
+          "module": "settlements",
+          "as": "eat",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     },
@@ -499,6 +514,11 @@
           "module": "locomotion3d",
           "as": "state swim / wade",
           "where": "templates/web-project/src/lib/locomotion3d.js"
+        },
+        {
+          "module": "settlements",
+          "as": "Swim",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     },
@@ -517,6 +537,11 @@
           "module": "fighter2d",
           "as": "state walkF/walkB",
           "where": "templates/web-project/src/lib/fighter2d.js"
+        },
+        {
+          "module": "settlements",
+          "as": "Walk",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     },
@@ -853,6 +878,19 @@
           "module": "combat_ext",
           "as": "heal / regen",
           "where": "templates/godot-action3d/scripts/actions/combat_ext.gd"
+        }
+      ]
+    },
+    {
+      "id": "support.rest",
+      "category": "support",
+      "summary": "Spend a turn resting at a shelter to replenish energy.",
+      "status": "implemented",
+      "implementedBy": [
+        {
+          "module": "settlements",
+          "as": "sleep",
+          "where": "templates/genres/isometric-builder/src/settlements.js"
         }
       ]
     }

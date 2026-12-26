@@ -1,6 +1,6 @@
 ---
 name: look-assets
-description: Author and reuse library `look` assets — art styles, armor, clothing, uniforms — composable without baking character identity; for cross-game expansion. Use when: look asset, outfit, armor style, clothing style, uniform pack, art style pack.
+description: "Author and reuse library `look` assets — art styles, armor, clothing, uniforms — composable without baking character identity; for cross-game expansion. Use when: look asset, outfit, armor style, clothing style, uniform pack, art style pack."
 ---
 
 # look-assets

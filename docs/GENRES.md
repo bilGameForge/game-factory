@@ -6,6 +6,7 @@ Genre starters: `factory new <dir> "<Title>" --web --genre <id>` scaffolds a sma
 
 | `--genre` | Family | What you get | Doc |
 |---|---|---|---|
+| `isometric-builder` | isometric | Turn-based diamond map with swimming, food, shelters and generated ontology | [Guide](GENRE-ISOMETRIC-BUILDER.md) |
 | `brawler-2.5d` | brawler | side-scrolling beat-em-up: `brawler25d` sim + bot, vector placeholder characters, one level with three waves and a boss, style `toon-2.5d-brawler` | [GENRE-BRAWLER-25D.md](GENRE-BRAWLER-25D.md) |
 | `fighter-2.5d` | versus fighter | one-on-one fighter: `fighter2d` + `fighter-cpu`, two procedural GLB mannequins (rushdown Red, zoner Blue) posed by pose-lib on vendored three.js, 2-match ladder, versus mode, HUD, style `fighter-2.5d` | [GENRE-FIGHTER-25D.md](GENRE-FIGHTER-25D.md) |
 | `mystery-action-3d` | mystery-action | Godot 4.7 third-person investigation + action skeleton, Godot project in `game/` on `templates/godot-action3d`: `Casebook` autoload, `look/v1` applier (volumetric fog, glow, AgX, SSR/SSAO/SDFGI), fog-lit demo district with gas lamps, sample `mystery/v1` case and `dialog/v1` interview, style `victorian-gaslight` (wave 0: no clue spots, deduction board or dialog player yet) | [GENRE-MYSTERY-ACTION-3D.md](GENRE-MYSTERY-ACTION-3D.md) |

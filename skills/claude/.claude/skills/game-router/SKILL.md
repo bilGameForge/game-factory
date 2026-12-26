@@ -1,6 +1,6 @@
 ---
 name: game-router
-description: Top-level router for "make me a game" requests. Turns one prompt (genre, hero, cast from sibling games, models, docs, repo, Pages) into an ordered, parallel plan, and routes each step to the right factory skill, capability, kit, tool and build host. Use when: make a game, build a game, new game like, game like, remake, fighting game.
+description: "Top-level router for \"make me a game\" requests. Turns one prompt (genre, hero, cast from sibling games, models, docs, repo, Pages) into an ordered, parallel plan, and routes each step to the right factory skill, capability, kit, tool and build host. Use when: make a game, build a game, new game like, game like, remake, fighting game."
 ---
 
 # Game router: from one prompt to a shipped game

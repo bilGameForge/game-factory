@@ -1,6 +1,6 @@
 ---
 name: limb-vfx-level-3d
-description: Author 3D limb damage and dismemberment rules, VFX presets and level layouts: validate, simulate or sample, and bake level data. Use when: limb damage, dismemberment, vfx, 3d vfx, particle effects 3d, level layout.
+description: "Author 3D limb damage and dismemberment rules, VFX presets and level layouts: validate, simulate or sample, and bake level data. Use when: limb damage, dismemberment, vfx, 3d vfx, particle effects 3d, level layout."
 ---
 
 # limb-vfx-level-3d

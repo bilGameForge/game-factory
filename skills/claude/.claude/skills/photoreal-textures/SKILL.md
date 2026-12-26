@@ -1,6 +1,6 @@
 ---
 name: photoreal-textures
-description: Fetch CC0 PBR texture sets (Poly Haven, ambientCG) with licence manifests, bake wet/soot/grime/damp variants, turn a photo into a seamless PBR set, and audit budgets and normal conventions. Use when: photoreal textures, pbr textures, pbr from photo, wet cobbles, grime, weathering.
+description: "Fetch CC0 PBR texture sets (Poly Haven, ambientCG) with licence manifests, bake wet/soot/grime/damp variants, turn a photo into a seamless PBR set, and audit budgets and normal conventions. Use when: photoreal textures, pbr textures, pbr from photo, wet cobbles, grime, weathering."
 ---
 
 # photoreal-textures

@@ -1,6 +1,6 @@
 ---
 name: publish-library
-description: Create, validate, index and publish an asset library repo from a game project's art, sfx and songs. Use when: publish library, create library, new library, share assets, export assets, library.new.
+description: "Create, validate, index and publish an asset library repo from a game project's art, sfx and songs. Use when: publish library, create library, new library, share assets, export assets, library.new."
 ---
 
 # Publish a library

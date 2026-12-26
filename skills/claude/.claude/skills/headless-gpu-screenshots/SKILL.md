@@ -1,6 +1,6 @@
 ---
 name: headless-gpu-screenshots
-description: Take real GPU screenshots of a Bevy or Godot game in a private Xvfb with no desktop window, and avoid the DeviceLost / blank-frame traps. Use when: screenshot, headless screenshot, xvfb, gpu screenshot, deviceloss, device lost.
+description: "Take real GPU screenshots of a Bevy or Godot game in a private Xvfb with no desktop window, and avoid the DeviceLost / blank-frame traps. Use when: screenshot, headless screenshot, xvfb, gpu screenshot, deviceloss, device lost."
 ---
 
 # headless-gpu-screenshots

@@ -1,6 +1,6 @@
 ---
 name: realistic-terrain-and-interfaces
-description: Make 3D terrain and material boundaries (water/sand, lava/rock, road/dirt, props/ground) read as natural instead of flat shapes abutting, using the bevy-fps-project terrain module. Use when: terrain, heightfield, shoreline, lava edge, river, road.
+description: "Make 3D terrain and material boundaries (water/sand, lava/rock, road/dirt, props/ground) read as natural instead of flat shapes abutting, using the bevy-fps-project terrain module. Use when: terrain, heightfield, shoreline, lava edge, river, road."
 ---
 
 # realistic-terrain-and-interfaces

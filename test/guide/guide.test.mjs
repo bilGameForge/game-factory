@@ -47,6 +47,8 @@ test('claude skill files have the .claude/skills layout and valid frontmatter', 
   assert.equal(Object.keys(files).length, names.length);
   for (const n of names) {
     const t = files[`${n}/SKILL.md`]; assert.ok(t, n);
+    // A plain YAML scalar cannot contain the colon-space in "Use when: ".
+    assert.match(JSON.parse(t.split("\n")[2].slice("description: ".length)), /Use when:/);
     const p = parseSkill(t, n); assert.ok(!p.error); assert.equal(p.fm.name, n); assert.match(p.fm.description, /Use when:/);
     assert.ok(existsSync(join(SKILLS_DIR, 'claude/.claude/skills', n, 'SKILL.md')));
   }

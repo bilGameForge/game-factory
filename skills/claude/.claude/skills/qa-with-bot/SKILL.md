@@ -1,6 +1,6 @@
 ---
 name: qa-with-bot
-description: QA a game with an autopilot bot, headless smoke tests, screenshots and mutation checks instead of trusting "tests pass". Use when: qa, bot, autopilot, test, tests, testing.
+description: "QA a game with an autopilot bot, headless smoke tests, screenshots and mutation checks instead of trusting \"tests pass\". Use when: qa, bot, autopilot, test, tests, testing."
 ---
 
 # QA with a bot

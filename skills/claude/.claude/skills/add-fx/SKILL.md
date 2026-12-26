@@ -1,6 +1,6 @@
 ---
 name: add-fx
-description: Add juicy feedback with fx-kit: particles, screen shake, flash, score popups, day-night sky, parallax and foreground silhouettes. Use when: fx, effects, particles, juice, shake, screen shake.
+description: "Add juicy feedback with fx-kit: particles, screen shake, flash, score popups, day-night sky, parallax and foreground silhouettes. Use when: fx, effects, particles, juice, shake, screen shake."
 ---
 
 # FX and juice

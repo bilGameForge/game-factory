@@ -1,6 +1,6 @@
 ---
 name: brawler-25d
-description: Build a side-scrolling 2.5D beat-em-up (lane/depth brawler) from the brawler-2.5d genre overlay and the brawler25d, view25d, vec-toon and biped-rig libs: sim, bot, waves, camera lock, renderer, levels, tuning, pixel16. Use when: brawler, beat em up, beat-em-up, side scroller, sidescroller, side-scrolling.
+description: "Build a side-scrolling 2.5D beat-em-up (lane/depth brawler) from the brawler-2.5d genre overlay and the brawler25d, view25d, vec-toon and biped-rig libs: sim, bot, waves, camera lock, renderer, levels, tuning, pixel16. Use when: brawler, beat em up, beat-em-up, side scroller, sidescroller, side-scrolling."
 ---
 
 # Brawler 2.5D (genre brawler-2.5d)

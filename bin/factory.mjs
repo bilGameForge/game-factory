@@ -16,6 +16,7 @@ const USAGE = `factory <command> [args] [--json] [--yes]
   new <dir> "<Title>" [--web]     scaffold a game repo           sync <dir>   refresh its tooling
       web options: --with kits=art,audio,fx,character,docs,raytrace|all[,libs=<lib>,..|3d|all] (or ';' / repeat --with)  --libs a,b  --solo
                   --menu default|none (start/pause menu; default on, see docs/MENU.md in the game)
+                  --genre isometric-builder (turn-based settlements, see docs/GENRE-ISOMETRIC-BUILDER.md)
                   --genre brawler-2.5d (playable 2.5D beat-em-up overlay + its style; see docs/GENRE-BRAWLER-25D.md)
                   --genre fighter-2.5d (playable 2.5D versus fighter on three.js + its style; see docs/GENRE-FIGHTER-25D.md)
       godot genre: --genre mystery-action-3d (no --web: Godot 4.7 third-person investigation skeleton on godot-action3d + style victorian-gaslight; see docs/GENRE-MYSTERY-ACTION-3D.md)

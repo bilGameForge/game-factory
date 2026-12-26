@@ -1,6 +1,6 @@
 ---
 name: export-3d-models
-description: Generate, convert, inspect and print-check 3D models (STL, OBJ+MTL, 3MF, GLB/glTF, PLY) for 3D printing, Blender and game engines. Use when: 3d print, 3d printing, print, stl, obj, 3mf.
+description: "Generate, convert, inspect and print-check 3D models (STL, OBJ+MTL, 3MF, GLB/glTF, PLY) for 3D printing, Blender and game engines. Use when: 3d print, 3d printing, print, stl, obj, 3mf."
 ---
 
 # Export 3D models

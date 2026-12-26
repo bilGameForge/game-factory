@@ -1,6 +1,6 @@
 ---
 name: animated-models
-description: Bring rigged, animated .glb models (Meshy, Blender, Mixamo) into a game: inspect clips and skeleton, import into assets/models, merge clips from several files, and play them with crossfades and CPU or GPU skinning. Use when: animated model, animation, animated glb, rigged, skeleton, skinning.
+description: "Bring rigged, animated .glb models (Meshy, Blender, Mixamo) into a game: inspect clips and skeleton, import into assets/models, merge clips from several files, and play them with crossfades and CPU or GPU skinning. Use when: animated model, animation, animated glb, rigged, skeleton, skinning."
 ---
 
 # Animated .glb models

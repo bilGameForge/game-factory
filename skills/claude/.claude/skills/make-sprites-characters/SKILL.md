@@ -1,6 +1,6 @@
 ---
 name: make-sprites-characters
-description: Make pixel-art sprites, tiles and animated characters with art-kit and character-kit, palette locked and viewed at x6. Use when: sprite, sprites, character, pixel art, art, tile.
+description: "Make pixel-art sprites, tiles and animated characters with art-kit and character-kit, palette locked and viewed at x6. Use when: sprite, sprites, character, pixel art, art, tile."
 ---
 
 # Sprites and characters

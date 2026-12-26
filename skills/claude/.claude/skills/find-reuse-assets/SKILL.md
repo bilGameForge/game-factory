@@ -1,6 +1,6 @@
 ---
 name: find-reuse-assets
-description: Find and reuse sprites, tilesets, sfx, songs and code kits from asset libraries via the registry, install them with hash verification. Use when: asset, assets, library, libraries, registry, reuse.
+description: "Find and reuse sprites, tilesets, sfx, songs and code kits from asset libraries via the registry, install them with hash verification. Use when: asset, assets, library, libraries, registry, reuse."
 ---
 
 # Find and reuse assets

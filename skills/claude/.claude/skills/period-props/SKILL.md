@@ -1,6 +1,6 @@
 ---
 name: period-props
-description: Dress a period setting with props from a props/v1 catalogue: write entries with prompts and a shared look suffix, keep class budgets, plan Meshy batches and review imports on a contact sheet. Use when: props, period props, victorian props, set dressing, clutter, prop catalogue.
+description: "Dress a period setting with props from a props/v1 catalogue: write entries with prompts and a shared look suffix, keep class budgets, plan Meshy batches and review imports on a contact sheet. Use when: props, period props, victorian props, set dressing, clutter, prop catalogue."
 ---
 
 # period-props

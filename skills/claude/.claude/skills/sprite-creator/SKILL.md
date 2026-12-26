@@ -1,6 +1,6 @@
 ---
 name: sprite-creator
-description: Turn reference plates or a character brief into animated pixel-art platformer sprites (humanoid rig, idle/run/climb/jump/stun, mirrored facing) and check them with tools/sprites.mjs or web.sprites before wiring them into the game. Use when: sprite creator, make sprites, character sprites, sprites from reference, reference plate, plates to sprites.
+description: "Turn reference plates or a character brief into animated pixel-art platformer sprites (humanoid rig, idle/run/climb/jump/stun, mirrored facing) and check them with tools/sprites.mjs or web.sprites before wiring them into the game. Use when: sprite creator, make sprites, character sprites, sprites from reference, reference plate, plates to sprites."
 ---
 
 # Sprite creator

@@ -1,6 +1,6 @@
 ---
 name: hires-voxel-open-world
-description: Build a Minecraft-like high-resolution voxel open world (small voxels, mine, craft, build) with the voxel-craft lib and the hires-voxel-open-world style. Use when: voxel, minecraft, mine, craft, build, sandbox.
+description: "Build a Minecraft-like high-resolution voxel open world (small voxels, mine, craft, build) with the voxel-craft lib and the hires-voxel-open-world style. Use when: voxel, minecraft, mine, craft, build, sandbox."
 ---
 
 # Hi-res voxel open world

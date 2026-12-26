@@ -1,6 +1,6 @@
 ---
 name: ship-github-pages
-description: Build the web game and ship it with its docs site to GitHub Pages (play/ build output, docs/ folder, repo push). Use when: ship, deploy, release, github pages, pages, publish game.
+description: "Build the web game and ship it with its docs site to GitHub Pages (play/ build output, docs/ folder, repo push). Use when: ship, deploy, release, github pages, pages, publish game."
 ---
 
 # Ship to GitHub Pages
