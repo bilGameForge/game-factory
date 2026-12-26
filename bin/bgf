@@ -8,17 +8,19 @@ import { execFileSync } from 'node:child_process';
 import { inside, load, snapshot, read } from '../factory-core/console/project.mjs';
 import { save } from '../factory-core/console/commands.mjs';
 import { Coordinator, operatorToken } from '../factory-core/console/live.mjs';
+import { journal, extraFiles, sourceFlows } from '../factory-core/console/observer.mjs';
 import { server } from '../factory-core/console/surfaces.mjs';
 
 const help = `bgf PATH|OWNER/REPO|https://github.com/OWNER/REPO [--port 8421]
 bgf GAME --status | --plan | --dispatch task.validate
+bgf GAME --report TASK_ID --state queued|running|blocked|succeeded|failed|cancelled
 bgf GAME --worker ABSOLUTE_PATH --allow-job TASK_ID [--allow-job TASK_ID ...]
 bgf new DIRECTORY "Game title" [--godot]
 Existing sources stay separate from private planning data. Open Assets for source changes.
 Requires Node 22+, sibling game-factory-handbook or BGF_HANDBOOK, and gh for GitHub.`;
 
 function bootstrap() {
-  const opts = {port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
+  const opts = {report:'string',state:'string',port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
   const options = Object.fromEntries(Object.entries(opts).map(([name,type])=>[name,{type}]));
   options['allow-job'] = {type:'string',multiple:true};
   const {values:v,positionals:args} = parseArgs({options,allowPositionals:true});
@@ -27,6 +29,7 @@ function bootstrap() {
   const catalog = JSON.parse(readFileSync(join(handbook,'catalog/repos.json'),'utf8'));
   if (!catalog.repos.some(r=>r.id==='game-factory')) throw Error('Factory missing from handbook catalog');
   console.error('Start here:',join(handbook,'README.md'), 'and AGENTS.md');
+  if (!!v.report!==!!v.state || (v.report && (args[0]==='new'||v.worker))) throw Error('Use --report TASK_ID --state STATE');
   if (args[0]==='new') {
     if (args.length!==3 || !args[2].trim()) throw Error('Expected new DIRECTORY "Game title"');
     const dir = resolve(args[1]);
@@ -44,7 +47,7 @@ function bootstrap() {
     save(dir,starter(args[2]),true);
     return console.log('Open the console with bgf',JSON.stringify(dir));
   }
-  if (args.length!==1 || v.godot || [v.status,v.plan,v.dispatch].filter(Boolean).length>1) throw Error(help);
+  if (args.length!==1 || v.godot || [v.status,v.plan,v.dispatch,v.report].filter(Boolean).length>1) throw Error(help);
   if (!!v.worker !== !!v['allow-job']) throw Error('Supply both --worker and --allow-job');
   const port = Number(v.port ?? 8421);
   if (!Number.isInteger(port) || port<1 || port>65535) throw Error('Invalid port');
@@ -77,20 +80,32 @@ function bootstrap() {
       starter(basename(source).replaceAll('_',' '),repo);
     save(root,plan,true);
   }
-  const get = () => observe(root,source);
+  const log = journal(root);
+  if (v.report) return console.log(JSON.stringify(log.report(v.report,v.state)));
+  const get = () => log.merge(observe(root,source));
   if (v.status) return console.log(JSON.stringify({source,planPath:file,...get()},null,2));
   if (v.plan) return console.log(JSON.stringify(load(root).plan,null,2));
   const controlFile = join(home,'operator.key');
-  const control = new Coordinator(root,{token:operatorToken(root,controlFile),
+  const control = new Coordinator(root,{onJob:log.job, token:operatorToken(root,controlFile),
     worker:v.worker || join(import.meta.dirname,'../factory-core/console/validate-plan.mjs'),
     allowed:v['allow-job'] || ['task.validate']});
   if (v.dispatch) return dispatch(control,v.dispatch);
   get();
-  const app = server(get,control);
+  let failure, timer;
+  const watch = () => {
+    try { log.watch(observe(root,source)); failure = null; }
+    catch { failure = 'Observer unavailable. Check source and private event log.'; }
+  };
+  const app = server(()=>{
+    const data = get();
+    if (failure) data.warnings.push(failure);
+    return data;
+  },control);
+  app.once('listening',()=>{ watch(); timer=setInterval(watch,2000); });
   app.on('error',fail);
   app.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'\nWatching',source,'\nPrivate plan',file,'\nUnlock key file',controlFile));
   for (const signal of ['SIGINT','SIGTERM']) process.once(signal,async()=>{
-    app.close(); app.closeAllConnections(); await control.close();
+    clearInterval(timer); app.close(); app.closeAllConnections(); await control.close();
   });
 }
 
@@ -104,7 +119,7 @@ function observe(root,source) {
   const data = snapshot(root,source);
   data.overview = [];
   const indexed = [];
-  for (const file of ['docs/CHECKPOINT.md','docs/GAME-PLAN.md','docs/LEVEL-GENERATION.md','README.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json']) {
+  for (const file of ['docs/CHECKPOINT.md','docs/GAME-PLAN.md','docs/LEVEL-GENERATION.md','README.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json',...extraFiles(source)]) {
     try {
       const stat = statSync(inside(source,file),{throwIfNoEntry:false});
       if (!stat?.isFile() || data.assets.some(a=>a.file===file)) continue;
@@ -147,6 +162,7 @@ function observe(root,source) {
       }
     } catch { data.warnings.push('Skipped '+file); }
   }
+  data.sourceFlows = sourceFlows(source,data);
   const recent = data.assets.filter(a=>a.modified && a.id.startsWith('Source · ')).sort((a,b)=>b.modified-a.modified);
   for (const row of recent) data.overview.push({kind:'Watched file',name:row.file,modified:row.modified});
   data.assets.push(...indexed);
