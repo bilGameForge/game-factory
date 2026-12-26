@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add the [level forge](docs/LEVEL-FORGE.md) for any 2D side-view game: `levelforge.check/.kit/.finish/.seed/.new/.approve`, a per-game adapter, static and bot checks, a bounded model repair loop (`new` spends Claude usage and needs `yes:true`), seeded generation and person-only approval; `tools/level-forge.mjs`, skill `level-forge`, test `test/level-forge.test.mjs`.
 - Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
 - Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
 - Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).
