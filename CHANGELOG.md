@@ -1,6 +1,14 @@
 # Changelog
 
 ## Unreleased
+- Docs: `docs/LEARNINGS-EMMAUS-TRAIL.md`, learnings from a zero-dependency TypeScript trail-survival sim built by a parallel swarm (single contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, three-size browser smoke run).
+- Route bgf universe to the sibling Game Universe reading room.
+- Add interactive level, story and task flow maps plus private FLX observer and dispatch events.
+- Add the [level forge](docs/LEVEL-FORGE.md) for any 2D side-view game: `levelforge.check/.kit/.finish/.seed/.new/.approve`, a per-game adapter, static and bot checks, a bounded model repair loop (`new` spends Claude usage and needs `yes:true`), seeded generation and person-only approval; `tools/level-forge.mjs`, skill `level-forge`, test `test/level-forge.test.mjs`.
+- Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
+- Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
+- Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).
+- Docs: `docs/LEARNINGS-SANTAS-HOLLOW.md` (from the `retro-games/santashollow` build): framebuffer rendering so Node can produce frame sheets, integer logical-pixel layout, whole-run bot balance matrix and what it found (a soft lock, NaN health, a bot that could not handle ice), a touch audit measured in CSS pixels (fingertip-sized targets, tablet grip corners, drag gain), stub-first parallel agents, and web-shell traps (replacement patterns in inlined bundles, query strings and service-worker caches). README row added.
 - Fix `meshy.generate`: `targetPolycount` and `topology:"quad"` now send `should_remesh: true` (Meshy ignored a 60k target and returned 1.79M triangles); limits checked per model; `meshy-t2`/`meshy-t2.5` send `model_type: smart-topology`. The `image-to-3d` estimate counts texturing (meshy-6: 30, was 20), so a `maxCredits` below that is now refused; new `texture:false` and `shouldRemesh`. `meshy.generate`, `meshy.fetch` and `meshy.status` return `consumedCredits`, the real charge. Tests in `test/meshy-generate.test.mjs`.
 - `combat_ext.set_invulnerable(ext, f, on)`: public switch for a fighter's invulnerability (e.g. a respawn grace window from `respawn_core`), replacing calls to the private `_invuln`. Turning it off while a knockdown or getup is running leaves it on until the getup ends. Test in `tests/actions/test_combat_ext.gd`. Upstreamed from Arthurian.
 - Docs: `docs/LEARNINGS-SANTAS-HOLLOW-STANDALONE.md`, learnings from the standalone `santas-hollow` build, a zero-dependency TypeScript fixed shooter (style in the painter, shared bot, reachable safe gaps, orientation scaling, boss flash, hold-fire).

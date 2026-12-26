@@ -723,6 +723,27 @@ impl Client {
     }
 }
 
+/// Input of `design.validate`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DesignValidateInput {
+    pub plan: serde_json::Value,
+}
+
+impl DesignValidateInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("plan".to_string(), serde_json::to_value(&self.plan).unwrap_or(Value::Null));
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.
+    pub fn design_validate(&self, input: &DesignValidateInput) -> Result<Envelope, Error> {
+        self.call("design.validate", &input.to_json())
+    }
+}
+
 /// Input of `dialog.export`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct DialogExportInput {
@@ -1762,6 +1783,189 @@ impl Client {
     /// level3d.validate: Validate a 3D level JSON: structure and references (spawns, triggers, hazards, checkpoints, arena), spawns standing on ground, every spawn/pickup/checkpoint reachable from a player spawn over the baked nav grid, boss arena bounds closed (except listed gates). Returns errors/warnings with JSON paths plus the deterministic bake hash.
     pub fn level3d_validate(&self, input: &Level3dValidateInput) -> Result<Envelope, Error> {
         self.call("level3d.validate", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.approve`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeApproveInput {
+    /// name of the person who played it; never an agent or model
+    pub by: String,
+    /// level or draft JSON inside the project
+    pub file: String,
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+}
+
+impl LevelforgeApproveInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("by".to_string(), serde_json::to_value(&self.by).unwrap_or(Value::Null));
+        m.insert("file".to_string(), serde_json::to_value(&self.file).unwrap_or(Value::Null));
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.approve: Record that a named person played a draft and said yes: re-checks it and moves it from drafts to the approved levels. Never call it on your own judgment.
+    pub fn levelforge_approve(&self, input: &LevelforgeApproveInput) -> Result<Envelope, Error> {
+        self.call("levelforge.approve", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.check`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeCheckInput {
+    /// level or draft JSON inside the project
+    pub file: String,
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+}
+
+impl LevelforgeCheckInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("file".to_string(), serde_json::to_value(&self.file).unwrap_or(Value::Null));
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.check: Is a 2D side-view level playable and fair? Shape, art, geometry and pacing rules, then the game's own bots. Runs the project's level forge adapter.
+    pub fn levelforge_check(&self, input: &LevelforgeCheckInput) -> Result<Envelope, Error> {
+        self.call("levelforge.check", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.finish`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeFinishInput {
+    /// level or draft JSON inside the project
+    pub file: String,
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+}
+
+impl LevelforgeFinishInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("file".to_string(), serde_json::to_value(&self.file).unwrap_or(Value::Null));
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.finish: Complete and check a hand or skill written draft; only a passing level is saved, to the adapter's drafts directory.
+    pub fn levelforge_finish(&self, input: &LevelforgeFinishInput) -> Result<Envelope, Error> {
+        self.call("levelforge.finish", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.kit`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeKitInput {
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+}
+
+impl LevelforgeKitInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.kit: What a draft writer needs: the game's parts, the checker's rules and the draft JSON Schema, from the project's level forge adapter.
+    pub fn levelforge_kit(&self, input: &LevelforgeKitInput) -> Result<Envelope, Error> {
+        self.call("levelforge.kit", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.new`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeNewInput {
+    pub brief: String,
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    /// budget per model call (default 0.5)
+    pub max_usd: Option<f64>,
+    /// default sonnet
+    pub model: Option<String>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+    /// model calls at most (default 3)
+    pub tries: Option<i64>,
+    /// actually spend
+    pub yes: Option<bool>,
+}
+
+impl LevelforgeNewInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("brief".to_string(), serde_json::to_value(&self.brief).unwrap_or(Value::Null));
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.max_usd { m.insert("maxUsd".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.model { m.insert("model".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.tries { m.insert("tries".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.yes { m.insert("yes".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.new: PAID: ask Claude Code to draft a level from a description, check it and repair it (spends your Claude usage). Confirm-first: without yes:true it only returns the plan and the most it may cost.
+    pub fn levelforge_new(&self, input: &LevelforgeNewInput) -> Result<Envelope, Error> {
+        self.call("levelforge.new", &input.to_json())
+    }
+}
+
+/// Input of `levelforge.seed`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct LevelforgeSeedInput {
+    pub seed: i64,
+    /// adapter module inside the project (default tools/level-forge.adapter.mjs)
+    pub adapter: Option<String>,
+    pub count: Option<i64>,
+    /// the generator's own options, e.g. a mood
+    pub options: Option<serde_json::Value>,
+    /// game project directory (default .)
+    pub project: Option<String>,
+}
+
+impl LevelforgeSeedInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("seed".to_string(), serde_json::to_value(&self.seed).unwrap_or(Value::Null));
+        if let Some(v) = &self.adapter { m.insert("adapter".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.count { m.insert("count".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.options { m.insert("options".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// levelforge.seed: Seeded levels with no model: the same seed and options give the same level. Passing ones are saved as drafts.
+    pub fn levelforge_seed(&self, input: &LevelforgeSeedInput) -> Result<Envelope, Error> {
+        self.call("levelforge.seed", &input.to_json())
     }
 }
 

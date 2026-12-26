@@ -314,6 +314,16 @@ func (c *Client) Combat3dValidate(ctx context.Context, in Combat3dValidateInput)
 	return c.Call(ctx, "combat3d.validate", in)
 }
 
+// DesignValidateInput is the input of design.validate.
+type DesignValidateInput struct {
+	Plan map[string]any `json:"plan"`
+}
+
+// DesignValidate calls design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.
+func (c *Client) DesignValidate(ctx context.Context, in DesignValidateInput) (*Envelope, error) {
+	return c.Call(ctx, "design.validate", in)
+}
+
 // DialogExportInput is the input of dialog.export.
 type DialogExportInput struct {
 	Format    string         `json:"format"`           // one of: csv, po
@@ -760,6 +770,84 @@ type Level3dValidateInput struct {
 // Level3dValidate calls level3d.validate: Validate a 3D level JSON: structure and references (spawns, triggers, hazards, checkpoints, arena), spawns standing on ground, every spawn/pickup/checkpoint reachable from a player spawn over the baked nav grid, boss arena bounds closed (except listed gates). Returns errors/warnings with JSON paths plus the deterministic bake hash.
 func (c *Client) Level3dValidate(ctx context.Context, in Level3dValidateInput) (*Envelope, error) {
 	return c.Call(ctx, "level3d.validate", in)
+}
+
+// LevelforgeApproveInput is the input of levelforge.approve.
+type LevelforgeApproveInput struct {
+	By      string  `json:"by"`                // name of the person who played it; never an agent or model
+	File    string  `json:"file"`              // level or draft JSON inside the project
+	Adapter *string `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	Project *string `json:"project,omitempty"` // game project directory (default .)
+}
+
+// LevelforgeApprove calls levelforge.approve: Record that a named person played a draft and said yes: re-checks it and moves it from drafts to the approved levels. Never call it on your own judgment.
+func (c *Client) LevelforgeApprove(ctx context.Context, in LevelforgeApproveInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.approve", in)
+}
+
+// LevelforgeCheckInput is the input of levelforge.check.
+type LevelforgeCheckInput struct {
+	File    string  `json:"file"`              // level or draft JSON inside the project
+	Adapter *string `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	Project *string `json:"project,omitempty"` // game project directory (default .)
+}
+
+// LevelforgeCheck calls levelforge.check: Is a 2D side-view level playable and fair? Shape, art, geometry and pacing rules, then the game's own bots. Runs the project's level forge adapter.
+func (c *Client) LevelforgeCheck(ctx context.Context, in LevelforgeCheckInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.check", in)
+}
+
+// LevelforgeFinishInput is the input of levelforge.finish.
+type LevelforgeFinishInput struct {
+	File    string  `json:"file"`              // level or draft JSON inside the project
+	Adapter *string `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	Project *string `json:"project,omitempty"` // game project directory (default .)
+}
+
+// LevelforgeFinish calls levelforge.finish: Complete and check a hand or skill written draft; only a passing level is saved, to the adapter's drafts directory.
+func (c *Client) LevelforgeFinish(ctx context.Context, in LevelforgeFinishInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.finish", in)
+}
+
+// LevelforgeKitInput is the input of levelforge.kit.
+type LevelforgeKitInput struct {
+	Adapter *string `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	Project *string `json:"project,omitempty"` // game project directory (default .)
+}
+
+// LevelforgeKit calls levelforge.kit: What a draft writer needs: the game's parts, the checker's rules and the draft JSON Schema, from the project's level forge adapter.
+func (c *Client) LevelforgeKit(ctx context.Context, in LevelforgeKitInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.kit", in)
+}
+
+// LevelforgeNewInput is the input of levelforge.new.
+type LevelforgeNewInput struct {
+	Brief   string   `json:"brief"`
+	Adapter *string  `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	MaxUsd  *float64 `json:"maxUsd,omitempty"`  // budget per model call (default 0.5)
+	Model   *string  `json:"model,omitempty"`   // default sonnet
+	Project *string  `json:"project,omitempty"` // game project directory (default .)
+	Tries   *int64   `json:"tries,omitempty"`   // model calls at most (default 3)
+	Yes     *bool    `json:"yes,omitempty"`     // actually spend
+}
+
+// LevelforgeNew calls levelforge.new: PAID: ask Claude Code to draft a level from a description, check it and repair it (spends your Claude usage). Confirm-first: without yes:true it only returns the plan and the most it may cost.
+func (c *Client) LevelforgeNew(ctx context.Context, in LevelforgeNewInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.new", in)
+}
+
+// LevelforgeSeedInput is the input of levelforge.seed.
+type LevelforgeSeedInput struct {
+	Seed    int64          `json:"seed"`
+	Adapter *string        `json:"adapter,omitempty"` // adapter module inside the project (default tools/level-forge.adapter.mjs)
+	Count   *int64         `json:"count,omitempty"`
+	Options map[string]any `json:"options,omitempty"` // the generator's own options, e.g. a mood
+	Project *string        `json:"project,omitempty"` // game project directory (default .)
+}
+
+// LevelforgeSeed calls levelforge.seed: Seeded levels with no model: the same seed and options give the same level. Passing ones are saved as drafts.
+func (c *Client) LevelforgeSeed(ctx context.Context, in LevelforgeSeedInput) (*Envelope, error) {
+	return c.Call(ctx, "levelforge.seed", in)
 }
 
 // LibraryAddInput is the input of library.add.

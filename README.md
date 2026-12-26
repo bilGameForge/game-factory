@@ -2,9 +2,27 @@
 
 # game-factory
 
+> **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
+
+## Factory Console
+
+Start with [bgf](docs/CONSOLE.md#bootstrap-with-bgf) to observe an existing game or scaffold a new repository.
+
+Run `bin/gf serve --project examples/console` for the [local dashboard](http://127.0.0.1:8420). Read the [console guide](docs/CONSOLE.md) before scanning or launching. Store intent in the game's design/project.json, track observed work with FLX, and run `bin/gf design validate --project GAME` before a handoff. Keep inventory reports private. Builds and emulator commands preview by default.
+
+<!-- game-skills:start -->
+## Game skills: everything stays coordinated
+
+This applies to people and AI agents alike. Skills for this game factory live in [game-skills](https://github.com/bilGameForge/game-skills). Its skills cover the factory, genres, gameplay, engines, art, audio, assets, testing and release.
+
+When you change a command, flag, format, paid behaviour or workflow here, update the skills that describe it in [game-skills](https://github.com/bilGameForge/game-skills) and this repo's [handbook](https://github.com/bilGameForge/game-factory-handbook) page in the same working session. If you cannot, write "game-skills update needed" or "Handbook update needed" in your pull request or checkpoint.
+
+Factory skills are still written here, in `skills/*.md`, and copied to [game-skills](https://github.com/bilGameForge/game-skills). After changing one, run `python3 scripts/import-game-factory.py` in game-skills and include the result in the same piece of work. Check the [skill catalog](https://github.com/bilGameForge/game-skills/blob/HEAD/docs/CATALOG.md) before writing a new skill; skills not tied to this repo's capabilities go in game-skills.
+<!-- game-skills:end -->
+
 Reusable tooling for building games with a swarm of AI coding agents: a task manifest and live dashboard, Godot test/screenshot/build scripts, asset fetching, procedural audio and Blender model generators, and notes on what went wrong so the next game goes faster.
 
-> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bsommers/game-factory-handbook) for how this repo fits with the others ([this repo's page](https://github.com/bsommers/game-factory-handbook/blob/HEAD/handbook/02-repos/game-factory.md)).
+> **Part of the Game Factory ecosystem** — see the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook) for how this repo fits with the others ([this repo's page](https://github.com/bilGameForge/game-factory-handbook/blob/HEAD/handbook/02-repos/game-factory.md)).
 
 Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https://github.com/bsommers/callofcheeseduty-ratops
 
@@ -23,17 +41,20 @@ Extracted from **KÄSEKRIEG: RAT OPS** (Godot 4.7 third-person shooter): https:/
 | `factory-core/fighter/`, `spec/v4/fighter2d.md` | `fighter.validate` (schema + semantic checks over fighter JSON) and `fighter.simulate` (scripted duel or CPU-vs-CPU win matrix + frame-data table); engine contract and schema `spec/v4/schemas/fighter2d.schema.json` |
 | `examples/ratops/` | Real specimens: SWARM.md manifest, procedural Blender character/prop builders, audio synth, level converter |
 | `factory-core/dialog/`, `docs/DIALOG.md` | `dialog/v1` branching conversations: `dialog.validate` (against a mystery/v1 case), `dialog.simulate` (paths, reveals, dead ends), `dialog.graph` (Mermaid), `dialog.export` / `dialog.import` (CSV/PO voice and localisation keys) |
+| `factory-core/level-forge/`, `docs/LEVEL-FORGE.md` | Levels for any 2D side-view game through one adapter: `levelforge.check` / `.kit` / `.finish` / `.seed` / `.new` (spends Claude usage) / `.approve` |
 | `factory-core/ontology/`, `spec/ontology/`, `docs/ONTOLOGY.md` | Game-agnostic action catalog (implemented / partial / gap per verb) and ontology vocabulary: `ontology.actions`, `ontology.validate` (entities, relations, catalog action ids) |
 | `docs/MODELS.md` | Generate/export 3D models (obj, stl, ply, glb/gltf, 3mf) for printing, Blender, engines: `models.*` capabilities, mesh library |
 | `docs/PROPS.md` | Prop catalogues (`props/v1`): `props.validate/plan/ingest/sheet`, Meshy MCP batches with credit caps, seed list `examples/baby-lewis/props.catalog.json` |
 | `docs/BUILDINGS.md` | Modular brick building kit (Blender or Node GLBs + `kit.json`), facade grammar for four period styles, validator, per-block MultiMesh bake: `buildings.*` |
 | `docs/LEARNINGS.md` | Mistakes and fixes from the first build |
 | `docs/LEARNINGS-PAWFALL.md` | Mistakes and fixes from the PawFall web-game swarm |
+| `docs/LEARNINGS-SANTAS-HOLLOW.md` | Software-rendered TypeScript web game: Node-rendered frame sheets, whole-run bot balance matrix (soft lock, NaN health, bot-on-ice), touch audit in CSS pixels, stub-first parallel boss agents |
 | `docs/LEARNINGS-CHEESEMAGEDDON.md` | Bevy 0.20 API changes, Solari RT, headless GPU shots, cost routing from the Rust FPS swarm |
 | `templates/bevy-fps-project/` | Rust + Bevy 0.20 FPS starter (core contract, one Plugin per module, Solari RT + raster preset, `--shot`) |
 | `docs/LEARNINGS-SUPER-MAMSCLUB-FIGHTER.md` | 2.5D versus fighter: multi-key `--with`, Meshy clip merges and texture shrink, rig-neutral poses across rigs, contract-first 5-agent swarm |
 | `docs/LEARNINGS-DUMB-BUNNY.md` | three.js open-world web game: import map + dynamic render imports, part-pivot GLB animation, IBL, camera occlusion, GLB export for libraries |
 | `docs/LEARNINGS-SANTAS-HOLLOW-STANDALONE.md` | Canvas-2D TypeScript fixed shooter (standalone build): style in the painter, one shared bot for attract mode, tests and balance, safe gaps by reachable position, hold-fire for touch |
+| `docs/LEARNINGS-EMMAUS-TRAIL.md` | Zero-dependency TypeScript trail-survival sim (built outside the factory by a parallel swarm): one contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, browser smoke run at three sizes |
 | `docs/NEXT-GAME.md` | Plan for an outdoor/open-world follow-up |
 
 ## Web-game extras (`factory new <dir> "<Title>" --web`)
@@ -82,18 +103,17 @@ Requires Node 18+, Godot 4.x (downloaded by `install_godot.sh`), Xvfb + a Vulkan
 ## License
 Apache-2.0 (see [LICENSE](LICENSE)). Textures/assets fetched by `fetch_assets.mjs` keep their own CC0 licenses. Asset libraries scaffolded by `library.new` get the same licence for their `tools/library/` code (assets keep their own licences).
 
-
 <!-- game-factory-handbook:start -->
 ## Game toolchain
 
-Use the [handbook bootstrap](https://github.com/bsommers/game-factory-handbook/tree/HEAD/bootstrap) to find related tools.
-From the workspace containing both checkouts, run
+Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/docs/game-bootstrap/bootstrap) to find related tools.
+With the handbook on `docs/game-bootstrap`, run this from the parent of both checkouts.
 `node game-factory-handbook/scripts/bootstrap.mjs status --repo game-factory`.
 Run the commands below inside `game-factory`. Preserve local project instructions.
 
 ### Start a Godot game
 
-From this checkout with Git and Node.js 18+, run the prerequisite check and ask the factory for tools that fit your game.
+From this checkout with Git and Node.js 22+, run the prerequisite check and ask the factory for tools that fit your game.
 
 ```sh
 scripts/bootstrap.sh --json
