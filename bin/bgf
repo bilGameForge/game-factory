@@ -102,20 +102,54 @@ function starter(game,repo) {
 
 function observe(root,source) {
   const data = snapshot(root,source);
-  for (const file of ['README.md','docs/GAME-PLAN.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json']) {
+  data.overview = [];
+  const indexed = [];
+  for (const file of ['docs/CHECKPOINT.md','docs/GAME-PLAN.md','docs/LEVEL-GENERATION.md','README.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json']) {
     try {
       const stat = statSync(inside(source,file),{throwIfNoEntry:false});
       if (!stat?.isFile() || data.assets.some(a=>a.file===file)) continue;
       const row = {id:'Source · '+file,file,present:true,modified:stat.mtimeMs,bytes:stat.size};
       data.assets.push(row);
+      if (file==='docs/CHECKPOINT.md' && stat.size<=131072) {
+        const status = read(source,file,131072).match(/^---\r?\nstatus:[ \t]*([^\r\n]{1,180})\r?\n/);
+        if (status) data.overview.push({kind:'Checkpoint',name:status[1],file,modified:row.modified});
+      }
+      if (file==='docs/GAME-PLAN.md' && stat.size<=131072) {
+        const sections = [...read(source,file,131072).matchAll(/^##[ \t]+(.{1,150})$/gm)].slice(0,30);
+        if (sections.length) data.overview.push({kind:'Game plan',name:sections.length+' sections',
+          summary:sections.map(m=>m[1]).join(' · '),file,modified:row.modified});
+      }
+      if (file==='assets/game/sprites/sprites.json' && stat.size<=1048576) {
+        const cast = Object.entries(JSON.parse(read(source,file,1048576)).characters ?? {}).slice(0,100);
+        for (const [key,entry] of cast) {
+          const poses = Object.keys(entry?.poses ?? {}).slice(0,20);
+          data.overview.push({kind:'Sprite',name:String(entry?.name ?? key).slice(0,120),
+            summary:poses.join(' · ').slice(0,400),file,modified:row.modified});
+        }
+      }
       if (file==='assets/index.json' && stat.size<=1048576) {
         try {
           const index = JSON.parse(read(source,file,1048576));
-          if (Array.isArray(index.assets)) row.id += ' · '+index.assets.length+' indexed';
+          if (Array.isArray(index.assets)) {
+            row.id += ' · '+index.assets.length+' indexed';
+            data.overview.push({kind:'Asset index',name:index.assets.length+' entries',file,modified:row.modified});
+            for (const item of index.assets.slice(0,250)) {
+              if (typeof item?.path!=='string' || item.path.length>512) continue;
+              try {
+                const s = statSync(inside(source,item.path),{throwIfNoEntry:false});
+                indexed.push({id:String(item.id ?? item.path).slice(0,180),file:item.path,
+                  present:!!s?.isFile(),modified:s?.mtimeMs,bytes:s?.size});
+              } catch { data.warnings.push('Skipped unsafe asset reference'); }
+            }
+            if (index.assets.length>250) data.warnings.push('Showing first 250 indexed entries');
+          }
         } catch { data.warnings.push('Asset index unavailable during refresh'); }
       }
     } catch { data.warnings.push('Skipped '+file); }
   }
+  const recent = data.assets.filter(a=>a.modified && a.id.startsWith('Source · ')).sort((a,b)=>b.modified-a.modified);
+  for (const row of recent) data.overview.push({kind:'Watched file',name:row.file,modified:row.modified});
+  data.assets.push(...indexed);
   return {...data,inventory:[{id:basename(source),sync:'observing',role:'Read-only source',local:source}]};
 }
 

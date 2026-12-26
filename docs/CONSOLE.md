@@ -137,3 +137,5 @@ bgf ./lantern
 ```
 
 The parent must exist and the destination must be new. Factory initializes local Git and generates the native layout (web src/ and test/ or Godot game/ and game/tests/), docs/GAME-PLAN.md, spec/README.md, assets/README.md and design/project.json. No remote is created. Use factory new directly for genre, language or kit options.
+
+The bgf Source overview polls every two seconds while open. It exposes checkpoint status, game plan headings, sprite names and poses, and watched file timestamps to local viewers. Assets checks the first 250 indexed paths in assets/index.json. Only FLX events populate Pipeline. A polling timestamp confirms dashboard connectivity. A checkpoint is the author's last recorded status and can be stale. No agent session or terminal is monitored.
