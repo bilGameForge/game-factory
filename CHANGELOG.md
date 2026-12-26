@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add interactive level, story and task flow maps plus private FLX observer and dispatch events.
 - Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
 - Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
 - Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).

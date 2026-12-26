@@ -70,3 +70,15 @@ test('source overview keeps checkpoint, headings, sprites and indexed paths sepa
   assert.equal(data.entities.length,1);
   assert.ok(data.warnings.includes('Skipped unsafe asset reference'));
 });
+
+test('agent reporting persists in the sidecar and never writes game events',t=>{
+  const {base,run}=fixture(t);
+  const game=join(base,'reports');mkdirSync(game);
+  assert.notEqual(run(game,'--report','bad/path','--state','running').status,0);
+  const event=JSON.parse(run(game,'--report','task.validate','--state','blocked').stdout);
+  assert.match(event.id,/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+  const data=JSON.parse(run(game,'--status').stdout);
+  assert.equal(data.jobs[0].origin,'Agent report');
+  assert.equal(data.tasks[0].state,'blocked');
+  assert.deepEqual(readdirSync(game),[]);
+});
