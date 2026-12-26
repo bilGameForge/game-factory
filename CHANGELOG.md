@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Route bgf universe to the sibling Game Universe reading room.
 - Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
 - Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
 - Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).

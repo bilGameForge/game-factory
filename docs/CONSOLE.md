@@ -137,3 +137,7 @@ bgf ./lantern
 ```
 
 The parent must exist and the destination must be new. Factory initializes local Git and generates the native layout (web src/ and test/ or Godot game/ and game/tests/), docs/GAME-PLAN.md, spec/README.md, assets/README.md and design/project.json. No remote is created. Use factory new directly for genre, language or kit options.
+
+### Shared characters and stories
+
+Clone [game-universe](https://github.com/bilGameForge/game-universe) beside Factory or set BGF_UNIVERSE to its trusted checkout. With Python 3.10+, use `bgf universe init --root WORKSPACE` once, then `bgf universe serve` to browse privately on port 8422. Start empty by omitting the root. Add packs with `bgf universe add --import FILE`. Run `bgf universe refresh` after source changes and `bgf universe check` before handoff. This reads game sources separately from private console drafts. Coordinate canon edits with the game owner.
