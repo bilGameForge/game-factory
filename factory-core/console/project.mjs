@@ -14,7 +14,7 @@ export function inside(root, file) {
   return path;
 }
 
-function read(root, file, limit, tail = false) {
+export function read(root, file, limit, tail = false) {
   const path = inside(root,file), info = statSync(path);
   if (!info.isFile() || (!tail && info.size > limit)) throw new Error('Invalid or oversized ' + file);
   const start = Math.max(0, info.size - limit);
@@ -69,9 +69,9 @@ export function measure(root, target) {
   return { ...target, bytes, pct, status };
 }
 
-export function snapshot(root) {
+export function snapshot(root, source = root) {
   const { plan, report } = load(root);
-  const { jobs, warnings } = events(root);
+  const { jobs, warnings } = events(source);
   const latest = row => {
     if (!row.station) return 'unbound';
     const matches = jobs.filter(j => j.station === row.station && j.state && (!row.factory || j.factory === row.factory));
@@ -80,12 +80,12 @@ export function snapshot(root) {
   };
   const assets = [];
   for (const e of plan.entities) for (const file of e.relations?.dataAt ?? []) {
-    const stat = statSync(inside(root,file), { throwIfNoEntry: false });
+    const stat = statSync(inside(source,file), { throwIfNoEntry: false });
     assets.push({ id:e.id, file, present:!!stat?.isFile(), modified:stat?.mtimeMs });
   }
   const targets = plan.targets.map(t => {
-    const row = measure(root,t);
-    const built = row.bytes && statSync(inside(root,t.artifact)).mtimeMs;
+    const row = measure(source,t);
+    const built = row.bytes && statSync(inside(source,t.artifact)).mtimeMs;
     return { ...row, build:latest(t), newerInputs:built ? assets.filter(a => a.modified > built).map(a => a.id) : [] };
   });
   return { game:plan.game, genres:plan.genres, styles:plan.styles, repos:plan.repos,

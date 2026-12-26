@@ -2949,6 +2949,9 @@
       ],
       "file": "start-new-game.md",
       "commands": [
+        "bgf new ./game \"Title\"",
+        "--godot",
+        "bgf ./game",
         "bin/factory new ~/src/fun/mygame \"My Game\" --web",
         "factory guide check ~/src/fun/mygame",
         "kits.add {project, kits, libs}",

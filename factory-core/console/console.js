@@ -132,7 +132,7 @@ function card(row) {
       if (token) button(el,'Edit entry',() => edit(row.id));
       break;
     case 'assets':
-      pill(row.present ? 'present' : 'missing'); title(row.id); info(row.file); break;
+      pill(row.present ? 'present' : 'missing'); title(row.id); info(row.file); if (row.modified) note(new Date(row.modified).toLocaleString() + (row.bytes == null ? '' : ' · ' + row.bytes + ' bytes')); break;
     case 'targets':
       pill(row.status); title(row.id); info(row.preset + ' · ' + row.inputs.join(', '));
       note(row.artifact + ' · ' + (row.bytes ?? '—') + ' bytes');

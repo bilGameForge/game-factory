@@ -6,6 +6,8 @@
 
 ## Factory Console
 
+Start with [bgf](docs/CONSOLE.md#bootstrap-with-bgf) to observe an existing game or scaffold a new repository.
+
 Run `bin/gf serve --project examples/console` for the [local dashboard](http://127.0.0.1:8420). Read the [console guide](docs/CONSOLE.md) before scanning or launching. Store intent in the game's design/project.json, track observed work with FLX, and run `bin/gf design validate --project GAME` before a handoff. Keep inventory reports private. Builds and emulator commands preview by default.
 
 <!-- game-skills:start -->

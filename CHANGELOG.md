@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add [bgf](docs/CONSOLE.md#bootstrap-with-bgf) for isolated planning, source observation and fresh game scaffolds.
 - Enable optional local browser editing, worker dispatch and emulator watch in the [console](docs/CONSOLE.md#live-controls).
 - Add `bin/gf`, the local console and terminal, design.validate, design vocabulary, platform profiles and three routed skills. See [Console](docs/CONSOLE.md).
 - Docs: `docs/LEARNINGS-SANTAS-HOLLOW.md` (from the `retro-games/santashollow` build): framebuffer rendering so Node can produce frame sheets, integer logical-pixel layout, whole-run bot balance matrix and what it found (a soft lock, NaN health, a bot that could not handle ice), a touch audit measured in CSS pixels (fingertip-sized targets, tablet grip corners, drag gain), stub-first parallel agents, and web-shell traps (replacement patterns in inlined bundles, query strings and service-worker caches). README row added.
