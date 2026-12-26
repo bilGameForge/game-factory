@@ -1,6 +1,6 @@
 ---
 name: photoreal-pbr-levels
-description: Skin 3D environments (desert, bunker, city) with CC0 Poly Haven PBR textures and HDRIs with per-level look presets, fog, bloom and optional ray tracing. Use when: photoreal, pbr, pbr textures, poly haven, hdri sky, fetch textures.
+description: "Skin 3D environments (desert, bunker, city) with CC0 Poly Haven PBR textures and HDRIs with per-level look presets, fog, bloom and optional ray tracing. Use when: photoreal, pbr, pbr textures, poly haven, hdri sky, fetch textures."
 ---
 
 # photoreal-pbr-levels

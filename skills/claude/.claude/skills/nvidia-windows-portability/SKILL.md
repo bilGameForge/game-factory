@@ -1,6 +1,6 @@
 ---
 name: nvidia-windows-portability
-description: Make a Rust/Bevy (wgpu) game run on NVIDIA, AMD and Windows 11 without Linux-only assumptions, with ray tracing as an opt-in that degrades to raster. Use when: nvidia, windows 11, windows build, dx12, vulkan, portability.
+description: "Make a Rust/Bevy (wgpu) game run on NVIDIA, AMD and Windows 11 without Linux-only assumptions, with ray tracing as an opt-in that degrades to raster. Use when: nvidia, windows 11, windows build, dx12, vulkan, portability."
 ---
 
 # nvidia-windows-portability

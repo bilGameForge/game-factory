@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "count": 53,
+  "count": 54,
   "skills": [
     {
       "name": "add-fx",
@@ -1421,6 +1421,52 @@
         "procedural",
         "rig",
         "silhouette"
+      ]
+    },
+    {
+      "name": "isometric-builder",
+      "description": "Plan or scaffold turn-based isometric settlement games and maintain the scenario ontology when editing maps or actions.",
+      "triggers": [
+        "isometric builder",
+        "isometric-builder",
+        "isometric strategy",
+        "settlement game",
+        "territory builder",
+        "settlement ontology"
+      ],
+      "needs": [
+        "Node 22+"
+      ],
+      "outputs": [
+        "src/scenario.js",
+        "ontology.json"
+      ],
+      "model": "sonnet",
+      "cost": "medium",
+      "capabilities": [
+        "project.new",
+        "ontology.actions",
+        "ontology.validate",
+        "styles.recommend"
+      ],
+      "kits": [],
+      "file": "isometric-builder.md",
+      "commands": [],
+      "steps": [
+        "Sketch two routes from camp. Count water entries, food and rest stops. Decide what is lost when food is eaten instead of spent.",
+        "For a fresh project run `bin/factory new <dir> \"Title\" --web --genre isometric-builder`. For an existing one read its scenario and docs first.",
+        "Edit src/scenario.js and replay a winning route with world().step. Test exhaustion, attempts to harvest twice and movement across row boundaries. Keep rendering out of the rules.",
+        "For new verbs inspect `bin/factory ontology actions --json`. Reuse matching semantics. For a new action add a sorted catalog entry with implementation evidence, extend scripts/ontology.mjs and test the transition. For FLX use the owning game-factory-lines gm pack. Check ids there independently and record missing concepts in the game plan.",
+        "Regenerate ontology.json with `npm run ontology`. Review removed links and changed cell ids after resizing. Keep custom lore in a separate source or extend the generator."
+      ],
+      "keywords": [
+        "builder",
+        "game",
+        "isometric",
+        "ontology",
+        "settlement",
+        "strategy",
+        "territory"
       ]
     },
     {

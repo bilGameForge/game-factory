@@ -1,6 +1,6 @@
 ---
 name: debug-common-failures
-description: Triage common game-factory and swarm failures: broken contract parsing, stale state, unreachable hazards, blank frames, flaky tests, swarm usage limits. Use when: debug, bug, broken, fails, failing, error.
+description: "Triage common game-factory and swarm failures: broken contract parsing, stale state, unreachable hazards, blank frames, flaky tests, swarm usage limits. Use when: debug, bug, broken, fails, failing, error."
 ---
 
 # Debug common failures

@@ -1,0 +1,16 @@
+{
+  "schema": "genre/v1",
+  "id": "isometric-builder",
+  "engine": "web",
+  "family": "isometric",
+  "summary": "Turn-based settlement game with swimming, supplies and rest stops on a diamond grid",
+  "style": "isometric-tactics",
+  "doc": "docs/GENRE-ISOMETRIC-BUILDER.md",
+  "skill": "isometric-builder",
+  "kits": [],
+  "libs": [],
+  "scripts": {
+    "ontology": "node scripts/settlements.mjs --write",
+    "ontology:check": "node scripts/settlements.mjs"
+  }
+}

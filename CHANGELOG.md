@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add the [isometric builder](docs/GENRE-ISOMETRIC-BUILDER.md) web genre, scenario ontology, winning replay and indexed factory skill.
 - Docs: `docs/LEARNINGS-EMMAUS-TRAIL.md`, learnings from a zero-dependency TypeScript trail-survival sim built by a parallel swarm (single contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, three-size browser smoke run).
 - Route bgf universe to the sibling Game Universe reading room.
 - Add interactive level, story and task flow maps plus private FLX observer and dispatch events.

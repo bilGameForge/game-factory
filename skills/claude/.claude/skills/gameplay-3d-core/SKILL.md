@@ -1,6 +1,6 @@
 ---
 name: gameplay-3d-core
-description: Build the 3D action gameplay core: camera, animation graph, locomotion, combat, enemy AI and boss fights, with balance and fairness simulation. Use when: 3d action game, boss fight, boss balance, third person camera, locomotion, combat system.
+description: "Build the 3D action gameplay core: camera, animation graph, locomotion, combat, enemy AI and boss fights, with balance and fairness simulation. Use when: 3d action game, boss fight, boss balance, third person camera, locomotion, combat system."
 ---
 
 # gameplay-3d-core

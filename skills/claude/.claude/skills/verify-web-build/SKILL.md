@@ -1,6 +1,6 @@
 ---
 name: verify-web-build
-description: Verify a web build with the web.* capabilities: validate levels, run the bot, build a sheet, serve it, and run the repo checks. Use when: verify, playtest, balance, botplay, validate level, level check.
+description: "Verify a web build with the web.* capabilities: validate levels, run the bot, build a sheet, serve it, and run the repo checks. Use when: verify, playtest, balance, botplay, validate level, level check."
 ---
 
 # Verify a web build

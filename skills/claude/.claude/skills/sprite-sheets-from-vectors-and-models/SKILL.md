@@ -1,6 +1,6 @@
 ---
 name: sprite-sheets-from-vectors-and-models
-description: Render vector (Canvas2D) CHARS modules or GLB models to sprite sheets plus JSON in the sprite-override format, and contact sheets for art QA. Use when: vector sheet, contact sheet, glb to sprite, model to sprite, render 3d to 2d, sprite override.
+description: "Render vector (Canvas2D) CHARS modules or GLB models to sprite sheets plus JSON in the sprite-override format, and contact sheets for art QA. Use when: vector sheet, contact sheet, glb to sprite, model to sprite, render 3d to 2d, sprite override."
 ---
 
 # Sprite sheets from vectors and models

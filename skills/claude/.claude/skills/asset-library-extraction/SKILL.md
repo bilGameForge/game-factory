@@ -1,6 +1,6 @@
 ---
 name: asset-library-extraction
-description: Extract a game's reusable assets into its own CC0 asset-library repo (models, textures, hdri, sfx, songs) with raised size caps and the extra 3D asset types. Use when: asset library, extract assets, publish assets, cheesemageddon-assets, pawfall-assets, glb library.
+description: "Extract a game's reusable assets into its own CC0 asset-library repo (models, textures, hdri, sfx, songs) with raised size caps and the extra 3D asset types. Use when: asset library, extract assets, publish assets, cheesemageddon-assets, pawfall-assets, glb library."
 ---
 
 # asset-library-extraction

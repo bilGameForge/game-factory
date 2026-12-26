@@ -1,6 +1,6 @@
 ---
 name: game-pipeline
-description: Turn reference images and a YAML manifest into game assets (meshes, river splines, water ribbons, scatter, environment, NPC definitions, audio banks, voice lines, title video) with game-pipeline - cached, costed, resumable. Use when: asset pipeline, build pipeline, manifest, pipeline manifest, image to 3d pipeline, tripo.
+description: "Turn reference images and a YAML manifest into game assets (meshes, river splines, water ribbons, scatter, environment, NPC definitions, audio banks, voice lines, title video) with game-pipeline - cached, costed, resumable. Use when: asset pipeline, build pipeline, manifest, pipeline manifest, image to 3d pipeline, tripo."
 ---
 
 # game-pipeline

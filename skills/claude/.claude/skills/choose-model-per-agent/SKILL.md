@@ -1,6 +1,6 @@
 ---
 name: choose-model-per-agent
-description: Choose the cheapest adequate model tier (haiku, sonnet, opus) for each swarm agent or subagent task. Use when: model, model tier, haiku, sonnet, opus, cost.
+description: "Choose the cheapest adequate model tier (haiku, sonnet, opus) for each swarm agent or subagent task. Use when: model, model tier, haiku, sonnet, opus, cost."
 ---
 
 # Choose a model per agent

@@ -1,6 +1,6 @@
 ---
 name: make-mystery-action-3d
-description: Start a Godot 4.7 third-person investigation + action game (detective, noir, Victorian, steampunk, foggy city) from the mystery-action-3d genre: casebook, mystery/v1 case graph, dialog/v1 interviews, look/v1 fog and gaslight environment, demo district. Use when: mystery game, detective game, victorian mystery, noir game, investigation game, foggy city.
+description: "Start a Godot 4.7 third-person investigation + action game (detective, noir, Victorian, steampunk, foggy city) from the mystery-action-3d genre: casebook, mystery/v1 case graph, dialog/v1 interviews, look/v1 fog and gaslight environment, demo district. Use when: mystery game, detective game, victorian mystery, noir game, investigation game, foggy city."
 ---
 
 # make-mystery-action-3d

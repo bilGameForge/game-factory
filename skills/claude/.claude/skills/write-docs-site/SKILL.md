@@ -1,6 +1,6 @@
 ---
 name: write-docs-site
-description: Generate README, HOW-TO-PLAY, HOW-IT-WAS-MADE and a GitHub Pages site from swarm reports and screenshots with docs-kit. Use when: docs, documentation, readme, how to play, how it was made, site.
+description: "Generate README, HOW-TO-PLAY, HOW-IT-WAS-MADE and a GitHub Pages site from swarm reports and screenshots with docs-kit. Use when: docs, documentation, readme, how to play, how it was made, site."
 ---
 
 # Docs and site

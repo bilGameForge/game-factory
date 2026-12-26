@@ -1,6 +1,6 @@
 ---
 name: medieval-bed-and-clash
-description: Render a deterministic medieval music bed and a sword-clash hit with audio-kit. No network and no API key. Use when: medieval music, sword clash, sword clashing, medieval bed, dorian loop.
+description: "Render a deterministic medieval music bed and a sword-clash hit with audio-kit. No network and no API key. Use when: medieval music, sword clash, sword clashing, medieval bed, dorian loop."
 ---
 
 # Medieval bed and sword clash

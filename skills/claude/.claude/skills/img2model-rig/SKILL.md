@@ -1,6 +1,6 @@
 ---
 name: img2model-rig
-description: Rig a model from an image: silhouette extraction, procedural model build and verification against the source image. Use when: rig model from image, img2model, image to model, silhouette, image to 3d model, procedural model.
+description: "Rig a model from an image: silhouette extraction, procedural model build and verification against the source image. Use when: rig model from image, img2model, image to model, silhouette, image to 3d model, procedural model."
 ---
 
 # img2model-rig

@@ -18,6 +18,8 @@ Entity ids are `<kind>.<slug>`, lowercase `[a-z0-9.-]`; the part before the firs
 3. Run `bin/factory ontology validate --path ontology.json --json` (or `ontology.validate` over HTTP or MCP). Errors: schema, unknown kind, id prefix not matching kind, duplicate id, unknown relation, relation not allowed for the kind, missing or wrong-kind target, action entity that is not a catalog action. Warnings: a used catalog action whose status is `gap` or `partial`.
 4. `ontology.actions` (optionally `category`, `status`) lists the catalog.
 
+The [isometric builder](GENRE-ISOMETRIC-BUILDER.md) generates game entities from terrain and food sites. Its `support.rest` restores energy at a shelter.
+
 ## Gaps and partials
 None: every catalog action has a module. The last 21 gaps and partials were filled by the Godot action modules in `templates/godot-action3d/scripts/actions/` (tests in `tests/actions/`, runner `tests/run_actions.gd`):
 

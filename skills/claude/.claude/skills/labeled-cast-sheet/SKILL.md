@@ -1,6 +1,6 @@
 ---
 name: labeled-cast-sheet
-description: Assemble a contact sheet of existing images with exact captions drawn by ImageMagick, from a JSON manifest. Use when: labeled sheet, cast sheet, concept plate sheet, labeled-sheet, exact captions.
+description: "Assemble a contact sheet of existing images with exact captions drawn by ImageMagick, from a JSON manifest. Use when: labeled sheet, cast sheet, concept plate sheet, labeled-sheet, exact captions."
 ---
 
 # Labeled cast sheet

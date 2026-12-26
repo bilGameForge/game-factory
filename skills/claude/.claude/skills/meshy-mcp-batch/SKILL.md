@@ -1,6 +1,6 @@
 ---
 name: meshy-mcp-batch
-description: Run a planned props batch through the Meshy MCP tools with a credit cap, download the same day, then ingest the models into the catalogue. Use when: batch generate props, meshy batch, generate assets with meshy, meshy mcp batch, run props batch, meshy credits.
+description: "Run a planned props batch through the Meshy MCP tools with a credit cap, download the same day, then ingest the models into the catalogue. Use when: batch generate props, meshy batch, generate assets with meshy, meshy mcp batch, run props batch, meshy credits."
 ---
 
 # meshy-mcp-batch

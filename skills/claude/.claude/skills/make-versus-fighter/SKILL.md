@@ -1,6 +1,6 @@
 ---
 name: make-versus-fighter
-description: Build a 2.5D one-on-one versus fighting game (rigged 3D characters on a side-on plane) on the deterministic fighter2d engine, with CPU opponents, rig-neutral procedural poses, frame-data docs and balance simulation. Use when: fighting game, versus fighter, vs fighter, 1v1 fighter, 2.5d fighter, street fighter like.
+description: "Build a 2.5D one-on-one versus fighting game (rigged 3D characters on a side-on plane) on the deterministic fighter2d engine, with CPU opponents, rig-neutral procedural poses, frame-data docs and balance simulation. Use when: fighting game, versus fighter, vs fighter, 1v1 fighter, 2.5d fighter, street fighter like."
 ---
 
 # make-versus-fighter

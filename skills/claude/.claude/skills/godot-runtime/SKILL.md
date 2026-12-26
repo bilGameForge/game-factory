@@ -1,6 +1,6 @@
 ---
 name: godot-runtime
-description: Run, test, screenshot and export a Godot 4 project headlessly; detect the engine, import-check assets, run GUT/parity tests and build export templates. Use when: godot, godot 4, gdscript, headless godot, godot export, export preset.
+description: "Run, test, screenshot and export a Godot 4 project headlessly; detect the engine, import-check assets, run GUT/parity tests and build export templates. Use when: godot, godot 4, gdscript, headless godot, godot export, export preset."
 ---
 
 # godot-runtime

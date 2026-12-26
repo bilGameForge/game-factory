@@ -1,6 +1,6 @@
 ---
 name: stud-open-world
-description: Build a construction-toy open world on a stud grid, where bricks have a footprint and quarter-turn yaw. Not the voxel-craft Minecraft loop. Use when: stud grid, stud-open-world, construction-toy, lego-style, minifigure, brick footprint.
+description: "Build a construction-toy open world on a stud grid, where bricks have a footprint and quarter-turn yaw. Not the voxel-craft Minecraft loop. Use when: stud grid, stud-open-world, construction-toy, lego-style, minifigure, brick footprint."
 ---
 
 # Stud open world

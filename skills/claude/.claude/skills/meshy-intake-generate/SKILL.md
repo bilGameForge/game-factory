@@ -1,6 +1,6 @@
 ---
 name: meshy-intake-generate
-description: Bring Meshy models into a project: generate from text or image, poll status, import, split, map rigs and verify the resulting .glb files. Use when: meshy, import meshy model, meshy generate, text to 3d, image to 3d, meshy rig.
+description: "Bring Meshy models into a project: generate from text or image, poll status, import, split, map rigs and verify the resulting .glb files. Use when: meshy, import meshy model, meshy generate, text to 3d, image to 3d, meshy rig."
 ---
 
 # meshy-intake-generate

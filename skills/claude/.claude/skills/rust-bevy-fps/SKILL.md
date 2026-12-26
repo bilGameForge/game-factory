@@ -1,6 +1,6 @@
 ---
 name: rust-bevy-fps
-description: Build a Rust + Bevy 0.20 first-person game with a contract-first module layout and a parallel agent swarm (one Plugin per module), Solari RT with raster fallback. Use when: rust fps, bevy, bevy fps, bevy 0.20, rust 3d game, first person shooter rust.
+description: "Build a Rust + Bevy 0.20 first-person game with a contract-first module layout and a parallel agent swarm (one Plugin per module), Solari RT with raster fallback. Use when: rust fps, bevy, bevy fps, bevy 0.20, rust 3d game, first person shooter rust."
 ---
 
 # rust-bevy-fps

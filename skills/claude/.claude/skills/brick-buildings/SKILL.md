@@ -1,6 +1,6 @@
 ---
 name: brick-buildings
-description: Build period brick streets from a modular kit and a facade grammar, skinned with sooted PBR brick and interior-mapped windows. Use when: brick buildings, victorian street, terraced houses, building kit, facades, warehouse.
+description: "Build period brick streets from a modular kit and a facade grammar, skinned with sooted PBR brick and interior-mapped windows. Use when: brick buildings, victorian street, terraced houses, building kit, facades, warehouse."
 ---
 
 # brick-buildings

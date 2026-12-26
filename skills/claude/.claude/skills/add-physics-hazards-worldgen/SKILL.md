@@ -1,6 +1,6 @@
 ---
 name: add-physics-hazards-worldgen
-description: Add platformer physics, hazards, seeded level generation, fairness validation and an autopilot using the src/lib kits. Use when: physics, platformer, gravity, jump, hazards, hazard.
+description: "Add platformer physics, hazards, seeded level generation, fairness validation and an autopilot using the src/lib kits. Use when: physics, platformer, gravity, jump, hazards, hazard."
 ---
 
 # Physics, hazards and world generation

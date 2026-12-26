@@ -1,6 +1,6 @@
 ---
 name: level-forge
-description: Make, check and approve levels for any 2D side-view game: write a small adapter, then draft, check, repair, show and let a person approve; or generate seeded levels without a model. Use when: level forge, remix level, new level from parts, level checker, playable level, seeded levels.
+description: "Make, check and approve levels for any 2D side-view game: write a small adapter, then draft, check, repair, show and let a person approve; or generate seeded levels without a model. Use when: level forge, remix level, new level from parts, level checker, playable level, seeded levels."
 ---
 
 # level-forge

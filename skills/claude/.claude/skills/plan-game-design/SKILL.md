@@ -1,6 +1,6 @@
 ---
 name: plan-game-design
-description: Connect narrative beats, character needs, level flow and gameplay loops to real factory assets and delivery tasks. Use when: storyline, narrative board, plan game design, character arc, level planning, gameplay loop.
+description: "Connect narrative beats, character needs, level flow and gameplay loops to real factory assets and delivery tasks. Use when: storyline, narrative board, plan game design, character arc, level planning, gameplay loop."
 ---
 
 # Plan one playable sequence

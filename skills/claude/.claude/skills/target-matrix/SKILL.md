@@ -1,6 +1,6 @@
 ---
 name: target-matrix
-description: Plan platform constraints, inspect cartridge or package budgets and preview emulator launches. Use when: target matrix, emulator profile, retro console, ROM budget, iPad build, platform targets.
+description: "Plan platform constraints, inspect cartridge or package budgets and preview emulator launches. Use when: target matrix, emulator profile, retro console, ROM budget, iPad build, platform targets."
 ---
 
 # Review a target

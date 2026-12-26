@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "extends": "game-factory/ontology@1",
+  "game": "Reed Sound",
+  "entities": [
+    {
+      "id": "place.region",
+      "kind": "place",
+      "name": "Reed Sound",
+      "relations": {}
+    },
+    {
+      "id": "action.movement.walk",
+      "kind": "action",
+      "name": "movement.walk",
+      "relations": {}
+    },
+    {
+      "id": "action.interaction.pick-up",
+      "kind": "action",
+      "name": "interaction.pick-up",
+      "relations": {}
+    },
+    {
+      "id": "action.interaction.use-item",
+      "kind": "action",
+      "name": "interaction.use-item",
+      "relations": {}
+    },
+    {
+      "id": "action.building.place",
+      "kind": "action",
+      "name": "building.place",
+      "relations": {}
+    },
+    {
+      "id": "action.support.rest",
+      "kind": "action",
+      "name": "support.rest",
+      "relations": {}
+    },
+    {
+      "id": "action.movement.swim",
+      "kind": "action",
+      "name": "movement.swim",
+      "relations": {}
+    },
+    {
+      "id": "character.player",
+      "kind": "character",
+      "name": "Scout",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ],
+        "can": [
+          "action.movement.walk",
+          "action.interaction.pick-up",
+          "action.interaction.use-item",
+          "action.building.place",
+          "action.support.rest",
+          "action.movement.swim"
+        ],
+        "dataAt": [
+          "src/scenario.js"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-0",
+      "kind": "place",
+      "name": "Tent",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-1",
+      "kind": "place",
+      "name": "Orchard",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "item.food-1",
+      "kind": "item",
+      "name": "Apple",
+      "relations": {
+        "locatedIn": [
+          "place.cell-1"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-3",
+      "kind": "place",
+      "name": "Cabin plot",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-9",
+      "kind": "place",
+      "name": "Tent",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-10",
+      "kind": "place",
+      "name": "Cabin plot",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-13",
+      "kind": "place",
+      "name": "Mill",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "item.food-13",
+      "kind": "item",
+      "name": "Bread",
+      "relations": {
+        "locatedIn": [
+          "place.cell-13"
+        ]
+      }
+    },
+    {
+      "id": "place.cell-14",
+      "kind": "place",
+      "name": "Dock",
+      "relations": {
+        "locatedIn": [
+          "place.region"
+        ]
+      }
+    },
+    {
+      "id": "item.food-14",
+      "kind": "item",
+      "name": "Fish",
+      "relations": {
+        "locatedIn": [
+          "place.cell-14"
+        ]
+      }
+    }
+  ]
+}

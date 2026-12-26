@@ -1,6 +1,6 @@
 ---
 name: factory-console
-description: Inspect a game workspace and coordinate blocked stations using the shared Game Factory Console. Use when: factory console, factory coordinator, scan game repos, pipeline dashboard, FLX jobs, monitor builds.
+description: "Inspect a game workspace and coordinate blocked stations using the shared Game Factory Console. Use when: factory console, factory coordinator, scan game repos, pipeline dashboard, FLX jobs, monitor builds."
 ---
 
 # Review production

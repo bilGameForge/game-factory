@@ -1,6 +1,6 @@
 ---
-status: DONE: #41 to #63 are merged to main (console, bgf, level forge, flow maps, universe routing, action catalog, Meshy fixes, learnings); no open PRs or issues
-next: nothing open. Owner decisions pending: delete the merged remote branches; keep or drop `docs/game-bootstrap` (pushed 2026-12-25, never opened as a PR)
+status: Isometric builder integrated with the latest console and level forge changes on feature/isometric-builder
+next: Review the workspace bootstrap and isometric builder branches separately.
 depends: [game-factory-handbook (bgf needs a sibling checkout or BGF_HANDBOOK), game-skills (factory skills are copied there)]
 ---
 
@@ -11,7 +11,7 @@ Previous checkpoint (2026-12-20, main @ `27ff1fc`) is in git history: `git show 
 ## State
 
 - `origin/main` @ `4183bbd` when this was written (the commit that carries this file follows it). No open pull requests or issues. CI on that commit is green on all six test jobs (Ubuntu, Windows and macOS on Node 22 and 24). The Godot job is skipped while the repository variable `GODOT_BIN_URL` is unset.
-- Size: 147 capabilities, 53 indexed skills. Entry points: `bin/factory`, `bin/gf` (console), `bin/bgf` (bootstrap and observer).
+- Size: 147 capabilities, 54 indexed skills. Entry points: `bin/factory`, `bin/gf` (console), `bin/bgf` (bootstrap and observer).
 - Several sessions work in this repo at once. Each prepares work on its own branch in its own worktree and leaves other sessions' branches, worktrees and untracked files alone. Session notes live untracked under `.claude/checkpoints/`.
 
 ## Merged since the last checkpoint (all on main)
@@ -41,7 +41,7 @@ The handbook and game-skills were updated for the console, live controls, bgf, f
 ## Remote branches
 
 - Twelve remote branches belong to merged pull requests and sit exactly at the merged head: `codex/checkout-readiness`, `docs/game-skills`, `docs/learnings-santas-hollow`, `feature/bgf`, `feature/console-live`, `feature/factory-console`, `feature/flow-map`, `feature/level-forge`, `feature/observer-progress`, `feature/universe`, `fix/meshy-remesh-and-credits`, `hygiene/community-standard`. Safe to delete once the owner says so.
-- `docs/game-bootstrap` (three commits, 2026-12-25) was never opened as a pull request. It adds a "Game toolchain" block to `AGENTS.md` and `README.md` that points at a handbook `bootstrap/` directory and `scripts/bootstrap.mjs`; neither exists on the handbook's main, and the links use the old repository owner. Main carries the "Bootstrap first" line from #53 and #54 instead. The same branch name exists in eight sibling repos, also without pull requests. Keep or drop is the owner's call.
+- `docs/game-bootstrap` incorporates main through `37a74c7` and links the handbook CLI on its corresponding branch. The isometric builder branch includes this update.
 
 ## Evidence (2026-12-26, `4183bbd`)
 
@@ -66,3 +66,6 @@ The handbook and game-skills were updated for the console, live controls, bgf, f
 ## Next commands
 
 Resume check: `git status -sb && git fetch -q && git log --oneline -1 origin/main && npm test 2>&1 | grep -E "^ℹ (tests|fail)"`
+
+## 2026-12-25 · Isometric builder
+Added the web genre, replay search, scenario ontology generator, support.rest and indexed skill. Updated the handbook catalog docs and game-factory page. FLX Freddy uses the shared template from the genres workspace.

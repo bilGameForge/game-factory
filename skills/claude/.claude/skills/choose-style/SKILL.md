@@ -1,6 +1,6 @@
 ---
 name: choose-style
-description: Pick and apply a game style preset (pixel 8-bit, 16-bit, raycaster, low-poly 3D, isometric, ASCII, vector) with theme and palette policy. Use when: style, preset, theme, 3d, 2d, pixel.
+description: "Pick and apply a game style preset (pixel 8-bit, 16-bit, raycaster, low-poly 3D, isometric, ASCII, vector) with theme and palette policy. Use when: style, preset, theme, 3d, 2d, pixel."
 ---
 
 # Choose a style

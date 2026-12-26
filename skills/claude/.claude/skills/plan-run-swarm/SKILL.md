@@ -1,6 +1,6 @@
 ---
 name: plan-run-swarm
-description: Plan an agent swarm for a game or tool: contract first, disjoint file ownership, one SWARM.md manifest, generated prompt files, waves under a concurrency cap. Use when: swarm, parallel agents, orchestrate, manifest, plan agents, agents.
+description: "Plan an agent swarm for a game or tool: contract first, disjoint file ownership, one SWARM.md manifest, generated prompt files, waves under a concurrency cap. Use when: swarm, parallel agents, orchestrate, manifest, plan agents, agents."
 ---
 
 # Plan and run a swarm

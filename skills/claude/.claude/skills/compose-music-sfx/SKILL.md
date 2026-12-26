@@ -1,6 +1,6 @@
 ---
 name: compose-music-sfx
-description: Compose chiptune music and sound effects with audio-kit: recipe tables, tracker songs, offline WAV render, jingles and a soundtrack map. Use when: music, sfx, sound, audio, song, soundtrack.
+description: "Compose chiptune music and sound effects with audio-kit: recipe tables, tracker songs, offline WAV render, jingles and a soundtrack map. Use when: music, sfx, sound, audio, song, soundtrack."
 ---
 
 # Music and SFX
