@@ -52,3 +52,25 @@ Add `{name, summary, inputSchema, outputSchema, handler}` to a `factory-core/<ar
 ## Keep the Game Factory Handbook current
 
 This repo is part of the Game Factory ecosystem, documented in the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook). When you change this repo's **purpose, CLI or entry points, status (for example released, published, renamed, made private), or its integration with other ecosystem repos**, update this repo's page in the handbook (`handbook/02-repos/<repo-id>.md`) and its entry in `catalog/repos.json`, in the same working session, and note it in your checkpoint. If you cannot edit the handbook from here, write the needed change in your checkpoint or hand-off under "Handbook update needed" so the orchestrator applies it. New repos: add a catalog entry, a page, and the README backlink (see the handbook's `docs/BACKLINK.md`). Never put secrets, build-host names or home-directory paths in handbook pages.
+
+<!-- game-factory-handbook:start -->
+## Game toolchain
+
+Use the [handbook bootstrap](https://github.com/bilGameForge/game-factory-handbook/tree/main/bootstrap) to find related tools.
+From the parent of the handbook and factory checkouts, run the following command.
+`node game-factory-handbook/scripts/bootstrap.mjs status --repo game-factory`.
+Run the commands below inside `game-factory`. Preserve local project instructions.
+
+### Start a Godot game
+
+From this checkout with Git and Node.js 22+, run the prerequisite check and ask the factory for tools that fit your game.
+
+```sh
+scripts/bootstrap.sh --json
+bin/factory guide route "Godot 4 side-scroller with existing sprites" --json
+```
+
+For a new project only, choose an unused directory and run `scripts/bootstrap.sh --new ../my-game "My Game" --godot`. The script defaults to web without that flag. For an existing game, preserve its source artwork and run `bin/factory test ../my-game` once its factory test harness is in place.
+
+Agents should inspect `bin/factory capabilities --json`, check each response's `ok` and `error`, and review `next` before acting. Use `audio-build-subsys` for sound effects and `ai-audio-pipeline` for Godot music integration.
+<!-- game-factory-handbook:end -->
