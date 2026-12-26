@@ -3,6 +3,7 @@
 > **Bootstrap first.** Before using Game Factory tools in any game, read the [Game Factory Handbook](https://github.com/bilGameForge/game-factory-handbook#readme) and its [agent instructions](https://github.com/bilGameForge/game-factory-handbook/blob/main/AGENTS.md). Use its catalog to select tools, then follow the local setup instructions.
 
 ## Factory Console
+For an active checkout, use `bin/bgf PATH` with a private plan and read-only source observation. Use `bin/bgf new DIR "Title"` only for fresh destinations.
 
 Run `bin/gf serve --project examples/console` for the [local dashboard](http://127.0.0.1:8420). Read the [console guide](docs/CONSOLE.md) before scanning or launching. Store intent in the game's design/project.json, track observed work with FLX, and run `bin/gf design validate --project GAME` before a handoff. Keep inventory reports private. Builds and emulator commands preview by default.
 

@@ -18,6 +18,7 @@ kits: []
 
 4. For approved edits use `--control-file` outside the project. Restrict trusted workers with `--allow-job`, reopen stale plans and verify completion before retrying. See docs/CONSOLE.md.
 
+For active work use `bgf PATH` or `bgf OWNER/REPO`. Check Assets and Pipeline, keep planning edits private and coordinate with the owner before publishing. Only validation is enabled by default.
 ## Gotchas
 A missing remote can mean limited access. Ahead and behind counts reflect fetched refs. An absent event is unknown. Never publish private inventory in a public issue.
 

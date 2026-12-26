@@ -107,3 +107,33 @@ Open the generated key file privately and paste it into Unlock controls. Use Edi
 For real jobs provide trusted absolute executables. A worker gets the task ID and absolute plan path in the project directory. A builder receives the target ID instead of the task ID. Restrict IDs with repeated `--allow-job` flags. Without a list all applicable plan IDs are eligible. Only one job runs at once. Cancel signals the direct child. Wrappers must manage descendants, enforce approvals and cost limits, and treat every plan value as untrusted data. History is local to this process.
 
 Register a trusted emulator with `--emulator mgba=/absolute/path/to/mgba` and select Watch on an existing artifact. For CLI watch use `bin/gf run --project GAME --target retro-gba --profile dev --execute --watch --executable /absolute/path/to/mgba`. Set factory and station on the target for external FLX completion events. A successful matching build with a changed, nonempty artifact within budget triggers a restart of the session's child. Publish artifacts atomically before reporting success. Failed builds keep the current process. Reload loses unsaved emulator state.
+
+## Bootstrap with bgf
+
+Use Node 22+ on Unix. Clone game-factory and game-factory-handbook side by side or set BGF_HANDBOOK to the handbook root. Read its README and AGENTS first. From the Factory root run the following with a user bin directory on PATH.
+
+```sh
+mkdir -p ~/.local/bin
+ln -s "$PWD/bin/bgf" ~/.local/bin/bgf
+bgf ./existing-game --status
+bgf ./existing-game --port 8421
+# Alternatively, use authenticated GitHub CLI for a private shallow clone
+bgf OWNER/REPO
+bgf https://github.com/OWNER/REPO --plan
+```
+
+Existing paths take precedence. Prefix relative paths with ./ to prevent a missing directory being interpreted as GitHub coordinates. Remote clones are reused without automatic pulls. Read the source path in --status and refresh the clone yourself when appropriate.
+
+The listener prints its loopback URL, key filename and private plan path. Open Assets for live source timestamps and asset index counts, Pipeline for FLX and Repositories to check the observed checkout. The source stays untouched. The observer reads named files and bounded events on requests. It never installs dependencies or runs source scripts. A game design/project.json seeds the private plan once. If absent, start with a validation task. Keep private state (default ~/.local/state/bgf, override BGF_HOME) outside the game. Reopening the same canonical path retains edits. Review and reconcile changes with the game owner before copying anything back.
+
+Unlock with the private key and use Edit plan to add tasks and owners. Dispatch task.validate in Work queue or run `bgf ./existing-game --dispatch task.validate` for an independent offline check. A custom `--worker /absolute/path --allow-job task.id` replaces the default worker. It receives the task ID and private plan path with the private workspace as its working directory. Use trusted wrappers that enforce cost and approval policy. CLI dispatch has its own process and history. Avoid concurrent dispatch against the same resource.
+
+### Scaffold a new repository
+
+```sh
+bgf new ./lantern "Lantern"
+bgf new ./lantern-3d "Lantern 3D" --godot
+bgf ./lantern
+```
+
+The parent must exist and the destination must be new. Factory initializes local Git and generates the native layout (web src/ and test/ or Godot game/ and game/tests/), docs/GAME-PLAN.md, spec/README.md, assets/README.md and design/project.json. No remote is created. Use factory new directly for genre, language or kit options.

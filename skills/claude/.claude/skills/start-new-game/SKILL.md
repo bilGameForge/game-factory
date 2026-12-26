@@ -16,6 +16,7 @@ You have a game idea and no repo yet, or an empty repo that should get the facto
 5. `cd <dir> && npm test && npm start` (serves on port 4781).
 
 ## Commands
+- `bgf new ./game "Title"` adds a brief, spec, assets notes and design plan to a fresh web scaffold. Append `--godot` for Godot. Use `bgf ./game` for isolated planning. Never scaffold over active work.
 - `bin/factory new ~/src/fun/mygame "My Game" --web`
 - `factory guide check ~/src/fun/mygame` shows what is still missing.
 

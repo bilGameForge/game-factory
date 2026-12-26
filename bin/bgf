@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+import { parseArgs } from 'node:util';
+import { homedir } from 'node:os';
+import { basename, join, resolve, sep } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { inside, load, snapshot, read } from '../factory-core/console/project.mjs';
+import { save } from '../factory-core/console/commands.mjs';
+import { Coordinator, operatorToken } from '../factory-core/console/live.mjs';
+import { server } from '../factory-core/console/surfaces.mjs';
+
+const help = `bgf PATH|OWNER/REPO|https://github.com/OWNER/REPO [--port 8421]
+bgf GAME --status | --plan | --dispatch task.validate
+bgf GAME --worker ABSOLUTE_PATH --allow-job TASK_ID [--allow-job TASK_ID ...]
+bgf new DIRECTORY "Game title" [--godot]
+Existing sources stay separate from private planning data. Open Assets for source changes.
+Requires Node 22+, sibling game-factory-handbook or BGF_HANDBOOK, and gh for GitHub.`;
+
+function bootstrap() {
+  const opts = {port:'string',worker:'string',dispatch:'string',status:'boolean',plan:'boolean',godot:'boolean',help:'boolean'};
+  const options = Object.fromEntries(Object.entries(opts).map(([name,type])=>[name,{type}]));
+  options['allow-job'] = {type:'string',multiple:true};
+  const {values:v,positionals:args} = parseArgs({options,allowPositionals:true});
+  if (v.help || !args.length) return console.log(help);
+  const handbook = resolve(process.env.BGF_HANDBOOK || join(import.meta.dirname,'../../game-factory-handbook'));
+  const catalog = JSON.parse(readFileSync(join(handbook,'catalog/repos.json'),'utf8'));
+  if (!catalog.repos.some(r=>r.id==='game-factory')) throw Error('Factory missing from handbook catalog');
+  console.error('Start here:',join(handbook,'README.md'), 'and AGENTS.md');
+  if (args[0]==='new') {
+    if (args.length!==3 || !args[2].trim()) throw Error('Expected new DIRECTORY "Game title"');
+    const dir = resolve(args[1]);
+    mkdirSync(dir); // Reserve a fresh directory exclusively. Never retrofit an active checkout.
+    execFileSync(process.execPath,[join(import.meta.dirname,'factory.mjs'),'new',dir,args[2],...(v.godot?[]:['--web'])],{stdio:'inherit'});
+    const files = {
+      'spec/README.md':'# Game specification\n\n## Approved decisions\n\n## Proposals and open questions\n\n## Acceptance tests\n',
+      'assets/README.md':'# Runtime assets\n\nRecord source, rights, transformations and export settings before shipping. Keep raw art separate.\n',
+      'docs/GAME-PLAN.md':'# Game plan\n\nStart with the [handbook](https://github.com/bilGameForge/game-factory-handbook). Record approved rules in [spec](../spec/README.md).\n\n## Player goal and core loop\n\n## Next playable milestone\n\n## Owners and blockers\n',
+    };
+    for (const [path,text] of Object.entries(files)) {
+      mkdirSync(join(dir,path.split('/')[0]),{recursive:true});
+      writeFileSync(join(dir,path),text,{flag:'wx'});
+    }
+    save(dir,starter(args[2]),true);
+    return console.log('Open the console with bgf',JSON.stringify(dir));
+  }
+  if (args.length!==1 || v.godot || [v.status,v.plan,v.dispatch].filter(Boolean).length>1) throw Error(help);
+  if (!!v.worker !== !!v['allow-job']) throw Error('Supply both --worker and --allow-job');
+  const port = Number(v.port ?? 8421);
+  if (!Number.isInteger(port) || port<1 || port>65535) throw Error('Invalid port');
+  const state = resolve(process.env.BGF_HOME || join(homedir(),'.local/state/bgf'));
+  let source, repo;
+  if (existsSync(args[0])) {
+    source = realpathSync(args[0]);
+    if (!statSync(source).isDirectory()) throw Error('Expected a game directory');
+  } else {
+    repo = args[0].replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/,'');
+    if (!/^[a-zA-Z0-9][a-zA-Z0-9-]*\/[a-zA-Z0-9_][\w.-]*$/.test(repo)) throw Error('Missing directory or invalid GitHub coordinates');
+    source = join(state,'clones',repo.toLowerCase());
+    if (!existsSync(source)) {
+      mkdirSync(resolve(source,'..'),{recursive:true,mode:0o700});
+      execFileSync('gh',['repo','clone','github.com/'+repo,source,'--','--depth=1'],{stdio:'inherit'});
+    }
+    if (!existsSync(join(source,'.git'))) throw Error('Incomplete cached checkout');
+    source = realpathSync(source);
+  }
+  const key = createHash('sha256').update(source).digest('hex').slice(0,20);
+  const home = join(state,'games',key), root = join(home,'plan');
+  let ancestor = home;
+  while (!existsSync(ancestor)) ancestor = resolve(ancestor,'..');
+  const physical = join(realpathSync(ancestor),home.slice(ancestor.length));
+  if (physical.startsWith(source+sep) || source===physical || source===resolve(source,'..')) throw Error('Choose BGF_HOME outside the game');
+  mkdirSync(root,{recursive:true,mode:0o700});
+  const file = inside(root,'design/project.json');
+  if (!existsSync(file)) {
+    const plan = existsSync(inside(source,'design/project.json')) ? load(source).plan :
+      starter(basename(source).replaceAll('_',' '),repo);
+    save(root,plan,true);
+  }
+  const get = () => observe(root,source);
+  if (v.status) return console.log(JSON.stringify({source,planPath:file,...get()},null,2));
+  if (v.plan) return console.log(JSON.stringify(load(root).plan,null,2));
+  const controlFile = join(home,'operator.key');
+  const control = new Coordinator(root,{token:operatorToken(root,controlFile),
+    worker:v.worker || join(import.meta.dirname,'../factory-core/console/validate-plan.mjs'),
+    allowed:v['allow-job'] || ['task.validate']});
+  if (v.dispatch) return dispatch(control,v.dispatch);
+  get();
+  const app = server(get,control);
+  app.on('error',fail);
+  app.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port+'\nWatching',source,'\nPrivate plan',file,'\nUnlock key file',controlFile));
+  for (const signal of ['SIGINT','SIGTERM']) process.once(signal,async()=>{
+    app.close(); app.closeAllConnections(); await control.close();
+  });
+}
+
+function starter(game,repo) {
+  return {version:1,game,repos:repo?[repo]:[],genres:[],styles:[],targets:[],
+    entities:[{id:'task.validate',kind:'task',name:'Validate the private plan',summary:'Review the game brief and record approved decisions separately from proposals.'}],
+    tasks:[{id:'task.validate',station:'validate',owner:'planner'}]};
+}
+
+function observe(root,source) {
+  const data = snapshot(root,source);
+  for (const file of ['README.md','docs/GAME-PLAN.md','spec/README.md','assets/index.json','assets/INDEX.md','assets/game/sprites/sprites.json','index.html','game/project.godot','design/project.json']) {
+    try {
+      const stat = statSync(inside(source,file),{throwIfNoEntry:false});
+      if (!stat?.isFile() || data.assets.some(a=>a.file===file)) continue;
+      const row = {id:'Source · '+file,file,present:true,modified:stat.mtimeMs,bytes:stat.size};
+      data.assets.push(row);
+      if (file==='assets/index.json' && stat.size<=1048576) {
+        try {
+          const index = JSON.parse(read(source,file,1048576));
+          if (Array.isArray(index.assets)) row.id += ' · '+index.assets.length+' indexed';
+        } catch { data.warnings.push('Asset index unavailable during refresh'); }
+      }
+    } catch { data.warnings.push('Skipped '+file); }
+  }
+  return {...data,inventory:[{id:basename(source),sync:'observing',role:'Read-only source',local:source}]};
+}
+
+async function dispatch(control,id) {
+  const row = control.action({action:'task',id,revision:control.view().revision});
+  await control.job.done;
+  console.log(JSON.stringify(row));
+  if (row.state!=='succeeded') process.exitCode=1;
+}
+function fail(error) { console.error('bgf:',error.message); process.exitCode=1; }
+try { await bootstrap(); } catch (error) { fail(error); }
