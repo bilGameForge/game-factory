@@ -5,16 +5,24 @@
   "kinds": [
     { "id": "action", "summary": "A verb from the action catalog (spec/ontology/actions.json); the id after action. must be a catalog action id.", "relations": ["dataAt", "shownBy"] },
     { "id": "asset", "summary": "A model, texture, sound or other library asset the game uses.", "relations": ["dataAt"] },
-    { "id": "character", "summary": "A player, NPC, enemy or boss.", "relations": ["can", "dataAt", "locatedIn", "memberOf", "shownBy", "wields"] },
+    { "id": "beat", "summary": "One story decision or encounter. Tags can identify an act or condition.", "relations": ["dataAt", "features", "locatedIn", "nextBeat", "requires", "shownBy"] },
+    { "id": "character", "summary": "A player, NPC, enemy or boss.", "relations": ["can", "dataAt", "locatedIn", "memberOf", "requires", "shownBy", "wields"] },
     { "id": "faction", "summary": "A group of characters that share loyalties.", "relations": ["dataAt", "hostileTo", "shownBy"] },
     { "id": "item", "summary": "A weapon, tool, pickup or other object that can be carried.", "relations": ["dataAt", "locatedIn", "shownBy"] },
+    { "id": "loop", "summary": "A repeatable player goal, action, feedback and progression cycle.", "relations": ["dataAt", "locatedIn", "requires", "usesAction"] },
     { "id": "move", "summary": "A concrete move or attack definition in a module (combat3d move, fighter2d normal, ai3d move).", "relations": ["dataAt", "implements", "shownBy"] },
-    { "id": "place", "summary": "A level, district, room or other location.", "relations": ["dataAt", "locatedIn", "shownBy"] },
-    { "id": "status", "summary": "A timed condition such as poison, slow or stun.", "relations": ["dataAt", "shownBy"] }
+    { "id": "place", "summary": "A level, district, room or other location.", "relations": ["dataAt", "leadsTo", "locatedIn", "requires", "shownBy"] },
+    { "id": "status", "summary": "A timed condition such as poison, slow or stun.", "relations": ["dataAt", "shownBy"] },
+    { "id": "task", "summary": "Planned work linked to a pipeline station.", "relations": ["dataAt", "requires"] }
   ],
   "relations": [
     { "id": "can", "summary": "A character can perform an action.", "from": ["character"], "to": ["action"] },
     { "id": "dataAt", "summary": "Where the entity's data lives: a project-relative path string.", "from": ["*"], "to": "path" },
+    { "id": "features", "summary": "Cast appearing in this beat.", "from": ["beat"], "to": ["character"] },
+    { "id": "leadsTo", "summary": "Reachable next room or level.", "from": ["place"], "to": ["place"] },
+    { "id": "nextBeat", "summary": "Possible continuation of a story beat.", "from": ["beat"], "to": ["beat"] },
+    { "id": "requires", "summary": "Asset or work needed for delivery.", "from": ["beat", "character", "place", "loop", "task"], "to": ["asset", "task"] },
+    { "id": "usesAction", "summary": "Player verbs in a gameplay loop.", "from": ["loop"], "to": ["action"] },
     { "id": "hostileTo", "summary": "A faction is hostile to another faction (directional).", "from": ["faction"], "to": ["faction"] },
     { "id": "implements", "summary": "A move realises an action.", "from": ["move"], "to": ["action"] },
     { "id": "locatedIn", "summary": "A character, item or place is inside a place.", "from": ["character", "item", "place"], "to": ["place"] },

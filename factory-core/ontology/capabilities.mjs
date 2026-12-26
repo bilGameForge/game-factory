@@ -1,3 +1,4 @@
+import { checkDesign } from '../console/design.mjs';
 // ontology.validate / ontology.actions. Library: ./ontology.mjs. Data: spec/ontology/*.json. Docs: docs/ONTOLOGY.md.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -17,6 +18,9 @@ const readJSON = (abs, label) => {
 const bundled = (rel) => readJSON(resolve(ROOT, rel), rel);
 
 export function registerOntology(r) {
+  r.register({ name: "design.validate", summary: "Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files.",
+    inputSchema: obj({ plan: { type: "object" } }, ["plan"]), outputSchema: out,
+    handler: wrap(async ({ plan }) => ok(checkDesign(plan))) });
   r.register({ name: 'ontology.actions', summary: 'Return the game-agnostic action catalog (spec/ontology/actions.json): categories and actions with status implemented|partial|gap and the modules that implement each. Filter by category and/or status.',
     inputSchema: obj({ category: { type: 'string', description: 'only this category id (movement, offense, defense, reaction, interaction, support, building, ai)' }, status: { enum: ['implemented', 'partial', 'gap'] } }), outputSchema: out,
     handler: wrap(async (i) => {

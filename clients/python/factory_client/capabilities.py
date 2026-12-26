@@ -94,6 +94,10 @@ class Capabilities:
         """combat3d.validate: Validate combat3d fighter definitions (moves, hitboxes, hurtboxes, block, statuses): JSON-schema shape plus semantic checks (frame ordering, windows inside the move, cancel targets exist, status ids known, reachability warnings)."""
         return self.call("combat3d.validate", {"fighters": fighters, "input": input, "project": project})
 
+    def design_validate(self, *, plan: dict):
+        """design.validate: Check a design/project.json plan, ontology links, FLX task bindings and target profiles without reading project files."""
+        return self.call("design.validate", {"plan": plan})
+
     def dialog_export(self, *, format: str, dialog: dict | None = None, file: str | None = None, lang: str | None = None, out: str | None = None, overwrite: bool | None = None, project: str | None = None):
         """dialog.export: Export every localisable string of a dialog/v1 conversation as CSV (key, kind, speaker, voice, text, translation, notes) or a PO template (msgctxt = key). Keys: <dialogId>.<nodeId> for lines (also the voice-line key), <dialogId>.<nodeId>.<i> for choices, <dialogId>.barks.<key>.<i> for barks. Returns the content; with out writes it inside the project."""
         return self.call("dialog.export", {"format": format, "dialog": dialog, "file": file, "lang": lang, "out": out, "overwrite": overwrite, "project": project})
@@ -221,6 +225,30 @@ class Capabilities:
     def level3d_validate(self, *, checkAssets: bool | None = None, deep: bool | None = None, file: str | None = None, level: dict | None = None, locomotion: dict | None = None, project: str | None = None, refs: dict | None = None):
         """level3d.validate: Validate a 3D level JSON: structure and references (spawns, triggers, hazards, checkpoints, arena), spawns standing on ground, every spawn/pickup/checkpoint reachable from a player spawn over the baked nav grid, boss arena bounds closed (except listed gates). Returns errors/warnings with JSON paths plus the deterministic bake hash."""
         return self.call("level3d.validate", {"checkAssets": checkAssets, "deep": deep, "file": file, "level": level, "locomotion": locomotion, "project": project, "refs": refs})
+
+    def levelforge_approve(self, *, by: str, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.approve: Record that a named person played a draft and said yes: re-checks it and moves it from drafts to the approved levels. Never call it on your own judgment."""
+        return self.call("levelforge.approve", {"by": by, "file": file, "adapter": adapter, "project": project})
+
+    def levelforge_check(self, *, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.check: Is a 2D side-view level playable and fair? Shape, art, geometry and pacing rules, then the game's own bots. Runs the project's level forge adapter."""
+        return self.call("levelforge.check", {"file": file, "adapter": adapter, "project": project})
+
+    def levelforge_finish(self, *, file: str, adapter: str | None = None, project: str | None = None):
+        """levelforge.finish: Complete and check a hand or skill written draft; only a passing level is saved, to the adapter's drafts directory."""
+        return self.call("levelforge.finish", {"file": file, "adapter": adapter, "project": project})
+
+    def levelforge_kit(self, *, adapter: str | None = None, project: str | None = None):
+        """levelforge.kit: What a draft writer needs: the game's parts, the checker's rules and the draft JSON Schema, from the project's level forge adapter."""
+        return self.call("levelforge.kit", {"adapter": adapter, "project": project})
+
+    def levelforge_new(self, *, brief: str, adapter: str | None = None, maxUsd: float | None = None, model: str | None = None, project: str | None = None, tries: int | None = None, yes: bool | None = None):
+        """levelforge.new: PAID: ask Claude Code to draft a level from a description, check it and repair it (spends your Claude usage). Confirm-first: without yes:true it only returns the plan and the most it may cost."""
+        return self.call("levelforge.new", {"brief": brief, "adapter": adapter, "maxUsd": maxUsd, "model": model, "project": project, "tries": tries, "yes": yes})
+
+    def levelforge_seed(self, *, seed: int, adapter: str | None = None, count: int | None = None, options: dict | None = None, project: str | None = None):
+        """levelforge.seed: Seeded levels with no model: the same seed and options give the same level. Passing ones are saved as drafts."""
+        return self.call("levelforge.seed", {"seed": seed, "adapter": adapter, "count": count, "options": options, "project": project})
 
     def library_add(self, *, library: str, allowDuplicate: bool | None = None, author: str | None = None, files: list | None = None, from_: dict | None = None, license: str | None = None, tags: list[str] | None = None, types: list[str] | None = None, update: bool | None = None):
         """library.add: Import assets into a library from a game project (adapter pixbuf-web: sprites, characters, tilesets, fx, sfx, songs, tagged style:<id>) and/or plain files; writes descriptors and previews, regenerates the index. Existing assets with different content need update:true (patch version bump)."""

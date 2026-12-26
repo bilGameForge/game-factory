@@ -2,6 +2,14 @@
 
 The factory runs code and writes files on your machine. It has no sandbox. This page says what it does and does not protect.
 
+## Security reporting
+
+Report vulnerabilities privately. Use **Security → Report a vulnerability** in the affected repository. If unavailable, contact a maintainer through an established private channel.
+
+Do not post exploit details, credentials or sensitive logs in issues, pull requests or discussions. Include the affected revision, expected and observed behavior, impact and the smallest safe reproduction. Redact identifying data and use synthetic inputs.
+
+Maintainers should acknowledge the report privately, assess affected versions, coordinate a fix and agree on disclosure timing before publishing details.
+
 ## Trust
 - **CLI** (`bin/factory ...`) is your own shell. It is never restricted.
 - **HTTP** (`factory serve`) binds `127.0.0.1` only and checks the `Host` header (blocks DNS rebinding). Any local process can still call it unless you set a token.
@@ -34,3 +42,7 @@ With none of these set, behaviour is unchanged (no jail). If an agent that reads
 - `net` capabilities (Meshy, registry, library publish) send data to the hosts they name. `meshy.*` only accepts `MESHY_*` key variables and the Meshy API host or loopback.
 - Meshy MCP server: the API key lives only in `~/.meshy-api-key.env` (mode 600, one line), loaded by a wrapper script; never pass it with `claude mcp add --env`. `meshy.mcp-doctor` (read) checks the file's owner, mode, symlink status and format and reports only pass/fail, never the key. `meshy.mcp-intake` (write) refuses symlinks that leave the output dir, file names with path separators and GLBs over 200 MB. See `docs/MESHY-MCP.md`.
 - No auth beyond the optional bearer token; no accounts; no remote hosting.
+
+## Console trust boundary
+
+The loopback dashboard defaults to read-only. Adding `--control-file` enables authenticated same-origin POST controls. Keep this owner-only file outside the project. Anyone with the key can edit the plan and invoke configured jobs. Restart with a fresh file to rotate access. Anyone with access to that listener can see the selected plan and supplied inventory. Use a trusted session. Keep scans out of shared folders. Scan only trusted workspaces as Git operations can invoke configured helpers. Do not bind the viewer publicly. For build or launch, review the artifact, operator-supplied executable, PATH and inherited environment. The console does not sandbox external programs.
