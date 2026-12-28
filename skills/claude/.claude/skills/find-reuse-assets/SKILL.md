@@ -6,6 +6,9 @@ description: "Find and reuse sprites, tilesets, sfx, songs and code kits from as
 # Find and reuse assets
 
 ## Steps
+
+Before paid Meshy or Tripo work, check the local vault and confirm spending authority. Configured Factory Meshy and Pipeline Tripo submissions pause on possible reuse or unavailable checks. Inspect digest prefixes with `bgf vault search PREFIX`. Recover existing jobs or reuse compatible licensed assets first. Use `BGF_VAULT_REVIEWED=1` only for a reviewed, authorized submission. Never persist it or retry automatically.
+
 Before paid model work, run `bgf vault index PATH` on local models and `bgf vault search "description"`. Check exact bytes with `bgf vault lookup --path FILE` or saved outputs with `bgf vault lookup --provider meshy --id TASK_ID` (also tripo). Verify rights and rig compatibility. Use `bgf vault sync --provider meshy --id TASK_ID` for an accessible prior job. Missing or expired results require review before spending. See docs/CONSOLE.md.
 
 1. Register a source once: `registry.add {source: "owner/repo@ref" | "./local/path"}`, then `registry.refresh {}` (offline-safe: searches work from the cache).

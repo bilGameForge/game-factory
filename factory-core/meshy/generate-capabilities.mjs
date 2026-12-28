@@ -1,7 +1,9 @@
 // meshy.generate / meshy.status / meshy.fetch: online Meshy API jobs. dryRun defaults TRUE (no network, no key needed).
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve, join, extname } from 'node:path';
+import { isAbsolute, relative, resolve, join, extname, basename } from 'node:path';
 import { ok, fail } from '../registry.mjs';
+import { createHash } from 'node:crypto';
+import { vaultRefusal } from './vault-guard.mjs';
 import * as G from './generate-lib.mjs';
 
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
@@ -26,12 +28,14 @@ export function registerMeshyGenerate(r) {
         const project = resolve(i.project || '.'), outDir = resolve(project, i.out || 'assets/meshy');
         if (!inside(project, outDir)) return fail('BAD_INPUT', `out must be inside the project dir (${project})`);
         const inp = { ...i };
+        let image;
         if (i.imagePath) {
           const p = resolve(project, i.imagePath);
           if (!inside(project, p) || !existsSync(p) || !statSync(p).isFile()) return fail('BAD_INPUT', 'imagePath must be an existing file inside the project');
           const ext = extname(p).toLowerCase(), mime = ext === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(ext) ? 'image/jpeg' : null;
           if (!mime) return fail('BAD_INPUT', 'imagePath must be .png/.jpg');
-          inp.imageDataUri = `data:${mime};base64,${readFileSync(p).toString('base64')}`;
+          image = readFileSync(p);
+          inp.imageDataUri = `data:${mime};base64,${image.toString('base64')}`;
         }
         const req = G.buildRequest(inp), dryRun = i.dryRun !== false;
         const base = G.assertBaseUrl(i.baseUrl); // RN-03: reject non-Meshy / non-loopback hosts even on dryRun
@@ -41,6 +45,14 @@ export function registerMeshyGenerate(r) {
         if (i.maxCredits === undefined) return fail('BAD_INPUT', 'maxCredits is required for a real run', estimate);
         if (req.estimatedCredits > i.maxCredits) return fail('BAD_INPUT', `estimated ${req.estimatedCredits} credits exceeds maxCredits ${i.maxCredits}`, estimate);
         const key = G.keyFrom(i.keyEnv);
+        if (image && i.task === 'image-to-3d' && !i.imageUrl)
+          inp.image_sha256 = createHash('sha256').update(image).digest('hex');
+        const refusal = vaultRefusal({
+          prompt: i.prompt, task_id: i.inputTaskId || i.previewTaskId || i.rigTaskId,
+          name: inp.image_sha256 ? basename(i.imagePath, extname(i.imagePath)) : undefined,
+          image_sha256: inp.image_sha256,
+        });
+        if (refusal) return fail('BAD_INPUT', refusal, estimate);
         const res = await G.run(inp, { outDir, key, req });
         return ok({ ...res, ...estimate }, res.status === 'SUCCEEDED' ? [`meshy.import {input:"${relative(project, res.glb)}"}`] : [`meshy.status {task:"${i.task}", taskId:"${res.jobId}"}`]);
       } catch (e) { return fail(code(e), e.message, e.details); }

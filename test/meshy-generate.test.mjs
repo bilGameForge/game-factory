@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { mkdtempSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildRegistry } from '../factory-core/index.mjs';
 
 const SCRATCH = process.env.FACTORY_TEST_TMP || (existsSync('/datanapps/claude-tmp') ? '/datanapps/claude-tmp' : tmpdir());
 const tmp = () => mkdtempSync(join(existsSync(SCRATCH) ? SCRATCH : tmpdir(), 'fmgen-'));
+// Keep loopback tests independent of the developer's private Model Vault.
+process.env.HOME = tmp();
+delete process.env.BGF_VAULT_HOME;
+delete process.env.BGF_VAULT_REVIEWED;
 const reg = buildRegistry(), call = (n, i) => reg.call(n, i);
 const KEY = 'msy_test_SECRET_123';
 
@@ -40,6 +44,37 @@ test('dryRun is default: no network, no key, returns request and estimate', asyn
   assert.equal(r.data.request.body.prompt, 'a knight');
   const a = await call('meshy.generate', { task: 'animate', rigTaskId: 'r', actionIds: [1, 2, 3] });
   assert.equal(a.data.estimatedCredits, 9);
+});
+test('Model Vault checks before a POST, fails closed, and keeps credits gated', { skip: process.platform === 'win32' }, async t => {
+  const m = await mock(), project = tmp(), repo = tmp();
+  t.after(() => { m.close(); delete process.env.BGF_VAULT_HOME; delete process.env.BGF_VAULT_REVIEWED; delete process.env.BGF_UNIVERSE; });
+  process.env.BGF_VAULT_HOME = tmp();
+  process.env.BGF_UNIVERSE = repo;
+  process.env.MESHY_TEST_KEY = KEY;
+  const base = { project, task: 'image-to-3d', imagePath: 'knight.png', dryRun: false, maxCredits: 30, wait: false, baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY' };
+  writeFileSync(join(project, 'knight.png'), 'abc');
+  assert.equal((await call('meshy.generate', base)).error.code, 'BAD_INPUT');
+  writeFileSync(join(repo, 'vault'), `
+import json, os, sys
+assert sys.argv[1] == "preflight"
+assert "MESHY_TEST_KEY" not in os.environ
+assert json.load(sys.stdin) == {"name":"knight", "provider":"meshy", "image_sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}
+print(json.dumps({"matches":["abc12345"]}))
+sys.exit(3)
+`);
+  const refused = await call('meshy.generate', base);
+  assert.equal(refused.error.code, 'BAD_INPUT');
+  assert.match(refused.error.message, /abc12345/);
+  assert.equal(m.log.length, 0);
+  process.env.BGF_VAULT_REVIEWED = '1';
+  assert.equal((await call('meshy.generate', { ...base, maxCredits: 1 })).error.code, 'BAD_INPUT');
+  assert.ok((await call('meshy.generate', base)).ok);
+  delete process.env.BGF_VAULT_REVIEWED;
+  writeFileSync(join(repo, 'vault'), 'print(\'{"matches":[]}\')');
+  assert.ok((await call('meshy.generate', base)).ok);
+  assert.equal(m.log.length, 2);
+  const prov = JSON.parse(readFileSync(join(project, 'assets/meshy/task1.meshy.json'), 'utf8'));
+  assert.equal(prov.image_sha256, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 test('real run refuses without maxCredits, over budget, or without key', async () => {
   const m = await mock(); process.env.MESHY_TEST_KEY = KEY;
