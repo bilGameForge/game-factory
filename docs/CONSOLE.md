@@ -158,3 +158,18 @@ bgf ./game --report task.art --state succeeded
 ```
 
 Report only observed states. Use queued, running, blocked, succeeded, failed or cancelled. Use a matching task ID to update an unbound or unknown private task. These self-reports have no execution authority. Pipeline merges recent source FLX with private FLX under the private plan directory in .flx/events/bgf.jsonl. It shows up to 100 events. Keep logs private. The reader is bounded, but the append-only log grows over time. Archive it with the observer stopped.
+
+### Model Vault
+
+Clone [game-universe](https://github.com/bilGameForge/game-universe) beside Factory and the handbook on Linux or macOS. Use Python 3.10+ and [the vault guide](https://github.com/bilGameForge/game-universe/blob/main/docs/VAULT.md). BGF_UNIVERSE can point to an alternative trusted checkout.
+
+```sh
+bgf vault index ./games ./exports
+bgf vault inventory
+bgf vault search "animated cat"
+bgf vault lookup --provider tripo --id TASK_ID
+bgf vault verify
+bgf vault serve
+```
+
+Check [local models](http://127.0.0.1:8423/) before submitting paid work. Review available task history with `bgf vault scan --provider meshy` or `--provider tripo`. Use sync to retrieve available artifacts, jobs to review retention and archive for a managed local copy. The vault has no generation commands. Export a graph and connect it to your Universe when the associations are ready.

@@ -82,3 +82,13 @@ test('agent reporting persists in the sidecar and never writes game events',t=>{
   assert.equal(data.tasks[0].state,'blocked');
   assert.deepEqual(readdirSync(game),[]);
 });
+
+test('bgf vault forwards private paths, flags and errors without shell expansion',{skip:process.platform==='win32'},t=>{
+  const {base,env,run}=fixture(t);
+  env.BGF_UNIVERSE=base;
+  writeFileSync(join(base,'vault'),'import sys, json\nprint(json.dumps(sys.argv[1:]))\nsys.exit(3 if "invalid" in sys.argv else 0)\n');
+  const result=run('vault','search','knight $(never-run)','--home',join(base,'my models'));
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),['search','knight $(never-run)','--home',join(base,'my models')]);
+  assert.equal(run('vault','invalid').status,3);
+});
