@@ -6,6 +6,8 @@ description: "Find and reuse sprites, tilesets, sfx, songs and code kits from as
 # Find and reuse assets
 
 ## Steps
+Before paid model work, run `bgf vault index PATH` on local models and `bgf vault search "description"`. Check exact bytes with `bgf vault lookup --path FILE` or saved outputs with `bgf vault lookup --provider meshy --id TASK_ID` (also tripo). Verify rights and rig compatibility. Use `bgf vault sync --provider meshy --id TASK_ID` for an accessible prior job. Missing or expired results require review before spending. See docs/CONSOLE.md.
+
 1. Register a source once: `registry.add {source: "owner/repo@ref" | "./local/path"}`, then `registry.refresh {}` (offline-safe: searches work from the cache).
 2. Search: `registry.search {query: "cat sprite", type: "sprite", tag: "style:retro-8bit-sidescroller"}`; for outfit/art packs use `type: "look"` (skill `look-assets`). Inspect with `registry.show {id}`.
 3. Install: `library.install {project, registryId, assets: [ids], dryRun: true}` first, then without dryRun (add `yes` to overwrite).

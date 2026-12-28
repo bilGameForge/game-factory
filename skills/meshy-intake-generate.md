@@ -14,6 +14,8 @@ capabilities: [meshy.generate, meshy.status, meshy.fetch, meshy.mcp-doctor, mesh
 Bring Meshy models into a project: generate from text or image, poll status, import, split, map rigs and verify the resulting .glb files.
 
 ## Steps
+Before paid model work, run `bgf vault index PATH` on local models and `bgf vault search "description"`. Check exact bytes with `bgf vault lookup --path FILE` or saved outputs with `bgf vault lookup --provider meshy --id TASK_ID` (also tripo). Verify rights and rig compatibility. Use `bgf vault sync --provider meshy --id TASK_ID` for an accessible prior job. Missing or expired results require review before spending. See docs/CONSOLE.md.
+
 1. `meshy.generate {prompt|image}` starts a job (needs MESHY_API_KEY; offline/dry-run otherwise); `meshy.status {id}` polls it. If a job timed out, ran with `wait:false` or its caller crashed, `meshy.fetch {task, taskId}` downloads the finished GLB without submitting (or paying for) a new job.
 2. `meshy.import {inputs}` copies downloaded files into assets/models with provenance. Models made with the Meshy MCP server: `meshy.mcp-doctor` checks the key/wrapper setup, then `meshy.mcp-intake {dir, plan}` imports the best GLB of each output folder (docs/MESHY-MCP.md).
 3. `meshy.split` separates parts; `meshy.rig-map` maps Meshy bones to the game skeleton.
