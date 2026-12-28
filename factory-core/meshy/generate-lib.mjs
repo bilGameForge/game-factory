@@ -129,6 +129,7 @@ export async function run(i, { outDir, key, req }) {
   if (!TASK_ID_RE.test(String(jobId))) throw fail('TASK_FAILED', 'Meshy API returned an unexpected task id');
   const prov = { source: 'meshy', jobId, taskType: i.task, ...(i.mode ? { mode: i.mode } : {}), ...(i.prompt ? { prompt: i.prompt } : {}), ...(i.plan ? { plan: i.plan } : {}), estimatedCredits: req.estimatedCredits, submittedAt: new Date().toISOString() };
   mkdirSync(outDir, { recursive: true });
+  if (i.image_sha256) prov.image_sha256 = i.image_sha256;
   const provPath = join(outDir, `${jobId}.meshy.json`);
   writeFileSync(provPath, JSON.stringify(prov, null, 2) + '\n');
   if (i.wait === false) return { jobId, status: 'SUBMITTED', provenance: provPath };

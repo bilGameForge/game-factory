@@ -16,6 +16,9 @@ some stages already exist (REUSE/MODIFY) and others are new, and you want to add
 video) later without re-running or re-paying for what is built.
 
 ## Steps
+
+Before paid Meshy or Tripo work, check the local vault and confirm spending authority. Configured Factory Meshy and Pipeline Tripo submissions pause on possible reuse or unavailable checks. Inspect digest prefixes with `bgf vault search PREFIX`. Recover existing jobs or reuse compatible licensed assets first. Use `BGF_VAULT_REVIEWED=1` only for a reviewed, authorized submission. Never persist it or retry automatically.
+
 1. `pipeline.nodes {}` lists node types and their params. Write `pipeline.yaml` (schema_version 1): stages with
    `type`, `inputs` (file paths or `@stage.port`), `params`, `outputs` (export paths); gate later phases with
    `when: features.x`; fan out with `foreach: vars.list`; share stage packs with `include:`.

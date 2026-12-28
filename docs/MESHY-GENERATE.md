@@ -18,3 +18,9 @@ CLI: `bin/factory meshy generate --task text-to-3d --prompt "a knight"` (dry run
 
 ## Unverified
 Image and text credits, the remesh fields and smart-topology limits were read from docs.meshy.ai on 2026-12-22. Other paths, field names and prices are agent-reported (docs/research/MESHY-PIPELINE.md). All sit in one table, `MESHY` in `generate-lib.mjs`, which says which is which. Verify before spending. Tests never touch the real API.
+
+## Reuse before spending
+
+When a default Model Vault catalog exists or `BGF_VAULT_HOME` is set, real submissions first run the sibling game-universe vault preflight via Python 3. Use absolute paths for any custom vault home or trusted `BGF_UNIVERSE` checkout. The local query includes available prompt, source task ID, local image stem and image digest. Local image submissions retain the digest in the provenance sidecar as `image_sha256`. Remote URLs alone carry no image digest. A clear result cannot guarantee uniqueness.
+
+A candidate or unavailable preflight returns `BAD_INPUT` before submission. Check `bgf vault inventory` and search candidate hashes with `bgf vault search PREFIX`. Fix unavailable checks or reuse an existing asset where possible. After manual review and explicit authorization to spend, set `BGF_VAULT_REVIEWED=1` only for that single submission. Never persist this bypass on a server. Credit caps, key requirements and dry runs still apply. Existing task status and fetch remain available.

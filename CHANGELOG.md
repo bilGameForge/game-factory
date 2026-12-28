@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Check the local Model Vault before paid Meshy submissions. See [reuse before spending](docs/MESHY-GENERATE.md#reuse-before-spending).
 - Add bgf vault for local model reuse, remote inventory, archival and graph links.
 - Add the [isometric builder](docs/GENRE-ISOMETRIC-BUILDER.md) web genre, scenario ontology, winning replay and indexed factory skill.
 - Docs: `docs/LEARNINGS-EMMAUS-TRAIL.md`, learnings from a zero-dependency TypeScript trail-survival sim built by a parallel swarm (single contract file, closed id lists, headless engine with a declarative view, bot-driven balance, checks that must not report OK on nothing, three-size browser smoke run).
