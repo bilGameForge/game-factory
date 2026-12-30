@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Fix the Model Vault check blocking every refine, rig and animate of a cataloged job, and every image or rig submission by URL.
 - Check the local Model Vault before paid Meshy submissions. See [reuse before spending](docs/MESHY-GENERATE.md#reuse-before-spending).
 - Add bgf vault for local model reuse, remote inventory, archival and graph links.
 - Add the [isometric builder](docs/GENRE-ISOMETRIC-BUILDER.md) web genre, scenario ontology, winning replay and indexed factory skill.

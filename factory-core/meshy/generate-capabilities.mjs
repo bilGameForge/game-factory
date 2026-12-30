@@ -1,9 +1,8 @@
 // meshy.generate / meshy.status / meshy.fetch: online Meshy API jobs. dryRun defaults TRUE (no network, no key needed).
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { isAbsolute, relative, resolve, join, extname, basename } from 'node:path';
+import { isAbsolute, relative, resolve, join, extname } from 'node:path';
 import { ok, fail } from '../registry.mjs';
-import { createHash } from 'node:crypto';
-import { vaultRefusal } from './vault-guard.mjs';
+import { imageQuery, vaultRefusal } from './vault-guard.mjs';
 import * as G from './generate-lib.mjs';
 
 const out = { type: 'object', required: ['ok', 'data', 'error', 'next'], properties: { ok: { type: 'boolean' }, data: {}, error: { type: ['object', 'null'] }, next: { type: 'array', items: { type: 'string' } } } };
@@ -45,13 +44,10 @@ export function registerMeshyGenerate(r) {
         if (i.maxCredits === undefined) return fail('BAD_INPUT', 'maxCredits is required for a real run', estimate);
         if (req.estimatedCredits > i.maxCredits) return fail('BAD_INPUT', `estimated ${req.estimatedCredits} credits exceeds maxCredits ${i.maxCredits}`, estimate);
         const key = G.keyFrom(i.keyEnv);
-        if (image && i.task === 'image-to-3d' && !i.imageUrl)
-          inp.image_sha256 = createHash('sha256').update(image).digest('hex');
-        const refusal = vaultRefusal({
-          prompt: i.prompt, task_id: i.inputTaskId || i.previewTaskId || i.rigTaskId,
-          name: inp.image_sha256 ? basename(i.imagePath, extname(i.imagePath)) : undefined,
-          image_sha256: inp.image_sha256,
-        });
+        // Only new models can duplicate a vault entry. Refine, rig and animate build on a job that may well be in it.
+        const query = i.task === 'image-to-3d' ? imageQuery(i, image) : i.task === 'text-to-3d' && i.mode !== 'refine' ? { prompt: i.prompt } : null;
+        if (query?.image_sha256) inp.image_sha256 = query.image_sha256;
+        const refusal = query && vaultRefusal(query);
         if (refusal) return fail('BAD_INPUT', refusal, estimate);
         const res = await G.run(inp, { outDir, key, req });
         return ok({ ...res, ...estimate }, res.status === 'SUCCEEDED' ? [`meshy.import {input:"${relative(project, res.glb)}"}`] : [`meshy.status {task:"${i.task}", taskId:"${res.jobId}"}`]);
