@@ -76,6 +76,42 @@ sys.exit(3)
   const prov = JSON.parse(readFileSync(join(project, 'assets/meshy/task1.meshy.json'), 'utf8'));
   assert.equal(prov.image_sha256, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
+test('Model Vault checks new models only: follow-up tasks and URL inputs are not blocked', { skip: process.platform === 'win32' }, async t => {
+  const m = await mock(), project = tmp(), repo = tmp();
+  t.after(() => { m.close(); delete process.env.BGF_VAULT_HOME; delete process.env.BGF_UNIVERSE; });
+  process.env.BGF_VAULT_HOME = tmp();
+  process.env.BGF_UNIVERSE = repo;
+  process.env.MESHY_TEST_KEY = KEY;
+  // Like the real preflight: a cataloged job "previous" and image "knight", and an error when there is nothing to search.
+  writeFileSync(join(repo, 'vault'), `
+import json, sys
+q = json.load(sys.stdin)
+assert q.pop("provider") == "meshy"
+if not any(q.values()): sys.exit(1)
+hit = q.get("task_id") == "previous" or q.get("name") == "black knight" or q.get("prompt") == "silver shield" or q.get("image_sha256", "").startswith("ba7816bf")
+print(json.dumps({"matches": ["abc12345"] if hit else []}))
+sys.exit(3 if hit else 0)
+`);
+  const run = x => call('meshy.generate', { project, dryRun: false, maxCredits: 50, wait: false, baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', ...x });
+  const allowed = [
+    { task: 'text-to-3d', mode: 'refine', previewTaskId: 'previous' },
+    { task: 'rig', inputTaskId: 'previous' },
+    { task: 'rig', modelUrl: 'https://example.com/m.glb' },
+    { task: 'animate', rigTaskId: 'previous', actionId: 1 },
+    { task: 'image-to-3d', imageUrl: 'https://example.com/barrel.png?sig=1' },
+    { task: 'text-to-3d', prompt: 'wooden barrel' },
+  ];
+  for (const x of allowed) { const r = await run(x); assert.ok(r.ok, `${JSON.stringify(x)}: ${r.error?.message}`); }
+  assert.equal(m.log.length, allowed.length);
+  const refused = [
+    [{ task: 'text-to-3d', prompt: 'silver shield' }, /abc12345/],
+    [{ task: 'image-to-3d', imageUrl: 'https://example.com/a/black%20knight.png' }, /abc12345/],
+    [{ task: 'image-to-3d', imageUrl: 'data:image/png;base64,YWJj' }, /abc12345/],
+    [{ task: 'image-to-3d', imageUrl: 'https://example.com/' }, /nothing to search/],
+  ];
+  for (const [x, why] of refused) { const r = await run(x); assert.equal(r.error?.code, 'BAD_INPUT'); assert.match(r.error.message, why); }
+  assert.equal(m.log.length, allowed.length);
+});
 test('real run refuses without maxCredits, over budget, or without key', async () => {
   const m = await mock(); process.env.MESHY_TEST_KEY = KEY;
   const base = { task: 'text-to-3d', prompt: 'x', dryRun: false, baseUrl: m.base, keyEnv: 'MESHY_TEST_KEY', out: 'o', project: tmp() };
