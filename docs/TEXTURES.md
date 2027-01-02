@@ -1,12 +1,13 @@
 # Textures: fetch, weather, audit, photo to PBR
 
-`textures.fetch`, `textures.variant`, `textures.audit`, `textures.from-image` (CLI, HTTP, MCP, import). Code: `factory-core/textures/`. Presets: `factory-core/textures/presets/*.json`. Skill: `skills/photoreal-textures.md` (extends `photoreal-pbr-levels`).
+`textures.fetch`, `textures.variant`, `textures.audit`, `textures.check-tile`, `textures.from-image` (CLI, HTTP, MCP, import). Code: `factory-core/textures/`. Presets: `factory-core/textures/presets/*.json`. Skill: `skills/photoreal-textures.md` (extends `photoreal-pbr-levels`).
 
 ```
 bin/factory call textures.fetch '{"preset":"victorian-london","res":"2k","out":"assets/textures"}'
 bin/factory call textures.fetch '{"sets":[{"name":"setts","slugs":["square_cobblestone","ambientcg:PavingStones130"]}],"res":"1k","dryRun":true}'
 bin/factory call textures.variant '{"set":"assets/textures/granite_setts","kinds":["wet","grime"]}'
 bin/factory call textures.audit '{"manifest":"assets/textures/MANIFEST.json"}'
+bin/factory call textures.check-tile '{"path":"assets/art/backdrop_strip.png","axis":"x"}'
 bin/factory call textures.from-image '{"image":"ref/wall.jpg","out":"assets/textures/wall_photo","size":1024}'
 ```
 
@@ -15,6 +16,7 @@ bin/factory call textures.from-image '{"image":"ref/wall.jpg","out":"assets/text
 | `textures.fetch` | net | Node 22+, network to the known hosts |
 | `textures.variant` | write | ImageMagick (`magick` 7 or `convert` 6; `$MAGICK` overrides) |
 | `textures.audit` | read | nothing for PNG; ImageMagick to check JPEG normal maps |
+| `textures.check-tile` | read | nothing for PNG; ImageMagick for non-PNG formats |
 | `textures.from-image` | exec | ImageMagick to decode/resize (a PNG already at the target size needs nothing) |
 
 ## textures.fetch
@@ -70,6 +72,11 @@ The audit fails with `TASK_FAILED` when there are errors. The report is in `erro
 
 ### Normal convention heuristic
 A normal map baked from a height field is curl-free. With image y pointing down, an OpenGL (+Y up) map gives a negative correlation between dR/dy and dG/dx, and a DirectX map gives a positive one. The audit reports `corr`, `confidence = |corr|` and a `guess`. On Poly Haven's `nor_gl`/`nor_dx` pairs for brick_wall_10, cobblestone_floor_01, rusty_metal_02 and wood_planks at 1k, it was right 8 out of 8 times, with |corr| from 0.16 (wood) to 0.81 (cobbles). Maps are downsampled to about 512 px first, which also sharpens the signal. Hand-painted or photo-derived maps can be weak, so a result below `normalMinConfidence` is reported as unclear, and a mismatch is never an error.
+
+## textures.check-tile
+Input: `path` (image file, arbitrary/non-PoT dimensions supported), `axis` (`x|y|xy`, default `x`), `tolerance` (max border seam MAE in 0..255 channel units, default `28`).
+
+Checks wrap-around continuity on the requested axis by comparing border seam MAE against the interior adjacent-step mean and P95 MAE (`seamMae <= tolerance && seamMae <= max(interiorP95Mae * 1.45 + 6, 12)`), handling flat/zero-variance images without divide-by-zero. Fails with `TASK_FAILED` (carrying the full report in `data` and `error.details`) when `seamless` is `false`.
 
 ## textures.from-image (experimental)
 Input: `image`, `out`, `name` (default: the file name), `size` (power of two, 64 to 4096, default 1024), `tileable` (default true), `blend` (0.5), `normalStrength` (2), `overwrite`.

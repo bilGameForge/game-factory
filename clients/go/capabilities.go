@@ -1945,6 +1945,19 @@ func (c *Client) TexturesAudit(ctx context.Context, in TexturesAuditInput) (*Env
 	return c.Call(ctx, "textures.audit", in)
 }
 
+// TexturesCheckTileInput is the input of textures.check-tile.
+type TexturesCheckTileInput struct {
+	Path      string   `json:"path"`                // image file to check (png, jpg, tga, tiff, webp, bmp)
+	Axis      *string  `json:"axis,omitempty"`      // wrap axis to check (default x)
+	Project   *string  `json:"project,omitempty"`   // base dir for relative paths (default .)
+	Tolerance *float64 `json:"tolerance,omitempty"` // max border seam MAE in 0..255 channel units (default 28)
+}
+
+// TexturesCheckTile calls textures.check-tile: Check wrap-around seam continuity of a 2D strip or tile image (arbitrary non-PoT dimensions supported) on axis x (horizontal strip), y (vertical strip), or xy (full tile). Compares border seam MAE against interior P95 adjacent-step MAE. Pure JS for PNG; ImageMagick for other formats. Fails with TASK_FAILED when seamless is false.
+func (c *Client) TexturesCheckTile(ctx context.Context, in TexturesCheckTileInput) (*Envelope, error) {
+	return c.Call(ctx, "textures.check-tile", in)
+}
+
 // TexturesFetchInput is the input of textures.fetch.
 type TexturesFetchInput struct {
 	DryRun  *bool    `json:"dryRun,omitempty"`  // resolve slugs through the APIs and report what would be downloaded; writes nothing

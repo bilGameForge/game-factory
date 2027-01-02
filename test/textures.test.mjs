@@ -14,6 +14,7 @@ import { createPolicy } from '../factory-core/policy.mjs';
 import { validate } from '../factory-core/schema.mjs';
 import { scratchDir } from '../factory-core/scratch.mjs';
 import { encodePng, decodePng, imageSize } from '../factory-core/textures/png.mjs';
+import { seamScore, seamScoreAxis, checkTileSeam } from '../factory-core/textures/from-image.mjs';
 import { findMagick } from '../factory-core/textures/magick.mjs';
 import { unzipEntries, KNOWN_HOSTS } from '../factory-core/textures/fetch.mjs';
 import { listPresets, loadPreset } from '../factory-core/textures/index.mjs';
@@ -79,9 +80,10 @@ function zip(entries) {
 
 // ---------- registry, risk, presets ----------
 test('textures.* are registered with the expected risk classes', () => {
-  assert.deepEqual(['textures.audit', 'textures.fetch', 'textures.from-image', 'textures.variant'].map((n) => [n, reg.has(n)]).filter(([, h]) => !h), []);
+  assert.deepEqual(['textures.audit', 'textures.check-tile', 'textures.fetch', 'textures.from-image', 'textures.variant'].map((n) => [n, reg.has(n)]).filter(([, h]) => !h), []);
   assert.equal(RISK['textures.fetch'], 'net'); assert.equal(RISK['textures.variant'], 'write');
-  assert.equal(RISK['textures.audit'], 'read'); assert.equal(RISK['textures.from-image'], 'exec');
+  assert.equal(RISK['textures.audit'], 'read'); assert.equal(RISK['textures.check-tile'], 'read');
+  assert.equal(RISK['textures.from-image'], 'exec');
   assert.match(reg.get('textures.from-image').summary, /EXPERIMENTAL/);
 });
 
@@ -100,6 +102,7 @@ test('policy jails the set path of textures.variant', async () => {
   const r = buildRegistry().setPolicy(createPolicy({ roots: [allowed] }));
   assert.equal((await r.call('textures.variant', { set: outside, kinds: ['wet'], out: join(allowed, 'o') })).error.code, 'FORBIDDEN');
   assert.equal((await r.call('textures.audit', { dir: outside })).error.code, 'FORBIDDEN');
+  assert.equal((await r.call('textures.check-tile', { path: join(outside, 'strip.png') })).error.code, 'FORBIDDEN');
 });
 
 // ---------- fetch (mock server) ----------
@@ -329,4 +332,131 @@ test('textures.from-image via ImageMagick: crops and resizes a non-square image'
   const r = await call('textures.from-image', { image: src, out: join(base, 'fi3'), size: 64, name: 'wide' });
   assert.ok(r.ok, JSON.stringify(r.error));
   assert.deepEqual(imageSize(readFileSync(join(base, 'fi3', 'wide_albedo.png'))), { width: 64, height: 64, format: 'png' });
+});
+
+// ---------- seamScoreAxis & textures.check-tile ----------
+function makeRgba(w, h, fn) {
+  const px = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const [r, g, b, a = 255] = fn(x, y);
+    const i = (y * w + x) * 4;
+    px[i] = r; px[i + 1] = g; px[i + 2] = b; px[i + 3] = a;
+  }
+  return px;
+}
+
+test('seamScoreAxis: non-PoT horizontal-only strip passes x, fails y and xy; broken x seam fails', () => {
+  // Non-PoT 120x45 horizontal strip: periodic in X, strong linear sky->ground gradient in Y.
+  const w = 120, h = 45;
+  const hStrip = makeRgba(w, h, (x, y) => {
+    const wave = Math.round(128 + 60 * Math.sin((2 * Math.PI * x) / w));
+    const grad = Math.round((y / (h - 1)) * 220);
+    return [wave, grad, Math.round((wave + grad) / 2), 255];
+  });
+  const rx = seamScoreAxis(hStrip, w, h, { axis: 'x' });
+  assert.equal(rx.seamless, true, JSON.stringify(rx));
+  assert.equal(rx.width, w); assert.equal(rx.height, h); assert.equal(rx.axis, 'x');
+  assert.ok(rx.seamMae < 10 && rx.ratio < 2 && rx.interiorP95Mae >= rx.interiorMae, JSON.stringify(rx));
+
+  const ry = seamScoreAxis(hStrip, w, h, { axis: 'y' });
+  assert.equal(ry.seamless, false, JSON.stringify(ry));
+  assert.ok(ry.seamMae > 100 && ry.ratio > 10, JSON.stringify(ry));
+
+  const rxy = seamScoreAxis(hStrip, w, h, { axis: 'xy' });
+  assert.equal(rxy.seamless, false, JSON.stringify(rxy));
+  assert.equal(rxy.axes.x.seamless, true);
+  assert.equal(rxy.axes.y.seamless, false);
+
+  // Broken horizontal seam (non-periodic ramp in X)
+  const brokenX = makeRgba(w, h, (x) => {
+    const v = Math.round((x / (w - 1)) * 240);
+    return [v, v, v, 255];
+  });
+  const rbx = seamScoreAxis(brokenX, w, h, { axis: 'x' });
+  assert.equal(rbx.seamless, false, JSON.stringify(rbx));
+  assert.ok(rbx.seamMae > 200 && rbx.ratio > 50, JSON.stringify(rbx));
+});
+
+test('seamScoreAxis: y-only periodic strip, xy periodic tile, flat zero-variance edge case, and legacy seamScore compatibility', () => {
+  const w = 73, h = 91; // both prime non-PoT
+  const vStrip = makeRgba(w, h, (x, y) => {
+    const waveY = Math.round(128 + 60 * Math.cos((2 * Math.PI * y) / h));
+    const rampX = Math.round((x / (w - 1)) * 200);
+    return [rampX, waveY, waveY, 255];
+  });
+  assert.equal(seamScoreAxis(vStrip, w, h, { axis: 'y' }).seamless, true);
+  assert.equal(seamScoreAxis(vStrip, w, h, { axis: 'x' }).seamless, false);
+  assert.equal(seamScoreAxis(vStrip, w, h, { axis: 'xy' }).seamless, false);
+
+  const fullTile = makeRgba(w, h, (x, y) => {
+    const vx = Math.round(128 + 50 * Math.sin((2 * Math.PI * x) / w));
+    const vy = Math.round(128 + 50 * Math.cos((2 * Math.PI * y) / h));
+    return [vx, vy, Math.round((vx + vy) / 2), 255];
+  });
+  const rFull = seamScoreAxis(fullTile, w, h, { axis: 'xy' });
+  assert.equal(rFull.seamless, true, JSON.stringify(rFull));
+  assert.equal(rFull.axes.x.seamless, true);
+  assert.equal(rFull.axes.y.seamless, true);
+
+  // Flat / zero-variance image: no NaN / Infinity / divide-by-zero
+  const flat = makeRgba(37, 29, () => [120, 120, 120, 255]);
+  for (const axis of ['x', 'y', 'xy']) {
+    const rf = seamScoreAxis(flat, 37, 29, { axis });
+    assert.equal(rf.seamless, true, JSON.stringify(rf));
+    assert.equal(rf.seamMae, 0);
+    assert.equal(rf.interiorMae, 0);
+    assert.equal(rf.interiorP95Mae, 0);
+    assert.equal(rf.ratio, 0);
+    assert.ok(Number.isFinite(rf.ratio));
+  }
+
+  // Legacy seamScore stays backwards-compatible
+  const legacy = new Float32Array(16 * 16 * 3).fill(0.5);
+  assert.equal(seamScore(legacy, 16, 16, 3), 0);
+});
+
+test('textures.check-tile capability and checkTileSeam helper on non-PoT PNG strips', async () => {
+  const dir = tmp('check-tile');
+  const w = 150, h = 50;
+  const goodPx = makeRgba(w, h, (x, y) => [
+    Math.round(128 + 55 * Math.sin((2 * Math.PI * x) / w)),
+    Math.round((y / (h - 1)) * 200),
+    90,
+    255,
+  ]);
+  const badPx = makeRgba(w, h, (x) => {
+    const v = Math.round((x / (w - 1)) * 230);
+    return [v, v, v, 255];
+  });
+  const goodPath = join(dir, 'strip_good.png');
+  const badPath = join(dir, 'strip_bad.png');
+  writeFileSync(goodPath, encodePng({ width: w, height: h, channels: 4, data: goodPx }));
+  writeFileSync(badPath, encodePng({ width: w, height: h, channels: 4, data: badPx }));
+
+  const helperRes = await checkTileSeam(goodPath, { axis: 'x' });
+  assert.equal(helperRes.seamless, true);
+  assert.equal(helperRes.width, w); assert.equal(helperRes.height, h);
+
+  // Default axis is 'x': good strip passes
+  const okRes = await call('textures.check-tile', { path: goodPath });
+  assert.equal(okRes.ok, true, JSON.stringify(okRes.error));
+  assert.equal(okRes.data.seamless, true);
+  assert.equal(okRes.data.axis, 'x');
+
+  // Good horizontal-only strip fails on 'y' and 'xy'
+  const failY = await call('textures.check-tile', { path: goodPath, axis: 'y' });
+  assert.equal(failY.ok, false);
+  assert.equal(failY.error.code, 'TASK_FAILED');
+  assert.equal(failY.data.seamless, false);
+
+  // Broken horizontal seam fails on default axis 'x'
+  const failX = await call('textures.check-tile', { path: badPath });
+  assert.equal(failX.ok, false);
+  assert.equal(failX.error.code, 'TASK_FAILED');
+  assert.equal(failX.data.seamless, false);
+  assert.equal(failX.error.details.seamless, false);
+
+  // Missing file -> NOT_FOUND; invalid axis -> BAD_INPUT
+  assert.equal((await call('textures.check-tile', { path: join(dir, 'missing.png') })).error.code, 'NOT_FOUND');
+  assert.equal((await call('textures.check-tile', { path: goodPath, axis: 'z' })).error.code, 'BAD_INPUT');
 });

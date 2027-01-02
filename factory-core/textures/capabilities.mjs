@@ -7,7 +7,7 @@ import { ok, fail } from '../registry.mjs';
 import { fetchTextures, endpointsFromEnv, KNOWN_HOSTS } from './fetch.mjs';
 import { makeVariants, KINDS, DEFAULTS as VARIANT_DEFAULTS } from './variant.mjs';
 import { auditTextures } from './audit.mjs';
-import { fromImage } from './from-image.mjs';
+import { fromImage, checkTileSeam } from './from-image.mjs';
 import { findMagick } from './magick.mjs';
 
 export const PRESETS_DIR = fileURLToPath(new URL('./presets/', import.meta.url));
@@ -134,6 +134,31 @@ export function registerTextures(r) {
       const rep = await fromImage({ image, out: dest, name, size: i.size, tileable: i.tileable, blend: i.blend, normalStrength: i.normalStrength, overwrite: !!i.overwrite }).catch((e) => ({ error: { code: 'TASK_FAILED', message: e.message } }));
       if (rep.error) return fail(rep.error.code, rep.error.message);
       return ok({ out: dest, name, ...rep }, [`bin/factory call textures.audit ${sq({ dir: dest })}`, 'experimental: check the tile in-engine at 5 m and 40 m; record the source licence in a MANIFEST.json entry']);
+    } });
+
+  r.register({ name: 'textures.check-tile', summary: 'Check wrap-around seam continuity of a 2D strip or tile image (arbitrary non-PoT dimensions supported) on axis x (horizontal strip), y (vertical strip), or xy (full tile). Compares border seam MAE against interior P95 adjacent-step MAE. Pure JS for PNG; ImageMagick for other formats. Fails with TASK_FAILED when seamless is false.',
+    inputSchema: obj({
+      path: { type: 'string', description: 'image file to check (png, jpg, tga, tiff, webp, bmp)' },
+      axis: { type: 'string', enum: ['x', 'y', 'xy'], description: 'wrap axis to check (default x)' },
+      tolerance: { type: 'number', minimum: 0, maximum: 255, description: 'max border seam MAE in 0..255 channel units (default 28)' },
+      project,
+    }, ['path']), outputSchema: out,
+    handler: async (i) => {
+      const p = at(i, i.path);
+      if (!existsSync(p) || !statSync(p).isFile()) return fail('NOT_FOUND', `image not found: ${p}`);
+      let rep;
+      try {
+        rep = await checkTileSeam(p, { axis: i.axis ?? 'x', tolerance: i.tolerance ?? 28.0 });
+      } catch (e) {
+        return fail(e.code === 'NO_MAGICK' ? 'NOT_FOUND' : 'BAD_INPUT', `cannot check ${p}: ${e.message}`);
+      }
+      if (rep.seamless) return ok(rep, []);
+      return {
+        ok: false,
+        data: rep,
+        error: { code: 'TASK_FAILED', message: `seam check failed on axis "${rep.axis}" (seamMae ${rep.seamMae}, interiorP95Mae ${rep.interiorP95Mae}, ratio ${rep.ratio}, tolerance ${rep.tolerance})`, details: rep },
+        next: ['fix the wrap seam or adjust tolerance, then re-run textures.check-tile'],
+      };
     } });
   return r;
 }

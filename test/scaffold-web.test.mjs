@@ -152,3 +152,57 @@ test('project.new still refuses non-dot content, committed .git, existing .gitig
   const d = join(root, 'emptygit'); mkdirSync(d); spawnSync('git', ['init', '-q'], { cwd: d });
   assert.equal((await reg.call('project.new', { dir: d, title: 'D', web: true })).ok, true);
 });
+
+test('web scaffold ships inline data-URI favicon link to prevent /favicon.ico 404s', async () => {
+  const { r, dir } = await mk('favicon');
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  assert.match(html, /<link\s+rel="icon"\s+href="data:/);
+});
+
+test('verify.mjs skips cleanly without assets/index.json, passes valid manifest, and fails on missing or empty files', async () => {
+  const { r, dir } = await mk('verify-assets');
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  // Drop src/levels/level01.json so verify.mjs exercises lint:imports + test + assets/index.json quickly without botplay.
+  rmSync(join(dir, 'src/levels/level01.json'), { force: true });
+  rmSync(join(dir, 'tools/menu-smoke.mjs'), { force: true });
+
+  const runVerify = () => spawnSync(process.execPath, ['scripts/verify.mjs'], { cwd: dir, encoding: 'utf8' });
+
+  // Without assets/index.json: passes cleanly
+  const noIdx = runVerify();
+  assert.equal(noIdx.status, 0, noIdx.stdout + noIdx.stderr);
+  assert.doesNotMatch(noIdx.stdout, /== assets\/index\.json ==/);
+
+  // Valid assets/index.json (supports both { path } and { runtime: { path } } entries): passes
+  mkdirSync(join(dir, 'assets/art'), { recursive: true });
+  writeFileSync(join(dir, 'assets/art/hero.png'), Buffer.from([1, 2, 3, 4]));
+  writeFileSync(join(dir, 'assets/art/bg.png'), Buffer.from([5, 6, 7, 8]));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [
+      { path: 'assets/art/hero.png' },
+      { runtime: { path: 'assets/art/bg.png' }, master: { path: 'raw-inputs/ignored.png' } },
+    ],
+  }));
+  const valid = runVerify();
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+  assert.match(valid.stdout, /== assets\/index\.json ==/);
+  assert.match(valid.stdout, /2 asset\(s\) verified/);
+
+  // Missing referenced file: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ path: 'assets/art/hero.png' }, { path: 'assets/art/missing.png' }],
+  }));
+  const missing = runVerify();
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /assets\/art\/missing\.png: missing/);
+
+  // Empty (0-byte) referenced file: fails clearly
+  writeFileSync(join(dir, 'assets/art/empty.png'), Buffer.alloc(0));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ path: 'assets/art/empty.png' }],
+  }));
+  const empty = runVerify();
+  assert.notEqual(empty.status, 0);
+  assert.match(empty.stderr, /assets\/art\/empty\.png: empty/);
+});
