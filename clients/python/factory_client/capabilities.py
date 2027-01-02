@@ -554,6 +554,10 @@ class Capabilities:
         """textures.audit: Audit a texture folder or MANIFEST.json: resolution budgets (2k target, 4k max), power-of-two sizes, missing maps (albedo/normal/rough; variants exempt), licence recorded in a MANIFEST.json, maps of mismatched size, and the normal convention (DirectX vs OpenGL guessed from a green-channel derivative statistic; reported as a warning). Fails with TASK_FAILED when there are errors."""
         return self.call("textures.audit", {"budgets": budgets, "dir": dir, "manifest": manifest, "project": project})
 
+    def textures_check_tile(self, *, path: str, axis: str | None = None, project: str | None = None, tolerance: float | None = None):
+        """textures.check-tile: Check wrap-around seam continuity of a 2D strip or tile image (arbitrary non-PoT dimensions supported) on axis x (horizontal strip), y (vertical strip), or xy (full tile). Compares border seam MAE against interior P95 adjacent-step MAE. Pure JS for PNG; ImageMagick for other formats. Fails with TASK_FAILED when seamless is false."""
+        return self.call("textures.check-tile", {"path": path, "axis": axis, "project": project, "tolerance": tolerance})
+
     def textures_fetch(self, *, dryRun: bool | None = None, force: bool | None = None, only: list[str] | None = None, out: str | None = None, preset: str | None = None, project: str | None = None, res: str | None = None, sets: list | None = None):
         """textures.fetch: Fetch CC0 PBR texture sets from Poly Haven or ambientCG into <out>/<name>/<name>_{albedo,normal_gl,rough,ao,height}.<ext> with MANIFEST.json (licence CC0, source URL, slug used, sha256 per file, failed[]). Several fallback slugs per set; idempotent (sets already on disk with matching hashes are reused). Network only to api.polyhaven.com, dl.polyhaven.org, ambientcg.com, acg-download.struffelproductions.com. Presets: victorian-london."""
         return self.call("textures.fetch", {"dryRun": dryRun, "force": force, "only": only, "out": out, "preset": preset, "project": project, "res": res, "sets": sets})

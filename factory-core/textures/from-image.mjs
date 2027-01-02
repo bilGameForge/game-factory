@@ -41,6 +41,116 @@ export function seamScore(px, w, h, ch = 3) {
   return +((edge / ne) / Math.max(1e-6, inner / ni)).toFixed(4);
 }
 
+const round3 = (v) => +v.toFixed(3);
+function percentile(sorted, p) {
+  if (!sorted.length) return 0;
+  if (sorted.length === 1) return sorted[0];
+  const idx = (p / 100) * (sorted.length - 1), lo = Math.floor(idx), hi = Math.ceil(idx);
+  return sorted[lo] * (1 - (idx - lo)) + sorted[hi] * (idx - lo);
+}
+
+/**
+ * Axis-aware wrap-seam check for arbitrary (including non-PoT) 8-bit pixel buffers (RGBA, RGB, Gray+Alpha, or Gray).
+ * Compares the wrap border MAE against interior adjacent-step mean and P95 MAE (matching the Nordic seamless check),
+ * handling flat/zero-variance images without divide-by-zero.
+ */
+export function seamScoreAxis(px, w, h, { axis = 'xy', tolerance = 28.0 } = {}) {
+  if (axis !== 'x' && axis !== 'y' && axis !== 'xy') throw new RangeError(`invalid axis "${axis}" (expected x, y, or xy)`);
+  if (!Number.isInteger(w) || !Number.isInteger(h) || w < 1 || h < 1) throw new RangeError(`invalid dimensions ${w}x${h}`);
+  if ((axis === 'x' || axis === 'xy') && w < 2) throw new RangeError('width must be >= 2 for horizontal seam check');
+  if ((axis === 'y' || axis === 'xy') && h < 2) throw new RangeError('height must be >= 2 for vertical seam check');
+  if (!px || typeof px.length !== 'number') throw new TypeError('pixel buffer is required');
+  const ch = px.length / (w * h);
+  if (!Number.isInteger(ch) || ch < 1 || ch > 4) throw new RangeError(`pixel buffer length ${px.length} does not match ${w}x${h} (expected 1..4 channels)`);
+  if (!Number.isFinite(tolerance) || tolerance < 0) throw new RangeError(`invalid tolerance ${tolerance}`);
+
+  // Compare colour channels (RGB for RGB/RGBA, luma for Gray/GrayA) so constant alpha never dilutes MAE.
+  const cmp = ch >= 3 ? 3 : 1;
+  const at = (x, y, c) => px[(y * w + x) * ch + c];
+
+  const measure = (dir) => {
+    let seamSum = 0, maxDiff = 0;
+    const steps = new Float64Array(dir === 'x' ? w - 1 : h - 1);
+    if (dir === 'x') {
+      const denom = h * cmp;
+      for (let y = 0; y < h; y++) for (let c = 0; c < cmp; c++) {
+        const d = Math.abs(at(0, y, c) - at(w - 1, y, c));
+        seamSum += d; if (d > maxDiff) maxDiff = d;
+      }
+      for (let x = 1; x < w; x++) {
+        let s = 0;
+        for (let y = 0; y < h; y++) for (let c = 0; c < cmp; c++) s += Math.abs(at(x, y, c) - at(x - 1, y, c));
+        steps[x - 1] = s / denom;
+      }
+      seamSum /= denom;
+    } else {
+      const denom = w * cmp;
+      for (let x = 0; x < w; x++) for (let c = 0; c < cmp; c++) {
+        const d = Math.abs(at(x, 0, c) - at(x, h - 1, c));
+        seamSum += d; if (d > maxDiff) maxDiff = d;
+      }
+      for (let y = 1; y < h; y++) {
+        let s = 0;
+        for (let x = 0; x < w; x++) for (let c = 0; c < cmp; c++) s += Math.abs(at(x, y, c) - at(x, y - 1, c));
+        steps[y - 1] = s / denom;
+      }
+      seamSum /= denom;
+    }
+    let stepSum = 0; for (let i = 0; i < steps.length; i++) stepSum += steps[i];
+    const interiorMae = stepSum / steps.length;
+    const sorted = Float64Array.from(steps).sort();
+    const interiorP95Mae = percentile(sorted, 95);
+    const baseline = Math.max(interiorP95Mae, interiorMae, 1.0);
+    const ratio = seamSum / baseline;
+    const seamless = seamSum <= tolerance && seamSum <= Math.max(interiorP95Mae * 1.45 + 6.0, 12.0);
+    return {
+      seamMae: round3(seamSum),
+      interiorMae: round3(interiorMae),
+      interiorP95Mae: round3(interiorP95Mae),
+      ratio: round3(ratio),
+      maxChannelDiff: round3(maxDiff),
+      seamless,
+    };
+  };
+
+  if (axis === 'x') {
+    const x = measure('x');
+    return { axis, width: w, height: h, tolerance, ...x, axes: { x } };
+  }
+  if (axis === 'y') {
+    const y = measure('y');
+    return { axis, width: w, height: h, tolerance, ...y, axes: { y } };
+  }
+  const x = measure('x'), y = measure('y');
+  return {
+    axis, width: w, height: h, tolerance,
+    seamMae: Math.max(x.seamMae, y.seamMae),
+    interiorMae: round3((x.interiorMae + y.interiorMae) / 2),
+    interiorP95Mae: Math.max(x.interiorP95Mae, y.interiorP95Mae),
+    ratio: Math.max(x.ratio, y.ratio),
+    maxChannelDiff: Math.max(x.maxChannelDiff, y.maxChannelDiff),
+    seamless: x.seamless && y.seamless,
+    axes: { x, y },
+  };
+}
+
+/** Decode an image file (pure JS for PNG, ImageMagick fallback for other formats) and check its wrap seam. */
+export async function checkTileSeam(filePath, { axis = 'x', tolerance = 28.0 } = {}) {
+  let px;
+  try {
+    px = await readPixels(filePath);
+  } catch (err) {
+    if (err?.code === 'NO_MAGICK' && /\.png$/i.test(filePath)) {
+      const head = readFileSync(filePath).subarray(0, 8);
+      const isPngSig = head.length === 8 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+        && head[4] === 0x0d && head[5] === 0x0a && head[6] === 0x1a && head[7] === 0x0a;
+      if (!isPngSig) throw new Error(`invalid PNG file: ${filePath}`);
+    }
+    throw err;
+  }
+  return { file: filePath.replace(/^.*[\\/]/, ''), ...seamScoreAxis(px.data, px.width, px.height, { axis, tolerance }) };
+}
+
 /** Box blur with wrap-around (separable), radius r. */
 function boxBlur(src, w, h, r) {
   const tmp = new Float32Array(src.length), out = new Float32Array(src.length), n = 2 * r + 1;

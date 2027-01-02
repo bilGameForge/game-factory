@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -151,4 +151,130 @@ test('project.new still refuses non-dot content, committed .git, existing .gitig
   assert.equal((await reg.call('project.new', { dir: c, title: 'C', web: true })).error.code, 'EXISTS');
   const d = join(root, 'emptygit'); mkdirSync(d); spawnSync('git', ['init', '-q'], { cwd: d });
   assert.equal((await reg.call('project.new', { dir: d, title: 'D', web: true })).ok, true);
+});
+
+test('web scaffold ships inline data-URI favicon link to prevent /favicon.ico 404s', async () => {
+  const { r, dir } = await mk('favicon');
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  const html = readFileSync(join(dir, 'index.html'), 'utf8');
+  assert.match(html, /<link\s+rel="icon"\s+href="data:/);
+});
+
+test('verify.mjs skips cleanly without assets/index.json, passes valid manifest, and fails on missing or empty files', async () => {
+  const { r, dir } = await mk('verify-assets');
+  assert.equal(r.ok, true, JSON.stringify(r.error));
+  // Drop src/levels/level01.json so verify.mjs exercises lint:imports + test + assets/index.json quickly without botplay.
+  rmSync(join(dir, 'src/levels/level01.json'), { force: true });
+  rmSync(join(dir, 'tools/menu-smoke.mjs'), { force: true });
+
+  const runVerify = () => spawnSync(process.execPath, ['scripts/verify.mjs'], { cwd: dir, encoding: 'utf8' });
+
+  // Without assets/index.json: passes cleanly
+  const noIdx = runVerify();
+  assert.equal(noIdx.status, 0, noIdx.stdout + noIdx.stderr);
+  assert.doesNotMatch(noIdx.stdout, /== assets\/index\.json ==/);
+
+  // Valid assets/index.json (supports both { path } and { runtime: { path } } entries): passes
+  mkdirSync(join(dir, 'assets/art'), { recursive: true });
+  writeFileSync(join(dir, 'assets/art/hero.png'), Buffer.from([1, 2, 3, 4]));
+  writeFileSync(join(dir, 'assets/art/bg.png'), Buffer.from([5, 6, 7, 8]));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [
+      { path: 'assets/art/hero.png' },
+      { runtime: { path: 'assets/art/bg.png' }, master: { path: 'raw-inputs/ignored.png' } },
+    ],
+  }));
+  const valid = runVerify();
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr);
+  assert.match(valid.stdout, /== assets\/index\.json ==/);
+  assert.match(valid.stdout, /2 asset\(s\) verified/);
+
+  // Missing referenced file: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ path: 'assets/art/hero.png' }, { path: 'assets/art/missing.png' }],
+  }));
+  const missing = runVerify();
+  assert.notEqual(missing.status, 0);
+  assert.match(missing.stderr, /assets\/art\/missing\.png: missing/);
+
+  // Empty (0-byte) referenced file: fails clearly
+  writeFileSync(join(dir, 'assets/art/empty.png'), Buffer.alloc(0));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ path: 'assets/art/empty.png' }],
+  }));
+  const empty = runVerify();
+  assert.notEqual(empty.status, 0);
+  assert.match(empty.stderr, /assets\/art\/empty\.png: empty/);
+
+  // String-array and { file } entries: pass
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['assets/art/hero.png', 'assets/art/bg.png']));
+  const strArr = runVerify();
+  assert.equal(strArr.status, 0, strArr.stdout + strArr.stderr);
+  assert.match(strArr.stdout, /2 asset\(s\) verified/);
+
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ file: 'assets/art/hero.png' }, 'assets/art/bg.png'],
+  }));
+  const fileEntries = runVerify();
+  assert.equal(fileEntries.status, 0, fileEntries.stdout + fileEntries.stderr);
+  assert.match(fileEntries.stdout, /2 asset\(s\) verified/);
+
+  // ../ traversal: fails as path escape
+  const outsideFile = join(root, 'outside-secret.png');
+  writeFileSync(outsideFile, Buffer.from([9, 9, 9, 9]));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['../outside-secret.png']));
+  const traversal = runVerify();
+  assert.notEqual(traversal.status, 0);
+  assert.match(traversal.stderr, /escapes project root/);
+
+  // Host-absolute path (even pointing inside project root): rejected before resolve()
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([join(dir, 'assets/art/hero.png')]));
+  const absInside = runVerify();
+  assert.notEqual(absInside.status, 0);
+  assert.match(absInside.stderr, /absolute path not allowed/);
+
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([outsideFile]));
+  const absOutside = runVerify();
+  assert.notEqual(absOutside.status, 0);
+  assert.match(absOutside.stderr, /absolute path not allowed/);
+
+  // Symlink escape outside project root: fails via realpathSync containment check
+  symlinkSync(outsideFile, join(dir, 'assets/art/escape-link.png'));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([{ path: 'assets/art/escape-link.png' }]));
+  const symlinkEscape = runVerify();
+  assert.notEqual(symlinkEscape.status, 0);
+  assert.match(symlinkEscape.stderr, /escapes project root/);
+
+  // Invalid JSON: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), '{not valid json');
+  const badJson = runVerify();
+  assert.notEqual(badJson.status, 0);
+  assert.match(badJson.stderr, /invalid JSON/);
+
+  // Bad top-level shape: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({ files: ['assets/art/hero.png'] }));
+  const badShape = runVerify();
+  assert.notEqual(badShape.status, 0);
+  assert.match(badShape.stderr, /must be an array or an object with an "assets" array/);
+
+  // Malformed entries: explicitly rejected (never silently skipped)
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([
+    'assets/art/hero.png',
+    {},
+    42,
+    null,
+    { path: 123 },
+    ['nested'],
+  ]));
+  const malformed = runVerify();
+  assert.notEqual(malformed.status, 0);
+  assert.match(malformed.stderr, /has 5 invalid asset reference\(s\)/);
+  assert.match(malformed.stderr, /malformed entry/);
+
+  // Empty paths (string and object forms): rejected
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['', '   ', { path: '' }, { runtime: { path: '  ' } }, { file: '' }]));
+  const emptyPaths = runVerify();
+  assert.notEqual(emptyPaths.status, 0);
+  assert.match(emptyPaths.stderr, /has 5 invalid asset reference\(s\)/);
+  assert.match(emptyPaths.stderr, /empty path/);
 });

@@ -4511,6 +4511,37 @@ impl Client {
     }
 }
 
+/// Input of `textures.check-tile`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct TexturesCheckTileInput {
+    /// image file to check (png, jpg, tga, tiff, webp, bmp)
+    pub path: String,
+    /// wrap axis to check (default x)
+    pub axis: Option<String>,
+    /// base dir for relative paths (default .)
+    pub project: Option<String>,
+    /// max border seam MAE in 0..255 channel units (default 28)
+    pub tolerance: Option<f64>,
+}
+
+impl TexturesCheckTileInput {
+    pub fn to_json(&self) -> Value {
+        let mut m = Map::new();
+        m.insert("path".to_string(), serde_json::to_value(&self.path).unwrap_or(Value::Null));
+        if let Some(v) = &self.axis { m.insert("axis".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.project { m.insert("project".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        if let Some(v) = &self.tolerance { m.insert("tolerance".to_string(), serde_json::to_value(v).unwrap_or(Value::Null)); }
+        Value::Object(m)
+    }
+}
+
+impl Client {
+    /// textures.check-tile: Check wrap-around seam continuity of a 2D strip or tile image (arbitrary non-PoT dimensions supported) on axis x (horizontal strip), y (vertical strip), or xy (full tile). Compares border seam MAE against interior P95 adjacent-step MAE. Pure JS for PNG; ImageMagick for other formats. Fails with TASK_FAILED when seamless is false.
+    pub fn textures_check_tile(&self, input: &TexturesCheckTileInput) -> Result<Envelope, Error> {
+        self.call("textures.check-tile", &input.to_json())
+    }
+}
+
 /// Input of `textures.fetch`.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct TexturesFetchInput {

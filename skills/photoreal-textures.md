@@ -6,7 +6,7 @@ needs: [Node 22+, network for fetch, ImageMagick for variant and from-image]
 outputs: [assets/textures/<set>/*, assets/textures/MANIFEST.json, variants/VARIANTS.json]
 model: sonnet
 cost: medium
-capabilities: [textures.fetch, textures.variant, textures.audit, textures.from-image]
+capabilities: [textures.fetch, textures.variant, textures.audit, textures.check-tile, textures.from-image]
 ---
 # photoreal-textures
 
@@ -18,7 +18,7 @@ A 3D level needs believable, weathered PBR surfaces (brick, setts, planks, slate
 2. Fetch: `textures.fetch {preset|sets, res:"2k", out:"assets/textures"}`. Read `failed[]` and add slugs until it is empty. Re-runs reuse what is on disk.
 3. Weather: run `textures.variant {set:"assets/textures/<name>", kinds:[...]}` with soot, damp and grime on brick and stucco, wet on setts, cobbles, flagstones, slate and planks, and grime on rope and canvas. Tune `params` (`damp.tileMeters` = the world height of one tile) and keep the seed fixed.
 4. Photo reference (optional, experimental): `textures.from-image {image, out, size:1024}`. Check `seam.after` (about 1 means seamless) and record the source licence in a MANIFEST entry.
-5. Gate: run `textures.audit {manifest:"assets/textures/MANIFEST.json"}`, then `textures.audit` on each variants folder. Fix errors such as non-POT sizes, missing maps, a missing licence or oversize maps. Read the warnings, especially DirectX-looking normals.
+5. Gate: run `textures.audit {manifest:"assets/textures/MANIFEST.json"}`, then `textures.audit` on each variants folder. Fix errors such as non-POT sizes, missing maps, a missing licence or oversize maps. Read the warnings, especially DirectX-looking normals. For 2D strips or non-PoT tiling art, run `textures.check-tile {path:"assets/...", axis:"x"}` (or `y`/`xy`) to verify wrap seams.
 6. In the engine, blend the base and wet maps by a global `wetness` uniform (0 to 1) and use `_mask.png` for decals. Check at 5 m and 40 m for visible tiling (look-dev checklist).
 
 ## Gotchas
