@@ -136,7 +136,18 @@ export function seamScoreAxis(px, w, h, { axis = 'xy', tolerance = 28.0 } = {}) 
 
 /** Decode an image file (pure JS for PNG, ImageMagick fallback for other formats) and check its wrap seam. */
 export async function checkTileSeam(filePath, { axis = 'x', tolerance = 28.0 } = {}) {
-  const px = await readPixels(filePath);
+  let px;
+  try {
+    px = await readPixels(filePath);
+  } catch (err) {
+    if (err?.code === 'NO_MAGICK' && /\.png$/i.test(filePath)) {
+      const head = readFileSync(filePath).subarray(0, 8);
+      const isPngSig = head.length === 8 && head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+        && head[4] === 0x0d && head[5] === 0x0a && head[6] === 0x1a && head[7] === 0x0a;
+      if (!isPngSig) throw new Error(`invalid PNG file: ${filePath}`);
+    }
+    throw err;
+  }
   return { file: filePath.replace(/^.*[\\/]/, ''), ...seamScoreAxis(px.data, px.width, px.height, { axis, tolerance }) };
 }
 
