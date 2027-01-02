@@ -145,7 +145,13 @@ export function registerTextures(r) {
     }, ['path']), outputSchema: out,
     handler: async (i) => {
       const p = at(i, i.path);
-      if (!existsSync(p) || !statSync(p).isFile()) return fail('NOT_FOUND', `image not found: ${p}`);
+      let st;
+      try {
+        st = statSync(p, { throwIfNoEntry: false });
+      } catch (e) {
+        return fail('BAD_INPUT', `cannot access ${p}: ${e.message}`);
+      }
+      if (!st || !st.isFile()) return fail('NOT_FOUND', `image not found: ${p}`);
       let rep;
       try {
         rep = await checkTileSeam(p, { axis: i.axis ?? 'x', tolerance: i.tolerance ?? 28.0 });
@@ -153,11 +159,14 @@ export function registerTextures(r) {
         return fail(e.code === 'NO_MAGICK' ? 'NOT_FOUND' : 'BAD_INPUT', `cannot check ${p}: ${e.message}`);
       }
       if (rep.seamless) return ok(rep, []);
+      const hint = rep.seamMae > rep.tolerance
+        ? 'fix the wrap seam or adjust tolerance, then re-run textures.check-tile'
+        : 'fix the wrap seam, then re-run textures.check-tile';
       return {
         ok: false,
         data: rep,
         error: { code: 'TASK_FAILED', message: `seam check failed on axis "${rep.axis}" (seamMae ${rep.seamMae}, interiorP95Mae ${rep.interiorP95Mae}, ratio ${rep.ratio}, tolerance ${rep.tolerance})`, details: rep },
-        next: ['fix the wrap seam or adjust tolerance, then re-run textures.check-tile'],
+        next: [hint],
       };
     } });
   return r;

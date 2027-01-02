@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, existsSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
@@ -205,4 +205,76 @@ test('verify.mjs skips cleanly without assets/index.json, passes valid manifest,
   const empty = runVerify();
   assert.notEqual(empty.status, 0);
   assert.match(empty.stderr, /assets\/art\/empty\.png: empty/);
+
+  // String-array and { file } entries: pass
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['assets/art/hero.png', 'assets/art/bg.png']));
+  const strArr = runVerify();
+  assert.equal(strArr.status, 0, strArr.stdout + strArr.stderr);
+  assert.match(strArr.stdout, /2 asset\(s\) verified/);
+
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({
+    assets: [{ file: 'assets/art/hero.png' }, 'assets/art/bg.png'],
+  }));
+  const fileEntries = runVerify();
+  assert.equal(fileEntries.status, 0, fileEntries.stdout + fileEntries.stderr);
+  assert.match(fileEntries.stdout, /2 asset\(s\) verified/);
+
+  // ../ traversal: fails as path escape
+  const outsideFile = join(root, 'outside-secret.png');
+  writeFileSync(outsideFile, Buffer.from([9, 9, 9, 9]));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['../outside-secret.png']));
+  const traversal = runVerify();
+  assert.notEqual(traversal.status, 0);
+  assert.match(traversal.stderr, /escapes project root/);
+
+  // Host-absolute path (even pointing inside project root): rejected before resolve()
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([join(dir, 'assets/art/hero.png')]));
+  const absInside = runVerify();
+  assert.notEqual(absInside.status, 0);
+  assert.match(absInside.stderr, /absolute path not allowed/);
+
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([outsideFile]));
+  const absOutside = runVerify();
+  assert.notEqual(absOutside.status, 0);
+  assert.match(absOutside.stderr, /absolute path not allowed/);
+
+  // Symlink escape outside project root: fails via realpathSync containment check
+  symlinkSync(outsideFile, join(dir, 'assets/art/escape-link.png'));
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([{ path: 'assets/art/escape-link.png' }]));
+  const symlinkEscape = runVerify();
+  assert.notEqual(symlinkEscape.status, 0);
+  assert.match(symlinkEscape.stderr, /escapes project root/);
+
+  // Invalid JSON: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), '{not valid json');
+  const badJson = runVerify();
+  assert.notEqual(badJson.status, 0);
+  assert.match(badJson.stderr, /invalid JSON/);
+
+  // Bad top-level shape: fails clearly
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify({ files: ['assets/art/hero.png'] }));
+  const badShape = runVerify();
+  assert.notEqual(badShape.status, 0);
+  assert.match(badShape.stderr, /must be an array or an object with an "assets" array/);
+
+  // Malformed entries: explicitly rejected (never silently skipped)
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify([
+    'assets/art/hero.png',
+    {},
+    42,
+    null,
+    { path: 123 },
+    ['nested'],
+  ]));
+  const malformed = runVerify();
+  assert.notEqual(malformed.status, 0);
+  assert.match(malformed.stderr, /has 5 invalid asset reference\(s\)/);
+  assert.match(malformed.stderr, /malformed entry/);
+
+  // Empty paths (string and object forms): rejected
+  writeFileSync(join(dir, 'assets/index.json'), JSON.stringify(['', '   ', { path: '' }, { runtime: { path: '  ' } }, { file: '' }]));
+  const emptyPaths = runVerify();
+  assert.notEqual(emptyPaths.status, 0);
+  assert.match(emptyPaths.stderr, /has 5 invalid asset reference\(s\)/);
+  assert.match(emptyPaths.stderr, /empty path/);
 });

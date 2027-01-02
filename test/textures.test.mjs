@@ -459,4 +459,76 @@ test('textures.check-tile capability and checkTileSeam helper on non-PoT PNG str
   // Missing file -> NOT_FOUND; invalid axis -> BAD_INPUT
   assert.equal((await call('textures.check-tile', { path: join(dir, 'missing.png') })).error.code, 'NOT_FOUND');
   assert.equal((await call('textures.check-tile', { path: goodPath, axis: 'z' })).error.code, 'BAD_INPUT');
+
+  // project + relative path resolves cleanly
+  const relRes = await call('textures.check-tile', { project: dir, path: 'strip_good.png' });
+  assert.equal(relRes.ok, true, JSON.stringify(relRes.error));
+  assert.equal(relRes.data.seamless, true);
+
+  // Custom tolerance + next hint behaviour:
+  // Strip with moderate seam step (~8): passes default tolerance (28), fails tight tolerance (2) with "adjust tolerance" hint.
+  const modPx = makeRgba(60, 20, (x) => {
+    const v = 100 + Math.round(10 * Math.sin((2 * Math.PI * x) / 60)) + (x === 59 ? 8 : 0);
+    return [v, v, v, 255];
+  });
+  const modPath = join(dir, 'strip_mod.png');
+  writeFileSync(modPath, encodePng({ width: 60, height: 20, channels: 4, data: modPx }));
+  const passDefault = await call('textures.check-tile', { path: modPath, axis: 'x' });
+  assert.equal(passDefault.ok, true, JSON.stringify(passDefault.error));
+  assert.ok(passDefault.data.seamMae > 2 && passDefault.data.seamMae <= 28, JSON.stringify(passDefault.data));
+
+  const failTightTol = await call('textures.check-tile', { path: modPath, axis: 'x', tolerance: 2 });
+  assert.equal(failTightTol.ok, false);
+  assert.equal(failTightTol.error.code, 'TASK_FAILED');
+  assert.ok(failTightTol.data.seamMae > failTightTol.data.tolerance);
+  assert.match(failTightTol.next[0], /adjust tolerance/);
+
+  // Relative-check failure where seamMae <= tolerance (e.g. high tolerance 250 on broken seam ~230):
+  // next hint must NOT suggest adjusting tolerance.
+  const failRelOnly = await call('textures.check-tile', { path: badPath, axis: 'x', tolerance: 250 });
+  assert.equal(failRelOnly.ok, false);
+  assert.equal(failRelOnly.error.code, 'TASK_FAILED');
+  assert.ok(failRelOnly.data.seamMae <= failRelOnly.data.tolerance, JSON.stringify(failRelOnly.data));
+  assert.doesNotMatch(failRelOnly.next[0], /adjust tolerance/);
+
+  // Corrupt PNG -> BAD_INPUT
+  const corruptPath = join(dir, 'corrupt.png');
+  writeFileSync(corruptPath, Buffer.from('not a real png file at all'));
+  const corruptRes = await call('textures.check-tile', { path: corruptPath });
+  assert.equal(corruptRes.ok, false);
+  assert.equal(corruptRes.error.code, 'BAD_INPUT');
+});
+
+test('seamScoreAxis: 1-channel and 3-channel buffers and invalid argument RangeErrors', () => {
+  const w = 64, h = 24;
+  // 1-channel grayscale: periodic in X, ramp in Y
+  const gray = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    gray[y * w + x] = Math.round(128 + 50 * Math.sin((2 * Math.PI * x) / w));
+  }
+  assert.equal(seamScoreAxis(gray, w, h, { axis: 'x' }).seamless, true);
+  const grayBroken = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) grayBroken[y * w + x] = Math.round((x / (w - 1)) * 220);
+  assert.equal(seamScoreAxis(grayBroken, w, h, { axis: 'x' }).seamless, false);
+
+  // 3-channel RGB: periodic in X, ramp in Y
+  const rgb = new Uint8Array(w * h * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 3;
+    const vx = Math.round(128 + 50 * Math.sin((2 * Math.PI * x) / w));
+    const gy = Math.round((y / (h - 1)) * 200);
+    rgb[i] = vx; rgb[i + 1] = gy; rgb[i + 2] = Math.round((vx + gy) / 2);
+  }
+  assert.equal(seamScoreAxis(rgb, w, h, { axis: 'x' }).seamless, true);
+  assert.equal(seamScoreAxis(rgb, w, h, { axis: 'y' }).seamless, false);
+
+  // Validation RangeErrors: dim < 2, bad buffer length, invalid axis, negative/non-finite tolerance
+  assert.throws(() => seamScoreAxis(new Uint8Array(1 * 10 * 4), 1, 10, { axis: 'x' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(1 * 10 * 4), 1, 10, { axis: 'xy' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(10 * 1 * 4), 10, 1, { axis: 'y' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(10 * 1 * 4), 10, 1, { axis: 'xy' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(10), 4, 4, { axis: 'x' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(4 * 4 * 5), 4, 4, { axis: 'x' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(4 * 4 * 4), 4, 4, { axis: 'z' }), RangeError);
+  assert.throws(() => seamScoreAxis(new Uint8Array(4 * 4 * 4), 4, 4, { axis: 'x', tolerance: -1 }), RangeError);
 });
